@@ -1,0 +1,164 @@
+<?php 
+namespace Core;
+
+use Exception;
+
+/**
+ * Class ConfigProtect
+ * Cette classe fournit des méthodes pour le hachage et le chiffrement des données
+ * avec plusieurs niveaux de protection.
+ */
+class ConfigProtect {
+    private static $encryptionKey;
+    private static $oldEncryptionKey;
+    private static $encryptionMethod = 'aes-256-cbc';
+    private static $bcryptCost = 12;
+
+    /**
+     * Constructeur de la classe ConfigProtect.
+     * Initialise la clé de chiffrement à partir des variables d'environnement.
+     *
+     * @throws Exception Si la variable PROTECT_KEY n'est pas définie dans les variables d'environnement.
+     */
+    public function __construct() {
+        self::init();
+    }
+
+    /**
+     * Initialise la clé de chiffrement à partir des variables d'environnement.
+     *
+     * @throws Exception Si la variable PROTECT_KEY n'est pas définie dans les variables d'environnement.
+     */
+    private static function init() {
+        if (!isset(self::$encryptionKey)) {
+            // Vérifie si PROTECT_KEY est défini dans les variables d'environnement
+            $protectKey = getenv('PROTECT_KEY');
+
+            if (!$protectKey) {
+                // Génère une nouvelle clé de chiffrement si PROTECT_KEY n'est pas défini
+                $protectKey = self::generateEncryptionKey();
+                self::setEncryptionKey($protectKey); // Enregistre la clé dans les variables d'environnement et .env
+            }
+
+            // Utilisation de la clé pour l'initialisation
+            self::$encryptionKey = hash('sha256', $protectKey);
+        }
+    }
+
+    /**
+     * Génère une nouvelle clé de chiffrement aléatoire.
+     *
+     * @return string Clé de chiffrement générée.
+     */
+    private static function generateEncryptionKey() {
+        return bin2hex(random_bytes(32)); // Génère une clé de 256 bits (32 octets)
+    }
+
+    /**
+     * Hash une donnée en utilisant bcrypt.
+     *
+     * @param mixed $data Donnée à hasher.
+     * @return string Hash bcrypt de la donnée.
+     */
+    public static function hashData($data) {
+        return password_hash($data, PASSWORD_BCRYPT, ['cost' => self::$bcryptCost]);
+    }
+
+    /**
+     * Vérifie si une donnée correspond à un hash bcrypt donné.
+     *
+     * @param mixed $data Donnée à vérifier.
+     * @param string $hash Hash bcrypt à vérifier.
+     * @return bool True si la donnée correspond au hash, sinon False.
+     */
+    public static function verifyHash($data, $hash) {
+        return password_verify($data, $hash);
+    }
+
+    /**
+     * Chiffre une donnée en utilisant AES-256-CBC.
+     *
+     * @param mixed $data Donnée à chiffrer.
+     * @return string Donnée chiffrée en base64.
+     * @throws Exception En cas d'erreur lors du chiffrement.
+     */
+    public static function encryptData($data) {
+        $ivLength = openssl_cipher_iv_length(self::$encryptionMethod);
+        $iv = openssl_random_pseudo_bytes($ivLength);
+        $encrypted = openssl_encrypt(serialize($data), self::$encryptionMethod, self::$encryptionKey, 0, $iv);
+        return base64_encode($encrypted . '::' . $iv);
+    }
+
+    /**
+     * Déchiffre une donnée chiffrée avec AES-256-CBC.
+     *
+     * @param string $encryptedData Donnée chiffrée en base64.
+     * @return mixed Donnée déchiffrée.
+     * @throws Exception En cas d'erreur lors du déchiffrement.
+     */
+    public static function decryptData($encryptedData) {
+        list($encryptedData, $iv) = explode('::', base64_decode($encryptedData), 2);
+        return unserialize(openssl_decrypt($encryptedData, self::$encryptionMethod, self::$encryptionKey, 0, $iv));
+    }
+
+    /**
+     * Définit la clé de chiffrement.
+     *
+     * @param string $key Clé de chiffrement à définir.
+     */
+    private static function setEncryptionKey($key) {
+        // Sauvegarde l'ancienne clé
+        self::$oldEncryptionKey = getenv('PROTECT_KEY');
+        if (self::$oldEncryptionKey) {
+            putenv('OLD_PROTECT_KEY=' . self::$oldEncryptionKey);
+            $_ENV['OLD_PROTECT_KEY'] = self::$oldEncryptionKey;
+            $_SERVER['OLD_PROTECT_KEY'] = self::$oldEncryptionKey;
+            self::updateEnvFile('OLD_PROTECT_KEY', self::$oldEncryptionKey);
+        }
+
+        // Écrire la nouvelle clé de chiffrement dans les variables d'environnement
+        putenv('PROTECT_KEY=' . $key);
+        $_ENV['PROTECT_KEY'] = $key;
+        $_SERVER['PROTECT_KEY'] = $key;
+        self::updateEnvFile('PROTECT_KEY', $key);
+    }
+
+    /**
+     * Met à jour une variable dans le fichier .env.
+     *
+     * @param string $key Nom de la variable.
+     * @param string $value Valeur de la variable.
+     */
+    private static function updateEnvFile($key, $value) {
+        $path = BASE_DIR . '/.env';
+        $envContents = file_get_contents($path);
+
+        if (strpos($envContents, $key) !== false) {
+            // Mise à jour de la valeur existante
+            $envContents = preg_replace("/^$key=.*$/m", "$key=$value", $envContents);
+        } else {
+            // Ajout de la nouvelle variable à la fin du fichier
+            $envContents .= "\n$key=$value";
+        }
+
+        file_put_contents($path, $envContents);
+    }
+
+    /**
+     * Restaure l'ancienne clé de chiffrement.
+     */
+    public static function restoreOldEncryptionKey() {
+        if (isset(self::$oldEncryptionKey)) {
+            self::setEncryptionKey(self::$oldEncryptionKey);
+        }
+    }
+
+    /**
+     * Obtient la clé de chiffrement.
+     *
+     * @return string Clé de chiffrement actuelle.
+     */
+    public static function getEncryptionKey() {
+        return self::$encryptionKey;
+    }
+}

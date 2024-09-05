@@ -1,0 +1,13 @@
+# Désactiver la liste des fichiers dans ce répertoire
+Options -Indexes
+# Disable directory browsing
+Options -Indexes
+
+# Deny access to all files in this directory
+Require all denied
+
+# Allow access to specific files or directories if necessary
+# For example, you might need to allow access to specific assets or files:
+# <FilesMatch "\.(css|js)$">
+#     Require all granted
+# </FilesMatch>

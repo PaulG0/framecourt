@@ -1,0 +1,17 @@
+{
+    "name": "paulg0/frame-court",
+    "description": "lib package for the framework Framecourt",
+    "autoload": {
+        "psr-4": {
+            "Paulg0\\FrameCourt\\": "src/",
+            "Core\\": "Core/",
+            "App\\": "App/",
+            "Global\\": "Global/",
+            "Standard\\": "Standard/"
+        }
+    },
+    "require": {
+        "vlucas/phpdotenv": "^5.6",
+        "dompdf/dompdf": "^3.0"
+    }
+}

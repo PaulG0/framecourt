@@ -1,0 +1,17 @@
+# Activer le moteur de réécriture
+RewriteEngine On
+
+# Assurez-vous que le module mod_rewrite est activé
+<IfModule mod_rewrite.c>
+    # Ne pas réécrire les requêtes si le fichier ou le répertoire existe
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Réécrire toutes les autres requêtes vers index.php sans changer l'URL affichée
+    RewriteRule ^(.*)$ index.php [L]
+</IfModule>
+
+# Sécuriser le fichier .htaccess lui-même
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>
