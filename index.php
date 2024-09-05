@@ -82,7 +82,7 @@ if ($isErpAppUrl) {
         <body>
             <div id="header"></div>
             <div id="body"></div>
-            <div id="footer"></div>
+            <div id="footer">ezqe</div>
 
             <script type="module">
                 '.$importHTML.'
