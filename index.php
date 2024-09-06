@@ -51,7 +51,7 @@ $footerClass = '';
 
 // Vérification des permissions et de l'authentification
 if ($isErpAppUrl) {
-    if ($perm > 0 && !$isAuthenticated) {
+    if (($perm > 0 && !$isAuthenticated) or ($currentUrl == $erpLink)) {
         // Si l'utilisateur n'est pas authentifié mais que la page nécessite une permission, charger la page de connexion
         $headerClass = 'Global_Header_Login';
         $bodyClass = 'Global_Body_Login';
@@ -76,8 +76,10 @@ if ($isErpAppUrl) {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            '.$scriptHtml.'
+           
             <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+            
+             '.$scriptHtml['header'].'
         </head>
         <body>
             <div id="header"></div>
@@ -106,6 +108,8 @@ if ($isErpAppUrl) {
 
             });
             </script>
+
+              '.$scriptHtml['footer'].'
         </body>
         </html>';
 } else {

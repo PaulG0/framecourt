@@ -12,9 +12,9 @@ export class Global_Body_Login {
   // Initialisation de la classe
   initialize() {
     this.html = this.getHtml();
+    this.container.innerHTML = this.html;
     this.bindEvents();
     this.loadData();
-    return this.html;
   }
 
   // Génération du HTML pour le composant
@@ -52,11 +52,13 @@ export class Global_Body_Login {
 
   // Liaison des événements
   bindEvents() {
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    const bodyElement = document.body;
+    let themeToggleBtn = document.getElementById('theme-toggle');
+    let bodyElement = this.containerBody;
 
     themeToggleBtn.addEventListener('click', () => {
+      console.log('Button clicked');
       bodyElement.classList.toggle('dark');
+      console.log('Body classes:', bodyElement.classList);
 
       if (bodyElement.classList.contains('dark')) {
         themeToggleBtn.textContent = 'Switch to Light Mode';
@@ -65,6 +67,9 @@ export class Global_Body_Login {
       }
     });
   }
+
+
+
 
   // Charger les données si nécessaire
   loadData() {
