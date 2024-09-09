@@ -4,10 +4,15 @@ namespace Standard;
 /**
  * Classe Standard_statusCode
  * 
- * Cette classe fournit une liste de codes de statut HTTP avec leurs descriptions.
+ * Cette classe fournit une liste de codes de statut HTTP avec leurs descriptions, 
+ * et permet de gérer les réponses standard avec des codes et des messages adaptés.
  */
 class Standard_statusCode
 {
+    /**
+     * Liste des codes de statut HTTP et leurs descriptions.
+     * Chaque clé représente un code HTTP et la valeur associée est la description textuelle.
+     */
     const STATUS_CODES = [
         100 => 'Continue',
         101 => 'Switching Protocols',
@@ -73,18 +78,76 @@ class Standard_statusCode
         511 => 'Network Authentication Required',
     ];
 
-    public static function getDescription($code)
+    /**
+     * @var array $data Données à inclure dans la réponse.
+     */
+    private Array $data;
+
+    /**
+     * @var int $code Code HTTP de la réponse.
+     */
+    private Int $code;
+
+    /**
+     * @var string $message Description du code HTTP.
+     */
+    private String $message;
+
+    /**
+     * Constructeur de la classe.
+     * Initialise les données, le code et génère le message associé au code HTTP.
+     * 
+     * @param array $data Données à inclure dans la réponse.
+     * @param int $code (optionnel) Le code HTTP, par défaut 200 (OK).
+     */
+    public function __construct(Array $data, Int $code = 200)
     {
-        return self::STATUS_CODES[$code] ?? 'Unknown Status Code';
+        $this->data = $data;                     // Stocke les données fournies.
+        $this->code = $code;                     // Stocke le code HTTP fourni.
+        $this->message = $this->getDescription($code);  // Obtient la description du code HTTP.
     }
 
-    public static function createResponse($code, $data)
+    /**
+     * Récupère la description associée à un code HTTP.
+     * Si le code n'est pas défini dans la constante STATUS_CODES, renvoie 'Unknown Status Code'.
+     * 
+     * @param int $code Le code HTTP pour lequel récupérer la description.
+     * @return string La description du code HTTP ou 'Unknown Status Code'.
+     */
+    public function getDescription(Int $code)
     {
-        return [
-            'code' => $code,
-            'message' => self::getDescription($code),
-            'data' => $data
-        ];
+        return self::STATUS_CODES[$code] ?? 'Unknown Status Code';  // Renvoie la description ou 'Unknown'.
+    }
+
+    /**
+     * Récupère le message (description) associé au code HTTP actuel.
+     * 
+     * @return string Le message correspondant au code HTTP.
+     */
+    public function getMessage()
+    {
+        return $this->message;  // Retourne la description du code HTTP.
+    }
+
+    /**
+     * Récupère le code HTTP actuel de la réponse.
+     * 
+     * @return int Le code HTTP actuel.
+     */
+    public function getCode()
+    {
+        return $this->code;  // Retourne le code HTTP.
+    }
+
+    /**
+     * Récupère les données associées à la réponse.
+     * 
+     * @return array Les données associées à la réponse.
+     */
+    public function getData()
+    {
+        return $this->data;  // Retourne les données de la réponse.
     }
 }
+
 ?>

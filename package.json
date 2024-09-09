@@ -7,7 +7,7 @@
     "example": "example"
   },
 "scripts": {
-  "build:css": "postcss public/style/Dev/*.css -o public/style/style.css --minify",
+  "build:css": "postcss public/style/Dev/*.css -o public/style/style.css ",
   "watch:css": "nodemon --watch public/style --ext css --exec \"npm run build:css\""
 },
   "repository": {

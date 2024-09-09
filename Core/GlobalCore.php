@@ -1,6 +1,7 @@
 <?php
 namespace Core;
 
+use Core\EnvManager;
 use Exception;
 
 /**
@@ -13,7 +14,7 @@ class GlobalCore
     private static $autoloaderPriorities = ['Core/', 'Global/', 'Lib/', 'Standard/'];
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
-    private static $envCookies = [];
+    private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME'];
   
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
@@ -57,9 +58,16 @@ class GlobalCore
             // Inclure les fichiers de cache globaux
             self::includeGlobalCache();
 
-            // Définir les cookies des variables d'environnement après l'inclusion des fichiers
-            self::setEnvCookies(self::$envCookies);
         });
+        try {
+            $envManager = new EnvManager(BASE_DIR . '.env');
+        } catch (Exception $e) {
+            echo 'Erreur : ' . $e->getMessage();
+            exit;
+        }
+        
+            // Définir les cookies des variables d'environnement après l'inclusion des fichiers
+            self::setEnvCookies();
     }
 
     /**
@@ -289,148 +297,152 @@ class GlobalCore
     /**
      * Définit un cookie contenant des variables d'environnement en tant que tableau clé-valeur.
      *
-     * @param array $envVariables Tableau associatif de variables d'environnement à définir en tant que cookies.
      * @param int $expire Temps d'expiration du cookie en secondes.
      */
-    public static function setEnvCookies(array $envVariables, int $expire = 3600)
+    public static function setEnvCookies(int $expire = 3600)
     {
-        // Convertir le tableau en chaîne JSON
+        // Créer un tableau associatif pour stocker les paires clé-valeur
+        $envVariables = [];
+    
+        // Parcourir les clés pour récupérer les valeurs depuis $_ENV
+        foreach (self::$envCookies as $key) {
+            if (isset($_ENV[$key])) {
+                // Ajouter la clé et sa valeur dans le tableau associatif
+                $envVariables[$key] = $_ENV[$key];
+            } else {
+                // Si la variable n'existe pas dans $_ENV, nous laissons une valeur null
+                $envVariables[$key] = null;
+            }
+        }
+    
+        // Convertir le tableau associatif en chaîne JSON sans échapper les barres obliques
         $jsonData = json_encode($envVariables);
-
+    
         // Vérifier si la conversion en JSON a réussi
         if ($jsonData === false) {
             throw new Exception('Erreur de sérialisation JSON.');
         }
-
+    
         // Définir le cookie avec les données JSON
         setcookie('envVariables', $jsonData, time() + $expire, "/");
     }
+    
 
 
-    /**
-     * Définit les variables d'environnement à utiliser comme cookies.
-     *
-     * @param array $envVariables Tableau associatif de variables d'environnement à définir comme cookies.
-     */
-    public static function setEnvVariables(array $envVariables)
+
+    public static function LoadScript(array $ArrayModul): array
     {
-        self::$envCookies = $envVariables;
-    }
-public static function LoadScript(array $ArrayModul): array
-{
-    // Répertoire de base où se trouvent les fichiers de cache
-    $cacheDir = BASE_DIR . '/cache/';
-    $scriptDir = BASE_DIR . '/scripts/'; // Répertoire des scripts (JS)
+        // Répertoire de base où se trouvent les fichiers de cache
+        $cacheDir = BASE_DIR . '/cache/';
+        $scriptDir = BASE_DIR . '/scripts/'; // Répertoire des scripts (JS)
 
-    // Initialisation du tableau pour stocker les fichiers chargés
-    $loadedFiles = [
-        'js' => [],
-        'css' => [],
-        'scripts' => [],
-        'document' => [],
-        'header' => [],
-        'footer' => [],
-        'body' => [],
-        'widget' => []
-    ];
+        // Initialisation du tableau pour stocker les fichiers chargés
+        $loadedFiles = [
+            'js' => [],
+            'css' => [],
+            'scripts' => [],
+            'document' => [],
+            'body' => [],
+            'widget' => []
+        ];
 
-    // Chargement du fichier Global_cache.php
-    $globalCacheFile = $cacheDir . 'Global_cache.php';
-    if (file_exists($globalCacheFile)) {
-        $globalCache = include $globalCacheFile;
-        if (is_array($globalCache)) {
-            // Fusionner les éléments du cache global dans le tableau des fichiers chargés
-            foreach ($loadedFiles as $key => &$section) {
-                if (isset($globalCache[$key]) && is_array($globalCache[$key])) {
-                    $section = array_merge($section, $globalCache[$key]);
-                }
-            }
-        } else {
-            error_log('Global_cache.php did not return an array.');
-        }
-    } else {
-        error_log('Global_cache.php not found.');
-    }
-
-    // Chargement des fichiers cache pour chaque module dans ArrayModul
-    foreach ($ArrayModul as $module) {
-        $moduleCacheFile = $cacheDir . $module . '_cache.php';
-        if (file_exists($moduleCacheFile)) {
-            $moduleCache = include $moduleCacheFile;
-            if (is_array($moduleCache)) {
-                // Fusionner les éléments du cache de module dans le tableau des fichiers chargés
+        // Chargement du fichier Global_cache.php
+        $globalCacheFile = $cacheDir . 'Global_cache.php';
+        if (file_exists($globalCacheFile)) {
+            $globalCache = include $globalCacheFile;
+            if (is_array($globalCache)) {
+                // Fusionner les éléments du cache global dans le tableau des fichiers chargés
                 foreach ($loadedFiles as $key => &$section) {
-                    if (isset($moduleCache[$key]) && is_array($moduleCache[$key])) {
-                        $section = array_merge($section, $moduleCache[$key]);
+                    if (isset($globalCache[$key]) && is_array($globalCache[$key])) {
+                        $section = array_merge($section, $globalCache[$key]);
                     }
                 }
             } else {
-                error_log("$module_cache.php did not return an array.");
+                error_log('Global_cache.php did not return an array.');
+            }
+        } else {
+            error_log('Global_cache.php not found.');
+        }
+
+        // Chargement des fichiers cache pour chaque module dans ArrayModul
+        foreach ($ArrayModul as $module) {
+            $moduleCacheFile = $cacheDir . $module . '_cache.php';
+            if (file_exists($moduleCacheFile)) {
+                $moduleCache = include $moduleCacheFile;
+                if (is_array($moduleCache)) {
+                    // Fusionner les éléments du cache de module dans le tableau des fichiers chargés
+                    foreach ($loadedFiles as $key => &$section) {
+                        if (isset($moduleCache[$key]) && is_array($moduleCache[$key])) {
+                            $section = array_merge($section, $moduleCache[$key]);
+                        }
+                    }
+                } else {
+                    error_log("$module_cache.php did not return an array.");
+                }
+            }
+
+            // Autoloading des fichiers JS associés aux classes des modules
+            $classScriptFile = $scriptDir . $module . '.js';
+            if (file_exists($classScriptFile)) {
+                $loadedFiles['scripts'][] = $classScriptFile;
             }
         }
 
-        // Autoloading des fichiers JS associés aux classes des modules
-        $classScriptFile = $scriptDir . $module . '.js';
-        if (file_exists($classScriptFile)) {
-            $loadedFiles['scripts'][] = $classScriptFile;
-        }
-    }
+        // Enregistrer les chemins dans le cookie
+        $cookieValue = json_encode($loadedFiles);
+        setcookie('module_paths', $cookieValue, time() + 10800, '/'); // Cookie valable pour 3 heures
 
-    // Enregistrer les chemins dans le cookie
-    $cookieValue = json_encode($loadedFiles);
-    setcookie('module_paths', $cookieValue, time() + 10800, '/'); // Cookie valable pour 3 heures
+        // Génération des balises HTML pour tous les types de fichiers
+        $htmlOutput = [
+            'header' => '',
+            'footer' => '',
+            'body' => '',
+            'widget' => ''
+        ];
 
-    // Génération des balises HTML pour tous les types de fichiers
-    $htmlOutput = [
-        'header' => '',
-        'footer' => '',
-        'body' => '',
-        'widget' => ''
-    ];
+        // Définir l'heure d'expiration du cache pour 3 heures
+        $expires = gmdate('D, d M Y H:i:s', time() + 10800) . ' GMT';
+        header("Cache-Control: public, max-age=10800");
+        header("Expires: $expires");
 
-    // Définir l'heure d'expiration du cache pour 3 heures
-    $expires = gmdate('D, d M Y H:i:s', time() + 10800) . ' GMT';
-    header("Cache-Control: public, max-age=10800");
-    header("Expires: $expires");
+        // Parcourir les fichiers et générer les balises HTML appropriées
+        foreach (['css', 'js', 'scripts', 'document',  'body', 'widget'] as $section) {
+            if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
+                foreach ($loadedFiles[$section] as $file) {
+                    $fileType = pathinfo($file, PATHINFO_EXTENSION);
 
-    // Parcourir les fichiers et générer les balises HTML appropriées
-    foreach (['css', 'js', 'scripts', 'document', 'header', 'footer', 'body', 'widget'] as $section) {
-        if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
-            foreach ($loadedFiles[$section] as $file) {
-                $fileType = pathinfo($file, PATHINFO_EXTENSION);
-
-                switch ($fileType) {
-                    case 'css':
-                            $htmlOutput['header'] .= '<link rel="stylesheet" href="./' . htmlspecialchars($file) . '" />' . PHP_EOL;
-                        
-                        break;
-                    case 'js':
-                            $htmlOutput['footer'] .= '<script src="./' . htmlspecialchars($file) . '" type="module"></script>' . PHP_EOL;
-                        
-                        break;
-                    case 'png':
-                    case 'jpg':
-                    case 'jpeg':
-                    case 'gif':
-                    case 'svg':
-                        $htmlOutput['body'] .= '<img src="./' . htmlspecialchars($file) . '" alt="" />' . PHP_EOL;
-                        break;
-                    case 'woff':
-                    case 'woff2':
-                    case 'ttf':
-                    case 'otf':
-                        $htmlOutput['header'] .= '<link rel="preload" href="./' . htmlspecialchars($file) . '" as="font" type="font/' . $fileType . '" crossorigin="anonymous" />' . PHP_EOL;
-                        break;
-                    default:
-                        $htmlOutput['body'] .= '<!-- Unsupported file type: ' . htmlspecialchars($file) . ' -->' . PHP_EOL;
-                        break;
+                    switch ($fileType) {
+                        case 'css':
+                                $htmlOutput['header'] .= '<link rel="stylesheet" href="./' . htmlspecialchars($file) . '" />' . PHP_EOL;
+                            
+                            break;
+                        case 'js':
+                                $htmlOutput['footer'] .= '<script src="./' . htmlspecialchars($file) . '" type="module"></script>' . PHP_EOL;
+                            
+                            break;
+                        case 'png':
+                        case 'jpg':
+                        case 'jpeg':
+                        case 'gif':
+                        case 'svg':
+                            $htmlOutput['body'] .= '<img src="./' . htmlspecialchars($file) . '" alt="" />' . PHP_EOL;
+                            break;
+                        case 'woff':
+                        case 'woff2':
+                        case 'ttf':
+                        case 'otf':
+                            $htmlOutput['header'] .= '<link rel="preload" href="./' . htmlspecialchars($file) . '" as="font" type="font/' . $fileType . '" crossorigin="anonymous" />' . PHP_EOL;
+                            break;
+                        default:
+                            $htmlOutput['body'] .= '<!-- Unsupported file type: ' . htmlspecialchars($file) . ' -->' . PHP_EOL;
+                            break;
+                    }
                 }
             }
         }
-    }
 
-    return $htmlOutput;
-}
+        return $htmlOutput;
+    }
 
     
 
@@ -445,8 +457,6 @@ public static function LoadScript(array $ArrayModul): array
             'css' => [],
             'scripts' => [],
             'document' => [],
-            'header' => [],
-            'footer' => [],
             'body' => [],
             'widget' => []
         ];
@@ -491,7 +501,7 @@ public static function LoadScript(array $ArrayModul): array
         $importStatements = '';
     
         // Générer des importations pour les fichiers JS dans les sections `js` et `scripts`
-        foreach ([ 'js', 'scripts', 'document', 'header', 'footer', 'body', 'widget'] as $section) {
+        foreach ([ 'js', 'scripts', 'document', 'body', 'widget'] as $section) {
             if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
                 foreach ($loadedFiles[$section] as $file) {
                     // Extraire le nom de la classe à partir du chemin du fichier (sans l'extension)

@@ -12,17 +12,9 @@ $core = new GlobalCore();
 $core->configureAutoloading();
 
 use Core\ConfigPerm;
-use Core\EnvManager;
 use Core\DatabaseConnection;
 use Core\Router;
 
-// Charger les variables d'environnement avec EnvManager
-try {
-    $envManager = new EnvManager(BASE_DIR . '.env');
-} catch (Exception $e) {
-    echo 'Erreur : ' . $e->getMessage();
-    exit;
-}
 
 // Initialiser la base de données
 DatabaseConnection::init();
