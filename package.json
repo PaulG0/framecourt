@@ -6,10 +6,10 @@
   "directories": {
     "example": "example"
   },
-"scripts": {
-  "build:css": "postcss public/style/Dev/*.css -o public/style/style.css ",
-  "watch:css": "nodemon --watch public/style --ext css --exec \"npm run build:css\""
-},
+  "scripts": {
+    "build:css": "postcss public/style/Dev/*.css -o public/style/style.css ",
+    "watch:css": "nodemon --watch public/style --ext css --exec \"npm run build:css\""
+  },
   "repository": {
     "type": "git",
     "url": "http://gitlab.dev.local/root/framecourt.git"
@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "crypto-js": "^4.2.0",
     "postcss-cli": "^11.0.0",
     "tailwind": "^4.0.0"
   },

@@ -18,6 +18,6 @@ use Core\Router;
 
 // Initialiser la base de données
 DatabaseConnection::init();
-
+GlobalCore::importPHPFilesFromDirectory(BASE_DIR.'Module/');
 
 $link = GlobalCore::getPathName();

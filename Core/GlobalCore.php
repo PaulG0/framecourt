@@ -1,4 +1,5 @@
 <?php
+
 namespace Core;
 
 use Core\EnvManager;
@@ -8,21 +9,21 @@ use Exception;
  * Class GlobalCore
  * Cette classe fournit des méthodes pour inclure des fichiers, analyser les performances et optimiser.
  */
-class GlobalCore 
+class GlobalCore
 {
     private static $cacheDir = BASE_DIR . 'cache/';
     private static $autoloaderPriorities = ['Core/', 'Global/', 'Lib/', 'Standard/'];
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
-    private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME'];
-  
+    private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME', 'AJAX_URL'];
+
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
      *
      * Cette méthode configure l'autoloading pour les classes PHP et les fichiers JavaScript. 
      * Les classes sont chargées en fonction des priorités définies et les fichiers JavaScript sont mis en cache et inclus.
      */
-    public static function configureAutoloading() 
+    public static function configureAutoloading()
     {
         spl_autoload_register(function ($class) {
             foreach (self::$autoloaderPriorities as $directory) {
@@ -32,7 +33,7 @@ class GlobalCore
                 // Inclure le fichier PHP s'il existe
                 if (file_exists($phpFile)) {
                     require_once $phpFile;
-                } 
+                }
                 // Mettre en cache et inclure le fichier JavaScript s'il existe
                 elseif (file_exists($jsFile)) {
                     self::cacheJavaScriptFile($jsFile);
@@ -47,7 +48,7 @@ class GlobalCore
                 // Inclure le fichier PHP s'il existe
                 if (file_exists($phpFile)) {
                     require_once $phpFile;
-                } 
+                }
                 // Mettre en cache et inclure le fichier JavaScript s'il existe
                 elseif (file_exists($jsFile)) {
                     self::cacheJavaScriptFile($jsFile);
@@ -57,7 +58,6 @@ class GlobalCore
 
             // Inclure les fichiers de cache globaux
             self::includeGlobalCache();
-
         });
         try {
             $envManager = new EnvManager(BASE_DIR . '.env');
@@ -65,9 +65,9 @@ class GlobalCore
             echo 'Erreur : ' . $e->getMessage();
             exit;
         }
-        
-            // Définir les cookies des variables d'environnement après l'inclusion des fichiers
-            self::setEnvCookies();
+
+        // Définir les cookies des variables d'environnement après l'inclusion des fichiers
+        self::setEnvCookies();
     }
 
     /**
@@ -132,7 +132,7 @@ class GlobalCore
      * @param callable $function La fonction à analyser.
      * @return float Le temps d'exécution en secondes.
      */
-    public static function analyzePerformance(callable $function) 
+    public static function analyzePerformance(callable $function)
     {
         $startTime = microtime(true);
         $function();
@@ -145,7 +145,7 @@ class GlobalCore
      * Analyse l'utilisation de la mémoire par le script.
      * @return array Utilisation de la mémoire en octets.
      */
-    public static function analyzeMemoryUsage() 
+    public static function analyzeMemoryUsage()
     {
         return [
             'memory_usage' => memory_get_usage(),
@@ -159,10 +159,9 @@ class GlobalCore
      * @param string $fullUrl L'URL complète à partir de laquelle extraire le chemin.
      * @return string|null Le chemin de l'URL, ou null s'il n'est pas trouvé.
      */
-    public static function getPathName(string $fullUrl = ""): ?string 
+    public static function getPathName(string $fullUrl = ""): ?string
     {
-        if ($fullUrl == "")
-        {
+        if ($fullUrl == "") {
             $fullUrl = self::getFullUrl();
         }
         $parsedUrl = parse_url($fullUrl);
@@ -174,7 +173,7 @@ class GlobalCore
      *
      * @return string L'URL complète.
      */
-    public static function getFullUrl(): string 
+    public static function getFullUrl(): string
     {
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
         $host = $_SERVER['HTTP_HOST'];
@@ -303,7 +302,7 @@ class GlobalCore
     {
         // Créer un tableau associatif pour stocker les paires clé-valeur
         $envVariables = [];
-    
+
         // Parcourir les clés pour récupérer les valeurs depuis $_ENV
         foreach (self::$envCookies as $key) {
             if (isset($_ENV[$key])) {
@@ -314,23 +313,23 @@ class GlobalCore
                 $envVariables[$key] = null;
             }
         }
-    
+
         // Convertir le tableau associatif en chaîne JSON sans échapper les barres obliques
         $jsonData = json_encode($envVariables);
-    
+
         // Vérifier si la conversion en JSON a réussi
         if ($jsonData === false) {
             throw new Exception('Erreur de sérialisation JSON.');
         }
-    
+
         // Définir le cookie avec les données JSON
         setcookie('envVariables', $jsonData, time() + $expire, "/");
     }
-    
 
 
 
-    public static function LoadScript(array $ArrayModul): array
+
+    public static function LoadScript(array $ArrayModul, $isNode = false): array
     {
         // Répertoire de base où se trouvent les fichiers de cache
         $cacheDir = BASE_DIR . '/cache/';
@@ -388,11 +387,18 @@ class GlobalCore
             }
         }
 
-        // Enregistrer les chemins dans le cookie
-        $cookieValue = json_encode($loadedFiles);
-        setcookie('module_paths', $cookieValue, time() + 10800, '/'); // Cookie valable pour 3 heures
+        // Si Node.js est utilisé, générer les require() à la place des scripts HTML
+        if ($isNode) {
+            $nodeImports = '';
+            foreach ($loadedFiles['scripts'] as $script) {
+                $nodeImports .= "require('./" . htmlspecialchars($script) . "');\n";
+            }
+            return [
+                'node' => $nodeImports
+            ];
+        }
 
-        // Génération des balises HTML pour tous les types de fichiers
+        // Génération des balises HTML pour un environnement navigateur
         $htmlOutput = [
             'header' => '',
             'footer' => '',
@@ -413,12 +419,10 @@ class GlobalCore
 
                     switch ($fileType) {
                         case 'css':
-                                $htmlOutput['header'] .= '<link rel="stylesheet" href="./' . htmlspecialchars($file) . '" />' . PHP_EOL;
-                            
+                            $htmlOutput['header'] .= '<link rel="stylesheet" href="./' . htmlspecialchars($file) . '" />' . PHP_EOL;
                             break;
                         case 'js':
-                                $htmlOutput['footer'] .= '<script src="./' . htmlspecialchars($file) . '" type="module"></script>' . PHP_EOL;
-                            
+                            $htmlOutput['footer'] .= '<script src="./' . htmlspecialchars($file) . '" type="module"></script>' . PHP_EOL;
                             break;
                         case 'png':
                         case 'jpg':
@@ -444,13 +448,13 @@ class GlobalCore
         return $htmlOutput;
     }
 
-    
 
-    public static function generateJavaScriptImports(array $ArrayModul): string
+
+    public static function generateJavaScriptImports(array $ArrayModul, $isNode = false): string
     {
         // Répertoire de base où se trouvent les fichiers de cache
         $cacheDir = BASE_DIR . '/cache/';
-        
+
         // Initialisation du tableau pour stocker les fichiers chargés
         $loadedFiles = [
             'js' => [],
@@ -460,62 +464,93 @@ class GlobalCore
             'body' => [],
             'widget' => []
         ];
-    
+
         // Chargement du fichier Global_cache.php
         $globalCacheFile = $cacheDir . 'Global_cache.php';
         if (file_exists($globalCacheFile)) {
             $globalCache = include $globalCacheFile;
             if (is_array($globalCache)) {
-                // Fusionner les éléments du cache global dans le tableau des fichiers chargés
                 foreach ($loadedFiles as $key => &$section) {
                     if (isset($globalCache[$key]) && is_array($globalCache[$key])) {
                         $section = array_merge($section, $globalCache[$key]);
                     }
                 }
-            } else {
-                error_log('Global_cache.php did not return an array.');
             }
-        } else {
-            error_log('Global_cache.php not found.');
         }
-    
-        // Chargement des fichiers cache pour chaque module dans ArrayModul
+
         foreach ($ArrayModul as $module) {
             $moduleCacheFile = $cacheDir . $module . '_cache.php';
             if (file_exists($moduleCacheFile)) {
                 $moduleCache = include $moduleCacheFile;
-                if (is_array($moduleCache)) {
-                    // Fusionner les éléments du cache de module dans le tableau des fichiers chargés
-                    foreach ($loadedFiles as $key => &$section) {
-                        if (isset($moduleCache[$key]) && is_array($moduleCache[$key])) {
-                            $section = array_merge($section, $moduleCache[$key]);
-                        }
+                foreach ($loadedFiles as $key => &$section) {
+                    if (isset($moduleCache[$key]) && is_array($moduleCache[$key])) {
+                        $section = array_merge($section, $moduleCache[$key]);
                     }
-                } else {
-                    error_log("$module_cache.php did not return an array.");
                 }
             }
         }
-    
-        // Génération des balises d'importation JavaScript
+
         $importStatements = '';
-    
-        // Générer des importations pour les fichiers JS dans les sections `js` et `scripts`
-        foreach ([ 'js', 'scripts', 'document', 'body', 'widget'] as $section) {
-            if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
-                foreach ($loadedFiles[$section] as $file) {
-                    // Extraire le nom de la classe à partir du chemin du fichier (sans l'extension)
-                    $fileName = pathinfo($file, PATHINFO_FILENAME);
-                    // Convertir le nom du fichier en format CamelCase pour correspondre à la classe
-                    $className = str_replace(' ', '', ucwords($fileName));
-                    // Ajouter une déclaration d'import avec le chemin complet du fichier
-                    $importStatements .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+
+        if ($isNode) {
+            foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
+                if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
+                    foreach ($loadedFiles[$section] as $file) {
+                        $importStatements .= "require('./" . htmlspecialchars($file) . "');\n";
+                    }
+                }
+            }
+        } else {
+            foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
+                if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
+                    foreach ($loadedFiles[$section] as $file) {
+                        $fileName = pathinfo($file, PATHINFO_FILENAME);
+                        $className = str_replace(' ', '', ucwords($fileName));
+                        $importStatements .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+                    }
                 }
             }
         }
-    
+
         return $importStatements;
     }
+
+
+
+    /**
+     * Fonction récursive pour parcourir un répertoire et importer tous les fichiers PHP
+     *
+     * @param string $directory Le chemin du répertoire à parcourir
+     */
+    public static function importPHPFilesFromDirectory($directory)
+    {
+        // Vérifier si le répertoire existe
+        if (!is_dir($directory)) {
+            return;
+        }
+
+        // Parcourir les fichiers et sous-dossiers
+        $files = scandir($directory);
+        foreach ($files as $file) {
+            if ($file === '.' || $file === '..') {
+                continue; // Ignorer les dossiers "." et ".."
+            }
+
+            $filePath = $directory . '/' . $file;
+
+            // Si c'est un dossier, appeler récursivement la fonction
+            if (is_dir($filePath)) {
+                self::importPHPFilesFromDirectory($filePath);
+            }
+
+            // Si c'est un fichier PHP, l'inclure
+            if (is_file($filePath) && pathinfo($filePath, PATHINFO_EXTENSION) === 'php') {
+                require_once $filePath;
+            }
+        }
+    }
+
     
 
+    
 }

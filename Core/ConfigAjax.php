@@ -1,112 +1,159 @@
 <?php
-
 namespace Core;
 
 use Standard\Standard_statusCode;
+use Core\ConfigUser;
 
-/**
- * Classe ConfigAjax
- * 
- * Cette classe de base est utilisée pour traiter les requêtes AJAX.
- * Elle vérifie les permissions, gère les arguments des requêtes et invoque les méthodes associées.
- */
 class ConfigAjax
 {
-    /**
-     * @var array $ListRequest La liste des requêtes définies pour cette classe.
-     */
-    protected $ListRequest = [];
+    protected array $ListRequest = [];
 
     /**
-     * Fonction principale pour traiter les requêtes AJAX.
-     * 
-     * @param string $action L'action à exécuter.
-     * @param array $request Les paramètres de la requête (GET, POST, etc.).
-     * @return Standard_statusCode Le statut et les données de la réponse.
+     * Gère la requête HTTP entrante.
      */
-    public function handleRequest(string $action, array $request) : Standard_statusCode
+    public function handleRequest()
     {
-        // Vérifie si l'action existe dans ListRequest
-        if (!isset($this->ListRequest[$action])) {
-            return new Standard_statusCode(['error' => 'Invalid action'], 404);
+        // Récupérer l'URI demandée
+        $uri = $_SERVER['REQUEST_URI'];
+    
+        // Extraire le chemin sans les paramètres query (GET) et sans la partie domaine
+        $parsedUrl = parse_url($uri, PHP_URL_PATH);
+    
+        // Découper l'URI pour obtenir le module et l'action (nomdedomaine/ajax/module/action)
+        $parts = explode('/', trim($parsedUrl, '/'));
+    
+        // Débogage: afficher les parties de l'URI pour vérification
+        error_log('URI Parts: ' . print_r($parts, true));
+    
+        // S'assurer que la structure de l'URL est valide (au moins 3 parties)
+        if (count($parts) < 3 || empty($parts[1]) || empty($parts[2])) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid URL structure']));
+            return;
         }
-
-        $requestConfig = $this->ListRequest[$action];
-        
-        // Vérifie les permissions (exemple simple, à adapter à votre logique)
-        if (!$this->checkPermissions($requestConfig['Perm'])) {
-            return new Standard_statusCode(['error' => 'Permission denied'], 403);
+    
+        // Récupérer le module et l'action
+        $moduleName = $parts[1] ?? null; 
+        $action = $parts[2] ?? null;
+    
+        // Débogage: afficher le module et l'action
+        error_log("Module: $moduleName, Action: $action");
+    
+        // Valider l'action
+        if (!$action || !isset($this->ListRequest[$action]) || !$moduleName) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Action or Module not specified']));
+            return;
         }
-
-        // Collecte les arguments attendus
-        $args = [];
-        foreach ($requestConfig['argument'] as $argConfig) {
-            $method = $argConfig[0];
-            $varName = $argConfig[1];
-            $argOptions = $argConfig[2];
-
-            // Récupère la valeur depuis la méthode appropriée (POST, GET, etc.)
-            $value = $this->getRequestValue($method, $varName, $request);
-
-            // Vérifie si la valeur est définie, sinon applique la valeur par défaut si disponible
-            if ($value === null && isset($argOptions['default'])) {
-                $value = $argOptions['default'];
+    
+        $config = $this->ListRequest[$action];
+    
+        // Gérer la méthode HTTP autorisée en fonction de 'Receive'
+        $allowedMethod = $config['Receive'] ?? ['GET', 'POST'];
+        $allowedMethods = is_array($allowedMethod) ? $allowedMethod : [$allowedMethod];
+    
+        // Vérifier si la méthode HTTP est autorisée
+        $method = $_SERVER['REQUEST_METHOD'];
+        if (!in_array($method, $allowedMethods)) {
+            // Répondre avec 403 Forbidden au lieu de 405 Method Not Allowed
+            $this->sendResponse(new Standard_statusCode(403, ['error' => 'Method not allowed']));
+            return;
+        }
+    
+        // Vérifier les permissions
+        $perm = $config['Perm'] ?? 0;
+        if ($perm > 0 && !ConfigUser::validateSessionAndCookie()) {
+            $this->sendResponse(new Standard_statusCode(403, ['error' => 'Forbidden']));
+            return;
+        }
+    
+        // Récupérer les arguments et appeler la méthode
+        $args = $this->getArguments($action, $config['argument'], $method);
+        if ($args === false) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments']));
+            return;
+        }
+    
+        // Appeler la fonction
+        if (method_exists($this, $action)) {
+            $response = call_user_func_array([$this, $action], $args);
+            if (!$response instanceof Standard_statusCode) {
+                $this->sendResponse(new Standard_statusCode(500, ['error' => 'Internal Server Error']));
+            } else {
+                $this->sendResponse($response);
             }
+        } else {
+            $this->sendResponse(new Standard_statusCode(404, ['error' => 'Action not found']));
+        }
+    }
+    
 
-            // Valide le type si défini dans les options (simplifié ici, peut être étendu)
-            if (isset($argOptions['type']) && !$this->validateType($value, $argOptions['type'])) {
-                return new Standard_statusCode(['error' => "Invalid type for $varName"], 400);
+    /**
+     * Récupère les arguments pour la fonction en fonction de la méthode HTTP.
+     *
+     * @param string $functionName Le nom de la fonction à appeler.
+     * @param array $configArguments La configuration des arguments.
+     * @param string $method La méthode HTTP (GET ou POST).
+     * @return array|false Les arguments pour la fonction ou false en cas d'erreur.
+     */
+    private function getArguments(string $functionName, array $configArguments, string $method)
+    {
+        $args = [];
+        $input = ($method === 'POST') ? $_POST : $_GET;
+
+        foreach ($configArguments as $argConfig) {
+            list($name, $typeOptions) = $argConfig;
+            $type = $typeOptions['type'] ?? 'text';
+            $defaultValue = $typeOptions['default'] ?? null;
+
+            if (isset($input[$name])) {
+                $value = $input[$name];
+                if (!$this->validateType($value, $type)) {
+                    return false;
+                }
+            } else {
+                $value = $defaultValue;
+                if ($value !== null && !$this->validateType($value, $type)) {
+                    return false;
+                }
             }
 
             $args[] = $value;
         }
 
-        // Appelle la méthode correspondante
-        return call_user_func_array([$this, $action], $args);
+        return $args;
     }
 
     /**
-     * Vérifie les permissions de l'utilisateur.
-     * 
-     * @param int $requiredPerm Le niveau de permission requis.
-     * @return bool Vrai si les permissions sont suffisantes, sinon faux.
-     */
-    protected function checkPermissions(int $requiredPerm) : bool
-    {
-        // Exemple simple : à remplacer par une logique réelle de gestion des permissions
-        return true;
-    }
-
-    /**
-     * Récupère la valeur de la requête en fonction de la méthode HTTP (POST, GET, etc.).
-     * 
-     * @param string $method La méthode (POST, GET, etc.).
-     * @param string $varName Le nom de la variable à récupérer.
-     * @param array $request Les données de la requête.
-     * @return mixed La valeur de la variable ou null si non trouvée.
-     */
-    protected function getRequestValue(string $method, string $varName, array $request)
-    {
-        return $request[$method][$varName] ?? null;
-    }
-
-    /**
-     * Valide le type de la variable.
-     * 
+     * Valide le type d'une valeur en fonction du type spécifié.
+     *
      * @param mixed $value La valeur à valider.
-     * @param string $expectedType Le type attendu (text, mail, etc.).
-     * @return bool Vrai si le type est valide, sinon faux.
+     * @param string $type Le type attendu.
+     * @return bool True si la valeur est valide, sinon false.
      */
-    protected function validateType($value, string $expectedType) : bool
+    protected function validateType($value, string $type): bool
     {
-        switch ($expectedType) {
+        switch ($type) {
             case 'text':
                 return is_string($value);
+            case 'number':
+                return is_numeric($value);
             case 'mail':
                 return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
-            // Ajouter plus de types si nécessaire (nombre, URL, etc.)
             default:
-                return false;
+                return true;
         }
     }
+
+    /**
+     * Envoie une réponse JSON avec un code de statut HTTP.
+     *
+     * @param Standard_statusCode $statusCode L'objet de statut à envoyer.
+     */
+    protected function sendResponse(Standard_statusCode $statusCode)
+    {
+        header('Content-Type: application/json');
+        http_response_code($statusCode->getCode());
+        echo $statusCode->toJson();
+        exit;
+    }
 }
+?>

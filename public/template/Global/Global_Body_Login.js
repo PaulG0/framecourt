@@ -8,7 +8,6 @@ export class Global_Body_Login {
 
     // Initialisation de la classe
     initialize() {
-        console.table(this.cookie);
         this.html = this.getHtml();
         this.container.html(this.html);
         this.bindEvents();

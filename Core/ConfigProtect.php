@@ -161,4 +161,28 @@ class ConfigProtect {
     public static function getEncryptionKey() {
         return self::$encryptionKey;
     }
+    
+    /**
+     * Définit la clé de chiffrement dans la session.
+     *
+     * @param string $key Clé de chiffrement à définir.
+     */
+    public static function setSessionEncryptionKey($key) {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $_SESSION['ENCRYPTION_KEY'] = $key;
+    }
+
+    /**
+     * Récupère la clé de chiffrement depuis la session.
+     *
+     * @return string|null Clé de chiffrement depuis la session ou null si non définie.
+     */
+    public static function getSessionEncryptionKey() {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        return $_SESSION['ENCRYPTION_KEY'] ?? null;
+    }
 }

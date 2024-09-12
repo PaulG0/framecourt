@@ -7,6 +7,7 @@ return [
     ],
     'scripts' => [
         'Script/Core_Display.js',
+        'Script/Core_Ajax.js'
     ],
     'document' => [
     ],

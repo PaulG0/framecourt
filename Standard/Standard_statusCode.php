@@ -78,76 +78,49 @@ class Standard_statusCode
         511 => 'Network Authentication Required',
     ];
 
-    /**
-     * @var array $data Données à inclure dans la réponse.
-     */
-    private Array $data;
+    private array $data;
+    private int $code;
+    private string $message;
 
-    /**
-     * @var int $code Code HTTP de la réponse.
-     */
-    private Int $code;
-
-    /**
-     * @var string $message Description du code HTTP.
-     */
-    private String $message;
-
-    /**
-     * Constructeur de la classe.
-     * Initialise les données, le code et génère le message associé au code HTTP.
-     * 
-     * @param array $data Données à inclure dans la réponse.
-     * @param int $code (optionnel) Le code HTTP, par défaut 200 (OK).
-     */
-    public function __construct(Array $data, Int $code = 200)
+    public function __construct(int $code = 200, array $data = [])
     {
-        $this->data = $data;                     // Stocke les données fournies.
-        $this->code = $code;                     // Stocke le code HTTP fourni.
-        $this->message = $this->getDescription($code);  // Obtient la description du code HTTP.
+        $this->data = $data;
+        $this->code = $code;
+        $this->message = $this->getDescription($code);
+    }
+
+    public function getDescription(int $code): string
+    {
+        return self::STATUS_CODES[$code] ?? 'Unknown Status Code';
+    }
+
+    public function getMessage(): string
+    {
+        return $this->message;
+    }
+
+    public function getCode(): int
+    {
+        return $this->code;
+    }
+
+    public function getData(): array
+    {
+        return $this->data;
     }
 
     /**
-     * Récupère la description associée à un code HTTP.
-     * Si le code n'est pas défini dans la constante STATUS_CODES, renvoie 'Unknown Status Code'.
-     * 
-     * @param int $code Le code HTTP pour lequel récupérer la description.
-     * @return string La description du code HTTP ou 'Unknown Status Code'.
+     * Convertit l'objet en JSON pour une réponse HTTP.
+     *
+     * @return string La réponse JSON.
      */
-    public function getDescription(Int $code)
+    public function toJson(): string
     {
-        return self::STATUS_CODES[$code] ?? 'Unknown Status Code';  // Renvoie la description ou 'Unknown'.
-    }
-
-    /**
-     * Récupère le message (description) associé au code HTTP actuel.
-     * 
-     * @return string Le message correspondant au code HTTP.
-     */
-    public function getMessage()
-    {
-        return $this->message;  // Retourne la description du code HTTP.
-    }
-
-    /**
-     * Récupère le code HTTP actuel de la réponse.
-     * 
-     * @return int Le code HTTP actuel.
-     */
-    public function getCode()
-    {
-        return $this->code;  // Retourne le code HTTP.
-    }
-
-    /**
-     * Récupère les données associées à la réponse.
-     * 
-     * @return array Les données associées à la réponse.
-     */
-    public function getData()
-    {
-        return $this->data;  // Retourne les données de la réponse.
+        return json_encode([
+            'code' => $this->code,
+            'message' => $this->message,
+            'data' => $this->data
+        ]);
     }
 }
-
 ?>
