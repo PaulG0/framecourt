@@ -17,12 +17,17 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@babel/plugin-transform-modules-commonjs": "^7.24.8",
     "crypto-js": "^4.2.0",
+    "glob": "^11.0.0",
     "postcss-cli": "^11.0.0",
     "tailwind": "^4.0.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.4",
     "autoprefixer": "^10.4.20",
+    "babel-loader": "^9.2.1",
     "nodemon": "^3.1.4",
     "postcss": "^8.4.45",
     "tailwindcss": "^3.4.10",
