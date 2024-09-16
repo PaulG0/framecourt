@@ -1,13 +1,11 @@
 /* Use Strict */
 
 export class Global_Body_Default {
-
-  constructor(container, containerHeader, containerBody, containerFooter, containerAll) {
+  
+  constructor(container, cookie, ajax) {
     this.container = container;
-    this.containerHeader = containerHeader;
-    this.containerBody = containerBody;
-    this.containerFooter = containerFooter;
-    this.containerAll = containerAll;
+    this.cookie = cookie;
+    this.ajax = ajax;
   }
 
   // Initialisation de la classe
@@ -20,6 +18,7 @@ export class Global_Body_Default {
 
   // Génération du HTML pour le composant
   getHtml() {
+
     return 'helloworld';
   }
 
@@ -32,4 +31,5 @@ export class Global_Body_Default {
   loadData() {
     // Implémenter la méthode pour charger des données
   }
+
 }

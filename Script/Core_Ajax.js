@@ -1,32 +1,18 @@
-import CryptoJS from 'crypto-js'; // Assure-toi d'installer crypto-js avec npm ou d'utiliser un lien CDN
 
 export class Core_Ajax {
     constructor(baseURL, encryptionKey) {
+        
         this.baseURL = baseURL; // URL de base
-        this.encryptionKey = encryptionKey; // Clé de chiffrement (devrait être stockée en sécurité)
+        this.encryptionKey = encryptionKey; // Clé de chiffrement
     }
 
-    // Méthode pour chiffrer les données
-    encryptData(data) {
-        return CryptoJS.AES.encrypt(JSON.stringify(data), this.encryptionKey).toString();
-    }
 
-    // Méthode pour déchiffrer les données
-    decryptData(encryptedData) {
-        const bytes = CryptoJS.AES.decrypt(encryptedData, this.encryptionKey);
-        return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-    }
 
     // Méthode générique pour effectuer des requêtes AJAX
     async request(moduleName, requestName, method = 'GET', data = null, callback = () => {}) {
         try {
             // Nouvelle structure d'URL : module/action
             let url = `${this.baseURL}/${encodeURIComponent(moduleName)}/${encodeURIComponent(requestName)}`;
-
-            // Chiffrement des données si nécessaire
-            if (data) {
-                data = this.encryptData(data);
-            }
 
             // Gestion des données pour GET, DELETE, HEAD, OPTIONS, TRACE, CONNECT (paramètres URL)
             if (['GET', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'CONNECT'].includes(method.toUpperCase()) && data) {
@@ -62,10 +48,7 @@ export class Core_Ajax {
                 throw new Error(result.message || `HTTP error! Status: ${response.status}`);
             }
 
-            // Déchiffrement des données reçues
-            if (result.data) {
-                result.data = this.decryptData(result.data);
-            }
+           
 
             // Appel du callback avec uniquement la partie `data` de la réponse
             callback(null, result.data);

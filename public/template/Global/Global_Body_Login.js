@@ -1,9 +1,10 @@
 /* Use Strict */
 
 export class Global_Body_Login {
-    constructor(container, cookie) {
+    constructor(container, cookie, ajax) {
         this.container = container;
         this.cookie = cookie;
+        this.ajax = ajax;
     }
 
     // Initialisation de la classe
@@ -12,6 +13,13 @@ export class Global_Body_Login {
         this.container.html(this.html);
         this.bindEvents();
         this.loadData();
+        this.FunctIonEXEMPLE((error, data) => {
+            if (error) {
+                console.error("Erreur AJAX:", error);
+            } else {
+                console.log("Données redqzdqzqzçues:", data); // Vous devriez voir ici uniquement data
+            }
+        });
     }
 
     // Génération du HTML pour le composant
@@ -46,5 +54,9 @@ export class Global_Body_Login {
     // Charger les données si nécessaire
     loadData() {
         // Implémenter la méthode pour charger des données
+    }
+
+    FunctIonEXEMPLE(callback) {
+        this.ajax.delete("Global", "saveData2", {}, callback);
     }
 }

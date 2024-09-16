@@ -123,14 +123,20 @@ if ($isAjaxRequest) {
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 
                     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-                    
+
                     '.$scriptHtml['header'].'
                 </head>
                 <body>
                 <div id="body" class="bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen"></div>
-                    <script type="module">
+  
+
+
+                    <script   type="module">
+
                         '.$importHTML.'
+
                         document.addEventListener("DOMContentLoaded", () => {
+
                             let coreDisplay = new Core_Display();
                             let container = coreDisplay.getContainer();
                             let cookie = coreDisplay.getCookie("envVariables");
@@ -152,7 +158,7 @@ if ($isAjaxRequest) {
     
                         
 
-                            let bodyClass = new '.$bodyClass.'(container, cookie);
+                            let bodyClass = new '.$bodyClass.'(container, cookie, ajax);
                             coreDisplay.initialize(bodyClass); 
                             coreDisplay.display();
                         });
