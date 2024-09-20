@@ -25,6 +25,7 @@
     "crypto-js": "^4.2.0",
     "glob": "^11.0.0",
     "jsonwebtoken": "^9.0.2",
+    
     "lodash": "^4.17.21",
     "postcss-cli": "^11.0.0",
     "tailwind": "^4.0.0"
