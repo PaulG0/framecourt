@@ -114,7 +114,6 @@ if ($isAjaxRequest) {
         $moduleName = $pageInfo['moduleName']; // Assurez-vous que cette valeur est correcte
         $scriptHtml = GlobalCore::LoadScript($moduleName);
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
-
         echo '
             <!DOCTYPE html>
             <html lang="fr">
@@ -129,7 +128,7 @@ if ($isAjaxRequest) {
                 <body>
                 <div id="body" class="bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen"></div>
   
-
+                    <script src="bundle.js" defer></script>
 
                     <script   type="module">
 
@@ -140,7 +139,7 @@ if ($isAjaxRequest) {
                             let coreDisplay = new Core_Display();
                             let container = coreDisplay.getContainer();
                             let cookie = coreDisplay.getCookie("envVariables");
-                            const ajax = new Core_Ajax(cookie["AJAX_URL"]);
+                            const ajax = new Core_Ajax(cookie["AJAX_URL"],"qzdqzdzq");
 
                             function FunctIonEXEMPLE(callback) {
                                 ajax.delete("Global", "saveData2", {}, callback);

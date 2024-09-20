@@ -1,9 +1,9 @@
+import CryptoJS from 'crypto-js'; // Assure-toi d'installer crypto-js avec npm ou d'utiliser un lien CDN
 
 export class Core_Ajax {
     constructor(baseURL, encryptionKey) {
-        
         this.baseURL = baseURL; // URL de base
-        this.encryptionKey = encryptionKey; // Clé de chiffrement
+        this.encryptionKey = encryptionKey; // Clé de chiffrement (devrait être stockée en sécurité)
     }
 
 
@@ -13,6 +13,8 @@ export class Core_Ajax {
         try {
             // Nouvelle structure d'URL : module/action
             let url = `${this.baseURL}/${encodeURIComponent(moduleName)}/${encodeURIComponent(requestName)}`;
+
+
 
             // Gestion des données pour GET, DELETE, HEAD, OPTIONS, TRACE, CONNECT (paramètres URL)
             if (['GET', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'CONNECT'].includes(method.toUpperCase()) && data) {
@@ -47,8 +49,6 @@ export class Core_Ajax {
             if (!response.ok) {
                 throw new Error(result.message || `HTTP error! Status: ${response.status}`);
             }
-
-           
 
             // Appel du callback avec uniquement la partie `data` de la réponse
             callback(null, result.data);

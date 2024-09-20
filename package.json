@@ -8,7 +8,9 @@
   },
   "scripts": {
     "build:css": "postcss public/style/Dev/*.css -o public/style/style.css ",
-    "watch:css": "nodemon --watch public/style --ext css --exec \"npm run build:css\""
+    "watch:css": "nodemon --watch public/style --ext css --exec \"npm run build:css\"",
+    "generate-entries": "node generate-entries.js",
+    "build": "npm run generate-entries && webpack"
   },
   "repository": {
     "type": "git",
@@ -18,7 +20,12 @@
   "license": "ISC",
   "dependencies": {
     "@babel/plugin-transform-modules-commonjs": "^7.24.8",
-    "babel": "^5.8.38",
+    "assert": "^2.1.0",
+    "babel": "^6.23.0",
+    "crypto-js": "^4.2.0",
+    "glob": "^11.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.17.21",
     "postcss-cli": "^11.0.0",
     "tailwind": "^4.0.0"
   },
@@ -27,9 +34,19 @@
     "@babel/preset-env": "^7.25.4",
     "autoprefixer": "^10.4.20",
     "babel-loader": "^9.2.1",
+    "buffer": "^6.0.3",
+    "crypto-browserify": "^3.12.0",
+    "node-polyfill-webpack-plugin": "^4.0.0",
     "nodemon": "^3.1.4",
     "postcss": "^8.4.47",
-    "tailwindcss": "^3.4.11"
+    "stream-browserify": "^3.0.0",
+    "tailwindcss": "^3.4.11",
+    "terser-webpack-plugin": "^5.3.10",
+    "url": "^0.11.4",
+    "util": "^0.12.5",
+    "webpack": "^5.94.0",
+    "webpack-bundle-analyzer": "^4.10.2",
+    "webpack-cli": "^5.1.4"
   },
   "keywords": []
 }
