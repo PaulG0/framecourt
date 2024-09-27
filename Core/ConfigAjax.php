@@ -15,64 +15,70 @@ class ConfigAjax
     {
         // Récupérer l'URI demandée
         $uri = $_SERVER['REQUEST_URI'];
-    
-        // Extraire le chemin sans les paramètres query (GET) et sans la partie domaine
-        $parsedUrl = parse_url($uri, PHP_URL_PATH);
-    
+
+        // Vérifier que l'URL contient bien la base de l'URL AJAX
+        if (strpos($uri, $_ENV['AJAX_URL']) != 0) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid AJAX URL']));
+            return;
+        }
+
+        // Retirer la base AJAX URL de l'URI pour obtenir seulement le chemin
+        $parsedUrl = str_replace($_ENV['AJAX_URL'], '', $uri);
+        $parsedUrl = parse_url($parsedUrl, PHP_URL_PATH);
+
         // Découper l'URI pour obtenir le module et l'action (nomdedomaine/ajax/module/action)
         $parts = explode('/', trim($parsedUrl, '/'));
-    
+
         // Débogage: afficher les parties de l'URI pour vérification
         error_log('URI Parts: ' . print_r($parts, true));
-    
-        // S'assurer que la structure de l'URL est valide (au moins 3 parties)
-        if (count($parts) < 3 || empty($parts[1]) || empty($parts[2])) {
+
+        // S'assurer que la structure de l'URL est valide (au moins 2 parties: module et action)
+        if (count($parts) < 2 || empty($parts[0]) || empty($parts[1])) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid URL structure']));
             return;
         }
-    
+
         // Récupérer le module et l'action
-        $moduleName = $parts[1] ?? null; 
-        $action = $parts[2] ?? null;
-    
+        $moduleName = $parts[1]; 
+        $action = $parts[2];
+
         // Débogage: afficher le module et l'action
         error_log("Module: $moduleName, Action: $action");
-    
+
         // Valider l'action
-        if (!$action || !isset($this->ListRequest[$action]) || !$moduleName) {
-            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Action or Module not specified']));
+        if (!$action || !isset($this->ListRequest[$action])) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Action not specified or invalid']));
             return;
         }
-    
+
         $config = $this->ListRequest[$action];
-    
+
         // Gérer la méthode HTTP autorisée en fonction de 'Receive'
         $allowedMethod = $config['Receive'] ?? ['GET', 'POST'];
         $allowedMethods = is_array($allowedMethod) ? $allowedMethod : [$allowedMethod];
-    
+
         // Vérifier si la méthode HTTP est autorisée
         $method = $_SERVER['REQUEST_METHOD'];
         if (!in_array($method, $allowedMethods)) {
-            // Répondre avec 403 Forbidden au lieu de 405 Method Not Allowed
             $this->sendResponse(new Standard_statusCode(403, ['error' => 'Method not allowed']));
             return;
         }
-    
+
         // Vérifier les permissions
         $perm = $config['Perm'] ?? 0;
         if ($perm > 0 && !ConfigUser::validateSessionAndCookie()) {
             $this->sendResponse(new Standard_statusCode(403, ['error' => 'Forbidden']));
             return;
         }
-    
+
         // Récupérer les arguments et appeler la méthode
-        $args = $this->getArguments($action, $config['argument'], $method);
+        $args = $this->getArguments($config['argument'], $method);
         if ($args === false) {
-            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments']));
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments', 'argument' => $args]));
             return;
         }
-    
-        // Appeler la fonction
+
+        // Appeler la fonction si elle existe
         if (method_exists($this, $action)) {
             $response = call_user_func_array([$this, $action], $args);
             if (!$response instanceof Standard_statusCode) {
@@ -84,17 +90,15 @@ class ConfigAjax
             $this->sendResponse(new Standard_statusCode(404, ['error' => 'Action not found']));
         }
     }
-    
 
     /**
      * Récupère les arguments pour la fonction en fonction de la méthode HTTP.
      *
-     * @param string $functionName Le nom de la fonction à appeler.
      * @param array $configArguments La configuration des arguments.
      * @param string $method La méthode HTTP (GET ou POST).
      * @return array|false Les arguments pour la fonction ou false en cas d'erreur.
      */
-    private function getArguments(string $functionName, array $configArguments, string $method)
+    private function getArguments(array $configArguments, string $method)
     {
         $args = [];
         $input = ($method === 'POST') ? $_POST : $_GET;
@@ -110,8 +114,11 @@ class ConfigAjax
                     return false;
                 }
             } else {
+                if ($defaultValue === null) {
+                    return false; // Un argument requis est manquant
+                }
                 $value = $defaultValue;
-                if ($value !== null && !$this->validateType($value, $type)) {
+                if (!$this->validateType($value, $type)) {
                     return false;
                 }
             }
@@ -150,7 +157,6 @@ class ConfigAjax
      */
     protected function sendResponse(Standard_statusCode $statusCode)
     {
-        header('Content-Type: application/json');
         http_response_code($statusCode->getCode());
         echo $statusCode->toJson();
         exit;

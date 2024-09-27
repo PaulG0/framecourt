@@ -3,7 +3,6 @@ return [
     'js' => [
     ],
     'css' => [
-        'public/style/style.css',
     ],
     'scripts' => [
         'Script/Core_Display.js',

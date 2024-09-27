@@ -16,7 +16,7 @@ class GlobalCore
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
     private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME', 'AJAX_URL'];
-
+    public static $ignoredLibraries = ["tailwindcss"];
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
      *
@@ -549,8 +549,96 @@ class GlobalCore
             }
         }
     }
+   
+    public static function importNodeLibraries($nodeModulesPath = 'node_modules', $packageJsonPath = 'package.json') {
+        try {
+            // Chemin vers le fichier package.json
+            $packageJsonFullPath = BASE_DIR . '/' . $packageJsonPath;
 
+            // Vérifie si package.json existe
+            if (!file_exists($packageJsonFullPath)) {
+                throw new Exception('Le fichier package.json n\'existe pas.');
+            }
+
+            // Lire le contenu de package.json
+            $packageJsonContent = file_get_contents($packageJsonFullPath);
+            $packageData = json_decode($packageJsonContent, true);
+
+            // Vérifier si le contenu a été bien décodé
+            if (is_null($packageData) || !isset($packageData['dependencies'])) {
+                throw new Exception('Impossible de lire ou décoder package.json ou pas de dépendances trouvées.');
+            }
+
+            // Liste des dépendances
+            $dependencies = $packageData['dependencies'];
+
+            // Chemin vers node_modules
+            $fullPath = BASE_DIR . '/' . $nodeModulesPath;
+
+            // Vérifie si le dossier node_modules existe
+            if (!is_dir($fullPath)) {
+                throw new Exception('Le dossier node_modules n\'existe pas.');
+            }
+
+            $output = '';
+
+            // Parcourir les dépendances pour importer les fichiers correspondants
+            foreach ($dependencies as $library => $version) {
+                // Vérifier si la bibliothèque fait partie de la liste à ignorer
+                if (in_array($library, self::$ignoredLibraries)) {
+                    continue; // Passer à la bibliothèque suivante si elle est ignorée
+                }
+
+                $libraryPath = $fullPath . '/' . $library;
+
+                // Cherche des fichiers .min.js ou .js dans la bibliothèque
+                $jsFiles = glob($libraryPath . '/**/*.min.js') ?: glob($libraryPath . '/**/*.js');
+                $cssFiles = glob($libraryPath . '/**/*.min.css') ?: glob($libraryPath . '/**/*.css');
+
+                // Si des fichiers JS sont trouvés, ajouter les balises <script>
+                foreach ($jsFiles as $jsFile) {
+                    $relativePath = str_replace(BASE_DIR, '', $jsFile);
+                    $output .= '<script type="text/javascript" src="' . $relativePath . '"></script>' . PHP_EOL;
+                }
+
+                // Si des fichiers CSS sont trouvés, ajouter les balises <link>
+                foreach ($cssFiles as $cssFile) {
+                    $relativePath = str_replace(BASE_DIR, '', $cssFile);
+                    $output .= '<link rel="stylesheet" href="' . $relativePath . '">' . PHP_EOL;
+                }
+
+                // Gérer les exceptions pour les bibliothèques sans fichiers minifiés comme crypto-js
+                if (empty($jsFiles) && $library === 'crypto-js') {
+                    $cryptoJsPath = $libraryPath . '/crypto-js.js';
+                    if (file_exists($cryptoJsPath)) {
+                        $relativePath = str_replace(BASE_DIR, '', $cryptoJsPath);
+                        $output .= '<script type="text/javascript" src="' . $relativePath . '"></script>' . PHP_EOL;
+                    } else {
+                        $output .= 'Aucun fichier JS trouvé pour crypto-js.' . PHP_EOL;
+                    }
+                }
+
+                // Gérer Tailwind CSS si pas de fichier minifié trouvé
+                if (empty($cssFiles) && $library === 'tailwindcss') {
+                    $tailwindCssPath = $libraryPath . '/dist/tailwind.css'; // Chemin à ajuster si nécessaire
+                    if (file_exists($tailwindCssPath)) {
+                        $relativePath = str_replace(BASE_DIR, '', $tailwindCssPath);
+                        $output .= '<link rel="stylesheet" href="' . $relativePath . '">' . PHP_EOL;
+                    } else {
+                        $output .= 'Aucun fichier CSS trouvé pour tailwindcss.' . PHP_EOL;
+                    }
+                }
+            }
+
+            return $output;
+        } catch (Exception $e) {
+            // Gérer les erreurs de manière centralisée
+            error_log($e->getMessage());
+            return 'Erreur lors de l\'import des bibliothèques : ' . $e->getMessage();
+        }
+    }
     
 
-    
+
+
 }

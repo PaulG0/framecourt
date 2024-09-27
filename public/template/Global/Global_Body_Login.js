@@ -13,13 +13,7 @@ export class Global_Body_Login {
         this.container.html(this.html);
         this.bindEvents();
         this.loadData();
-        this.FunctIonEXEMPLE((error, data) => {
-            if (error) {
-                console.error("Erreur AJAX:", error);
-            } else {
-                console.log("Données redqzdqzqzçues:", data); // Vous devriez voir ici uniquement data
-            }
-        });
+
     }
 
     // Génération du HTML pour le composant
@@ -45,8 +39,22 @@ export class Global_Body_Login {
 
     // Liaison des événements
     bindEvents() {
+        let self = this;
+        $('.SubmitBTN').click(function(e){
+            self.getFormData();
+        });
 
     }
+
+    getFormData() {
+        let Login = $('#username').val();
+        let password = $('#password').val();
+        console.log(Login, password);
+        this.connectLogin(Login, password, (data) => {
+            console.log('Données reçues:', data); // Vous devriez voir ici uniquement data
+        });
+    }
+    
 
 
 
@@ -56,7 +64,7 @@ export class Global_Body_Login {
         // Implémenter la méthode pour charger des données
     }
 
-    FunctIonEXEMPLE(callback) {
-        this.ajax.delete("Global", "saveData2", {}, callback);
+    connectLogin(Login, password, callback) {
+        this.ajax.post("Global", "connectLogin", {Login:Login, password:password }, callback);
     }
 }

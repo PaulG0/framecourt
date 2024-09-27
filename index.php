@@ -41,6 +41,9 @@ $isAjaxRequest = strpos($currentUrl, $ajaxUrl) === 0;
 $isAuthenticated = ConfigUser::validateSessionAndCookie();
 if ($isAjaxRequest) {
     header('Content-Type: application/json');
+    header('Access-Control-Allow-Origin:  '.$_ENV["ERP_LINK"]); // Changez '*' par votre domaine pour plus de sécurité
+    header('Access-Control-Allow-Headers: Content-Type');
+
 
     $uri = $_SERVER['REQUEST_URI'];
 
@@ -50,7 +53,7 @@ if ($isAjaxRequest) {
     // Découper l'URI pour obtenir le module et l'action (nomdedomaine/ajax/module/action)
     $parts = explode('/', trim($parsedUrl, '/'));
 
-    
+
     $moduleName = $parts[1] ?? null;
     $action = $parts[2] ?? null;
 
@@ -78,11 +81,7 @@ if ($isAjaxRequest) {
         echo json_encode(['error' => 'Module not found'], JSON_PRETTY_PRINT);
     }
     exit;
-}
-
-
-
- else {
+} else {
 
 
 
@@ -114,58 +113,63 @@ if ($isAjaxRequest) {
         $moduleName = $pageInfo['moduleName']; // Assurez-vous que cette valeur est correcte
         $scriptHtml = GlobalCore::LoadScript($moduleName);
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
-        echo '
-            <!DOCTYPE html>
-            <html lang="fr">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        $importNode = GlobalCore::importNodeLibraries();
+?>
+        <!DOCTYPE html>
+        <html lang='fr'>
+
+        <head>
+            <meta charset='UTF-8'>
+            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+            <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
+
+
+            <?php echo $scriptHtml["header"]; ?>
+
+            <?php echo $importNode; ?>
+        </head>
+
+        <body>
+            <div id='body' class='bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen'></div>
+
+            <script  type='module'>
+                <?php echo $importHTML; ?>
                 
-                    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-                    '.$scriptHtml['header'].'
-                </head>
-                <body>
-                <div id="body" class="bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen"></div>
-  
-                    <script src="bundle.js" defer></script>
+                document.addEventListener('DOMContentLoaded', () => {
 
-                    <script   type="module">
+                    let coreDisplay = new Core_Display();
+                    let container = coreDisplay.getContainer();
+                    let cookie = coreDisplay.getCookie('envVariables');
+                    const ajax = new Core_Ajax(cookie['AJAX_URL']);
+/*
+                    function FunctIonEXEMPLE(callback) {
+                        ajax.delete('Global', 'saveData2', {}, callback);
+                    }
 
-                        '.$importHTML.'
+                    // Utilisation
+                    FunctIonEXEMPLE((error, data) => {
+                        if (error) {
+                            console.error('Erreur AJAX:', error);
+                        } else {
+                            console.log('Données reçues:', data); // Vous devriez voir ici uniquement data
+                        }
+                    });
 
-                        document.addEventListener("DOMContentLoaded", () => {
 
-                            let coreDisplay = new Core_Display();
-                            let container = coreDisplay.getContainer();
-                            let cookie = coreDisplay.getCookie("envVariables");
-                            const ajax = new Core_Ajax(cookie["AJAX_URL"],"qzdqzdzq");
+*/
 
-                            function FunctIonEXEMPLE(callback) {
-                                ajax.delete("Global", "saveData2", {}, callback);
-                            }
-                            
-                            // Utilisation
-                            FunctIonEXEMPLE((error, data) => {
-                                if (error) {
-                                    console.error("Erreur AJAX:", error);
-                                } else {
-                                    console.log("Données reçues:", data); // Vous devriez voir ici uniquement data
-                                }
-                            });
-                            
-    
-                        
+                    let bodyClass = new <?php echo $bodyClass;?>(container, cookie, ajax);
+                    coreDisplay.initialize(bodyClass);
+                    coreDisplay.display();
+                });
+            </script>
 
-                            let bodyClass = new '.$bodyClass.'(container, cookie, ajax);
-                            coreDisplay.initialize(bodyClass); 
-                            coreDisplay.display();
-                        });
-                    </script>
+            <?php echo $scriptHtml["footer"]; ?>
+        </body>
 
-                    '.$scriptHtml['footer'].'
-                </body>
-            </html>';
+        </html>
+<?php
     } else {
         // Logique pour une page publique (à personnaliser selon votre cas)
         echo "Page publique non traitée.";
