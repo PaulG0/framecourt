@@ -450,7 +450,7 @@ class GlobalCore
 
 
 
-    public static function generateJavaScriptImports(array $ArrayModul, $isNode = false): string
+    public static function generateJavaScriptImports(array $ArrayModul, $isNode = false): Array
     {
         // Répertoire de base où se trouvent les fichiers de cache
         $cacheDir = BASE_DIR . '/cache/';
@@ -490,13 +490,17 @@ class GlobalCore
             }
         }
 
-        $importStatements = '';
+       // Initialisation des clés dans $importStatements
+    $importStatements = [
+        'import' => '', // Initialisation de la clé 'import'
+        'body' => ''    // Initialisation de la clé 'body'
+    ];
 
         if ($isNode) {
             foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
                 if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
                     foreach ($loadedFiles[$section] as $file) {
-                        $importStatements .= "require('./" . htmlspecialchars($file) . "');\n";
+                        $importStatements['import'] .= "require('./" . htmlspecialchars($file) . "');\n";
                     }
                 }
             }
@@ -506,7 +510,12 @@ class GlobalCore
                     foreach ($loadedFiles[$section] as $file) {
                         $fileName = pathinfo($file, PATHINFO_FILENAME);
                         $className = str_replace(' ', '', ucwords($fileName));
-                        $importStatements .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+                        $importStatements['import'] .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+                        if(in_array($section,['js','scripts','document']))
+                        {
+                            $ClassNameVar = str_replace('_', '', $className);
+                            $importStatements['body'] .= ' const '. $ClassNameVar .' = new '.$className.'();'. "\n";
+                        }
                     }
                 }
             }

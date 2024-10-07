@@ -13,56 +13,52 @@ export class Core_Ajax {
      * @param {object|null} data - Les données à envoyer.
      * @param {function} callback - Fonction de callback pour traiter la réponse.
      */
-    async request(moduleName, requestName, method = 'GET', data = null, callback = () => {}) {
-        try {
-            // Construire l'URL : baseURL/moduleName/requestName
-            let url = `${this.baseURL}/${encodeURIComponent(moduleName)}/${encodeURIComponent(requestName)}`;
+async request(moduleName, requestName, method = 'GET', data = null, callback = () => {}) {
+    try {
+        let url = `${this.baseURL}/${encodeURIComponent(moduleName)}/${encodeURIComponent(requestName)}`;
 
-            // Gestion des paramètres URL pour les méthodes GET et similaires
-            if (['GET', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'CONNECT'].includes(method.toUpperCase()) && data) {
-                const queryParams = new URLSearchParams(data).toString();
-                url += `?${queryParams}`;
+        // Affiche les données avant envoi
+        console.log(`Envoi de la requête ${method} à ${url} avec les données :`, data);
+
+        if (['GET', 'DELETE', 'HEAD', 'OPTIONS', 'TRACE', 'CONNECT'].includes(method.toUpperCase()) && data) {
+            const queryParams = new URLSearchParams(data).toString();
+            url += `?${queryParams}`;
+        }
+
+        const options = {
+            method: method.toUpperCase(),
+            headers: {
+                'Content-Type': 'application/json'
             }
+        };
 
-            const options = {
-                method: method.toUpperCase(),
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            };
+        if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase()) && data) {
+            options.body = JSON.stringify(data);
+        }
 
-            // Gestion des données pour POST, PUT, PATCH (envoyées dans le corps de la requête)
-            if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase()) && data) {
-                options.body = JSON.stringify(data);
-            }
+        const response = await fetch(url, options);
+        const rawResponseText = await response.text();
+        console.log('Réponse brute:', rawResponseText);
 
-            // Exécution de la requête
-            const response = await fetch(url, options);
-
-            // Gestion des réponses pour les méthodes sans corps de réponse
-            if (['HEAD', 'CONNECT', 'TRACE'].includes(method.toUpperCase())) {
-                callback(null, response.status);
-                return response.status;
-            }
-
-            // Gestion des autres réponses avec un corps
-            const result = await response.json();
-
-            // Si la requête a échoué, lever une erreur
+        if (response.headers.get('Content-Type')?.includes('application/json')) {
+            const result = JSON.parse(rawResponseText);
             if (!response.ok) {
                 throw new Error(result.message || `HTTP error! Status: ${response.status}`);
             }
-
-            // Appel du callback avec la partie `data` de la réponse
             callback(null, result.data);
             return result.data;
-        } catch (error) {
-            console.error('Erreur AJAX:', error.message);
-            // Appel du callback avec un message d'erreur générique
-            callback({ code: 403, message: 'Accès interdit' }, null);
-            return { code: 403, message: 'Accès interdit' };
+        } else {
+            throw new Error(`Réponse non-JSON reçue : ${rawResponseText}`);
         }
+
+    } catch (error) {
+        console.error('Erreur AJAX:', error.message);
+        callback({ code: 403, message: 'Accès interdit' }, null);
+        return { code: 403, message: 'Accès interdit' };
     }
+}
+
+
 
     /**
      * Méthode pour effectuer une requête GET.
@@ -84,10 +80,16 @@ export class Core_Ajax {
      * @param {object} data - Les données envoyées.
      * @param {function} callback - Fonction de callback pour traiter la réponse.
      */
+    /*
     async post(moduleName, requestName, data = {}, callback = () => {}) {
         return await this.request(moduleName, requestName, 'POST', data, callback);
+    }*/
+    async post(moduleName, requestName, data = {}, callback = () => {}) {
+        // Test avec des données simplifiées
+        const testData = { Login: "testUser" , password:"dqqzdzqd" }; // Remplacez par le champ que vous voulez tester
+        return await this.request(moduleName, requestName, 'POST', data, callback);
     }
-
+    
     /**
      * Méthode pour effectuer une requête PUT.
      * 
@@ -172,3 +174,5 @@ export class Core_Ajax {
         return await this.request(moduleName, requestName, 'TRACE', data, callback);
     }
 }
+
+window.Core_Ajax = Core_Ajax;

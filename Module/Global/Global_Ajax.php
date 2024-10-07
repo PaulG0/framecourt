@@ -11,11 +11,11 @@ class Global_Ajax extends ConfigAjax
         $this->ListRequest = [
             'connectLogin' => [
                 'argument' => [
-                    ['Login', ['type' => 'text']],
-                    ['password', ['type' => 'text']]
-                ], // Arguments attendus
-                'Perm' => 0, // L'utilisateur n'a pas besoin d'être authentifié pour se connecter
-                'Receive' => 'POST' // Méthode HTTP autorisée
+                    ['Login', ['type' => 'String']],
+                    ['password', ['type' => 'String']]
+                ],
+                'Perm' => 0,
+                'Receive' => 'POST'
             ],
         ];
     }
@@ -27,11 +27,24 @@ class Global_Ajax extends ConfigAjax
      * @param string $password
      * @return Standard_statusCode
      */
+    /*
     public function connectLogin( $Login, $password): Standard_statusCode
     {
     $data = array('user' => "dzdqzdz" );
             return new Standard_statusCode(200,  $data);
 
+    }*/
+
+
+
+    public function connectLogin($Login, $password): Standard_statusCode
+    {
+        error_log("Login: $Login, Password: $password"); // Afficher les données reçues pour vérifier
+    
+        // Ton code normal ici
+        $data = ['user' => 'dzdqzdz'];
+        return new Standard_statusCode(200, $data);
     }
     
+
 }

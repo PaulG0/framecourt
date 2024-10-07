@@ -1,6 +1,6 @@
 /* Use Strict */
 
-export class Global_Body_Default {
+export class Global_Default {
   
   constructor(container, cookie, ajax) {
     this.container = container;

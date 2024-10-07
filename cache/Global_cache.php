@@ -6,13 +6,16 @@ return [
     ],
     'scripts' => [
         'Script/Core_Display.js',
-        'Script/Core_Ajax.js'
+        'Script/Core_Ajax.js',
+        'Script/Core_Data.js',
+        'Script/Core_Form.js'
     ],
     'document' => [
     ],
     'body' => [
-        'public/template/Global/Global_Body_Login.js',
-        'public/template/Global/Global_Body_Default.js',
+        'Module/Global/public/template/Global_Login.js',
+        'Module/Global/public/template/Global_Default.js',
+        
     ],
     'widget' => [
     ],

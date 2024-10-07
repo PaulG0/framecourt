@@ -41,7 +41,6 @@ $isAjaxRequest = strpos($currentUrl, $ajaxUrl) === 0;
 $isAuthenticated = ConfigUser::validateSessionAndCookie();
 if ($isAjaxRequest) {
     header('Content-Type: application/json');
-    header('Access-Control-Allow-Origin:  '.$_ENV["ERP_LINK"]); // Changez '*' par votre domaine pour plus de sécurité
     header('Access-Control-Allow-Headers: Content-Type');
 
 
@@ -82,7 +81,7 @@ if ($isAjaxRequest) {
     }
     exit;
 } else {
-
+ 
 
 
     // Vérifier si l'URL commence par le lien défini dans le fichier .env pour ERP_LINK
@@ -99,14 +98,11 @@ if ($isAjaxRequest) {
     if ($isErpAppUrl) {
         if (($perm > 0 && !$isAuthenticated) || ($currentUrl == $erpLink)) {
             // Si l'utilisateur n'est pas authentifié mais que la page nécessite une permission, charger la page de connexion
-            $headerClass = 'Global_Header_Login';
-            $bodyClass = 'Global_Body_Login';
-            $footerClass = 'Global_Footer_Login';
+
+            $bodyClass = 'Global_Login';
         } else {
-            // Si l'utilisateur est authentifié ou que la page ne nécessite pas de permission, charger la page privée
-            $headerClass = $pageInfo['header_class'];
+
             $bodyClass = $pageInfo['page_class'];
-            $footerClass = $pageInfo['footer_class'];
         }
 
         // Définir les chemins pour les scripts JS et CSS
@@ -133,14 +129,16 @@ if ($isAjaxRequest) {
             <div id='body' class='bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen'></div>
 
             <script  type='module'>
-                <?php echo $importHTML; ?>
+                <?php echo $importHTML['import']; ?>
                 
 
                 document.addEventListener('DOMContentLoaded', () => {
 
-                    let coreDisplay = new Core_Display();
-                    let container = coreDisplay.getContainer();
-                    let cookie = coreDisplay.getCookie('envVariables');
+                    //let coreDisplay = new Core_Display();
+
+                    <?php echo $importHTML['body']; ?>
+                    let container = CoreDisplay.getContainer();
+                    let cookie = CoreDisplay.getCookie('envVariables');
                     const ajax = new Core_Ajax(cookie['AJAX_URL']);
 /*
                     function FunctIonEXEMPLE(callback) {
@@ -160,8 +158,8 @@ if ($isAjaxRequest) {
 */
 
                     let bodyClass = new <?php echo $bodyClass;?>(container, cookie, ajax);
-                    coreDisplay.initialize(bodyClass);
-                    coreDisplay.display();
+                    CoreDisplay.initialize(bodyClass);
+                    CoreDisplay.display();
                 });
             </script>
 

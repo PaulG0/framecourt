@@ -1,6 +1,6 @@
 /* Use Strict */
 
-export class Global_Body_Login {
+export class Global_Login {
     constructor(container, cookie, ajax) {
         this.container = container;
         this.cookie = cookie;
@@ -49,12 +49,33 @@ export class Global_Body_Login {
     getFormData() {
         let Login = $('#username').val();
         let password = $('#password').val();
-        console.log(Login, password);
-        this.connectLogin(Login, password, (data) => {
-            console.log('Données reçues:', data); // Vous devriez voir ici uniquement data
-        });
+
+
+        if (Core_Data.isEmpty(Login)) {
+            Core_Form.addError($('#username'), 'Le champ Login ne peut pas être vide.');
+        } else {
+            Core_Form.removeError($('#username'));
+        }
+        
+        if (Core_Data.isEmpty(password)) {
+            Core_Form.addError($('#password'), 'Le champ Mot de passe ne peut pas être vide.');
+        } else {
+            Core_Form.removeError($('#password'));
+        }
+        
+        // Si les deux champs sont valides, on peut procéder
+        if (!Core_Data.isEmpty(Login) && !Core_Data.isEmpty(password)) {
+            console.log('Les deux champs sont valides, vous pouvez soumettre le formulaire.');
+            this.sendData(Login, password);
+        }
+
     }
     
+    sendData(Login,password){
+
+        this.connectLogin(Login, password, (data) => {
+        });
+    }
 
 
 
@@ -65,6 +86,7 @@ export class Global_Body_Login {
     }
 
     connectLogin(Login, password, callback) {
-        this.ajax.post("Global", "connectLogin", {Login:Login, password:password }, callback);
+        this.ajax.post("Global", "connectLogin",{Login:Login, password:password } , callback);
+
     }
 }

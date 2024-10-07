@@ -1,8 +1,10 @@
 <?php
+
 namespace Core;
 
 use Standard\Standard_statusCode;
 use Core\ConfigUser;
+use Core\GlobalCore;
 
 class ConfigAjax
 {
@@ -14,10 +16,10 @@ class ConfigAjax
     public function handleRequest()
     {
         // Récupérer l'URI demandée
-        $uri = $_SERVER['REQUEST_URI'];
+        $uri = GlobalCore::getFullUrl();
 
         // Vérifier que l'URL contient bien la base de l'URL AJAX
-        if (strpos($uri, $_ENV['AJAX_URL']) != 0) {
+        if (strpos($uri, $_ENV['AJAX_URL']) !== 0) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid AJAX URL']));
             return;
         }
@@ -26,34 +28,28 @@ class ConfigAjax
         $parsedUrl = str_replace($_ENV['AJAX_URL'], '', $uri);
         $parsedUrl = parse_url($parsedUrl, PHP_URL_PATH);
 
-        // Découper l'URI pour obtenir le module et l'action (nomdedomaine/ajax/module/action)
+        // Découper l'URI pour obtenir le module et l'action
         $parts = explode('/', trim($parsedUrl, '/'));
 
-        // Débogage: afficher les parties de l'URI pour vérification
-        error_log('URI Parts: ' . print_r($parts, true));
-
-        // S'assurer que la structure de l'URL est valide (au moins 2 parties: module et action)
+        // S'assurer que la structure de l'URL est valide
         if (count($parts) < 2 || empty($parts[0]) || empty($parts[1])) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid URL structure']));
             return;
         }
 
         // Récupérer le module et l'action
-        $moduleName = $parts[1]; 
-        $action = $parts[2];
-
-        // Débogage: afficher le module et l'action
-        error_log("Module: $moduleName, Action: $action");
+        $moduleName = $parts[0];
+        $action = $parts[1];
 
         // Valider l'action
-        if (!$action || !isset($this->ListRequest[$action])) {
+        if (!isset($this->ListRequest[$action])) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Action not specified or invalid']));
             return;
         }
 
         $config = $this->ListRequest[$action];
 
-        // Gérer la méthode HTTP autorisée en fonction de 'Receive'
+        // Gérer la méthode HTTP autorisée
         $allowedMethod = $config['Receive'] ?? ['GET', 'POST'];
         $allowedMethods = is_array($allowedMethod) ? $allowedMethod : [$allowedMethod];
 
@@ -71,16 +67,17 @@ class ConfigAjax
             return;
         }
 
-        // Récupérer les arguments et appeler la méthode
+        // Récupérer les arguments
         $args = $this->getArguments($config['argument'], $method);
-        if ($args === false) {
-            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments', 'argument' => $args]));
+        if ($args === false || count($args) !== 2) {
+            $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments']));
             return;
         }
 
         // Appeler la fonction si elle existe
         if (method_exists($this, $action)) {
-            $response = call_user_func_array([$this, $action], $args);
+            // Assurez-vous que $args est un tableau indexé
+            $response = call_user_func_array([$this, $action], array_values($args));
             if (!$response instanceof Standard_statusCode) {
                 $this->sendResponse(new Standard_statusCode(500, ['error' => 'Internal Server Error']));
             } else {
@@ -91,64 +88,102 @@ class ConfigAjax
         }
     }
 
+
+
     /**
      * Récupère les arguments pour la fonction en fonction de la méthode HTTP.
      *
      * @param array $configArguments La configuration des arguments.
-     * @param string $method La méthode HTTP (GET ou POST).
+     * @param string $method La méthode HTTP (GET, POST, PUT, PATCH, DELETE, TRACE, OPTIONS, HEAD).
      * @return array|false Les arguments pour la fonction ou false en cas d'erreur.
      */
     private function getArguments(array $configArguments, string $method)
     {
         $args = [];
-        $input = ($method === 'POST') ? $_POST : $_GET;
+        $input = $this->getInputData($method);
+
+        error_log('Input Data: ' . print_r($input, true)); // Affiche les données reçues
+
+        if ($input === false || !is_array($input)) {
+            error_log("Invalid input received.");
+            return false; // Méthode HTTP non supportée ou entrée non valide
+        }
 
         foreach ($configArguments as $argConfig) {
             list($name, $typeOptions) = $argConfig;
             $type = $typeOptions['type'] ?? 'text';
             $defaultValue = $typeOptions['default'] ?? null;
 
+            // Log pour chaque argument
+            error_log("Checking argument: $name, input: " . print_r($input[$name] ?? null, true));
+
             if (isset($input[$name])) {
                 $value = $input[$name];
+                // Valider le type
                 if (!$this->validateType($value, $type)) {
-                    return false;
+                    error_log("Invalid type for $name: Expected $type, Got " . gettype($value));
+                    return false; // Le type est invalide
                 }
             } else {
                 if ($defaultValue === null) {
+                    error_log("Missing required argument: $name");
                     return false; // Un argument requis est manquant
                 }
                 $value = $defaultValue;
-                if (!$this->validateType($value, $type)) {
-                    return false;
-                }
             }
 
-            $args[] = $value;
+            // Ajoute à la liste des arguments
+            $args[$name] = $value;
         }
 
         return $args;
     }
 
+
+
+
+
     /**
-     * Valide le type d'une valeur en fonction du type spécifié.
+     * Récupère les données d'entrée en fonction de la méthode HTTP.
+     *
+     * @param string $method La méthode HTTP.
+     * @return array|false Les données d'entrée ou false en cas d'erreur.
+     */
+    private function getInputData(string $method): array
+    {
+        if ($method === 'POST') {
+            $data = json_decode(file_get_contents('php://input'), true);
+            return $data ?: []; // Retourne un tableau vide si json_decode échoue
+        }
+        // Autres méthodes si nécessaire
+        return [];
+    }
+
+
+
+    /**
+     * Valide si une valeur correspond au type attendu.
      *
      * @param mixed $value La valeur à valider.
-     * @param string $type Le type attendu.
-     * @return bool True si la valeur est valide, sinon false.
+     * @param string $type Le type attendu ('int', 'string', 'bool', 'array', etc.).
+     * @return bool True si la valeur est du bon type, false sinon.
      */
-    protected function validateType($value, string $type): bool
+    private function validateType($value, $expectedType)
     {
-        switch ($type) {
-            case 'text':
+        error_log("Validating value: " . print_r($value, true) . ", expected type: $expectedType");
+        switch ($expectedType) {
+            case 'String':
                 return is_string($value);
-            case 'number':
-                return is_numeric($value);
-            case 'mail':
-                return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
+            case 'Int':
+                return is_int($value);
+            case 'Float':
+                return is_float($value);
             default:
-                return true;
+                return false; // Type non reconnu
         }
     }
+
+
 
     /**
      * Envoie une réponse JSON avec un code de statut HTTP.
@@ -157,9 +192,16 @@ class ConfigAjax
      */
     protected function sendResponse(Standard_statusCode $statusCode)
     {
-        http_response_code($statusCode->getCode());
+        $code = $statusCode->getCode();
+
+        // Vérification du type pour s'assurer qu'il s'agit bien d'un entier
+        if (!is_int($code)) {
+            error_log("Code de statut non valide : " . print_r($code, true));
+            $code = 500; // Code par défaut en cas d'erreur interne
+        }
+
+        http_response_code($code);
         echo $statusCode->toJson();
         exit;
     }
 }
-?>
