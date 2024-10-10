@@ -134,11 +134,9 @@ if ($isAjaxRequest) {
 
                 document.addEventListener('DOMContentLoaded', () => {
 
-                    //let coreDisplay = new Core_Display();
-
                     <?php echo $importHTML['body']; ?>
-                    let container = CoreDisplay.getContainer();
-                    let cookie = CoreDisplay.getCookie('envVariables');
+                    let container = Core_Display.getContainer();
+                    let cookie = Core_Display.getCookie('envVariables');
                     const ajax = new Core_Ajax(cookie['AJAX_URL']);
 /*
                     function FunctIonEXEMPLE(callback) {
@@ -158,8 +156,8 @@ if ($isAjaxRequest) {
 */
 
                     let bodyClass = new <?php echo $bodyClass;?>(container, cookie, ajax);
-                    CoreDisplay.initialize(bodyClass);
-                    CoreDisplay.display();
+                    Core_Display.initialize(bodyClass);
+                    Core_Display.display();
                 });
             </script>
 

@@ -514,7 +514,8 @@ class GlobalCore
                         if(in_array($section,['js','scripts','document']))
                         {
                             $ClassNameVar = str_replace('_', '', $className);
-                            $importStatements['body'] .= ' const '. $ClassNameVar .' = new '.$className.'();'. "\n";
+                            $importStatements['body'] .= ' let '. $ClassNameVar .' = new '.$className.'();'. "\n";
+                            
                         }
                     }
                 }

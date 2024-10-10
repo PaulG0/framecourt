@@ -6,7 +6,7 @@
     "example": "example"
   },
   "scripts": {
-    "build:css": "tailwindcss -i ./public/style/Dev/styleDev.css -o ./public/style/style.css --watch"
+    "build:css": "tailwindcss -i ./public/style/Dev/styleDev.css -o ./public/style/style.css --prod"
   },
   "keywords": [],
   "author": "",

@@ -33,3 +33,8 @@ export class Global_Default {
   }
 
 }
+// Export de la classe pour utilisation dans d'autres modules
+export default Global_Default
+
+window.Global_Default = Global_Default;
+;

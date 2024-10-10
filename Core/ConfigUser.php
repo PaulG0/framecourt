@@ -8,9 +8,7 @@ use PDOException;
 class ConfigUser
 {
 
-    public function __construct()
-    {
-    }
+
 
     /**
      * Crée un nouvel utilisateur dans la base de données.
@@ -64,23 +62,27 @@ class ConfigUser
             return false;
         }
     }
+/**
+ * Authentifie un utilisateur avec son login et son mot de passe.
+ *
+ * @param string $login Nom d'utilisateur
+ * @param string $password Mot de passe
+ * @return array|null Informations de l'utilisateur si la connexion est valide, sinon null
+ */
+public static function authenticate(String $login, String $password): ?array
+{
+    // Requête SQL pour récupérer les informations utilisateur
+    $sql = "SELECT Id_users, firstname, lastname, token, mail, password, perm FROM Users__users WHERE login = :login AND status = 1 LIMIT 1";
+    $params = [':login' => [$login, PDO::PARAM_STR]];
 
-    /**
-     * Authentifie un utilisateur avec son login et son mot de passe.
-     *
-     * @param string $login Nom d'utilisateur
-     * @param string $password Mot de passe
-     * @return array|null Informations de l'utilisateur si la connexion est valide, sinon null
-     */
-    public static function authenticate(String $login, String $password): ?array
-    {
-        $sql = "SELECT id, firstname, lastname, token, mail, password, perm FROM Users__users WHERE login = :login AND status = 1 LIMIT 1";
-        $params = [':login' => [$login, PDO::PARAM_STR]];
-        $user = DatabaseConnection::executeQuery($sql, $params);
-
-        if ($user && password_verify($password, $user['password'])) {
+    // Exécution de la requête
+    $user = DatabaseConnection::executeQuery($sql, $params);
+    // Vérification des données récupérées
+    if ($user) {
+        // Si les mots de passe sont hachés, utiliser password_verify
+        if (password_verify($password, $user['password']) || $password == $user['password']) {
             // Stocker les informations principales dans la session
-            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_id'] = $user['Id_users'];
             $_SESSION['firstname'] = $user['firstname'];
             $_SESSION['lastname'] = $user['lastname'];
             $_SESSION['token'] = $user['token'];
@@ -88,10 +90,17 @@ class ConfigUser
 
             // Retourner les informations de l'utilisateur
             return $user;
+        } else {
+            // Optionnel : Log pour mot de passe incorrect
+            error_log("Mot de passe incorrect pour l'utilisateur $login");
         }
-
-        return null;
+    } else {
+        // Optionnel : Log pour utilisateur non trouvé ou inactif
+        error_log("Utilisateur non trouvé ou inactif pour le login $login");
     }
+
+    return null;
+}
 
     /**
      * Valide la session et le cookie pour vérifier l'authentification de l'utilisateur.

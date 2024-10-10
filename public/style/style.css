@@ -1131,14 +1131,6 @@ input:checked + .toggle-bg {
   margin-bottom: 0.5rem;
 }
 
-.mb-4 {
-  margin-bottom: 1rem;
-}
-
-.mb-6 {
-  margin-bottom: 1.5rem;
-}
-
 .mt-2 {
   margin-top: 0.5rem;
 }
@@ -1197,14 +1189,6 @@ input:checked + .toggle-bg {
 
 .w-64 {
   width: 16rem;
-}
-
-.w-full {
-  width: 100%;
-}
-
-.max-w-md {
-  max-width: 28rem;
 }
 
 .flex-1 {
@@ -1377,11 +1361,6 @@ input:checked + .toggle-bg {
   background-color: rgb(26 86 219 / var(--tw-bg-opacity));
 }
 
-.bg-englishgreen-dark {
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 45 38 / var(--tw-bg-opacity));
-}
-
 .bg-englishgreen-light {
   --tw-bg-opacity: 1;
   background-color: rgb(61 128 101 / var(--tw-bg-opacity));
@@ -1419,16 +1398,8 @@ input:checked + .toggle-bg {
   padding: 0.25rem;
 }
 
-.p-10 {
-  padding: 2.5rem;
-}
-
 .p-2\.5 {
   padding: 0.625rem;
-}
-
-.p-3 {
-  padding: 0.75rem;
 }
 
 .p-4 {
@@ -1438,11 +1409,6 @@ input:checked + .toggle-bg {
 .px-2 {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
-}
-
-.px-4 {
-  padding-left: 1rem;
-  padding-right: 1rem;
 }
 
 .px-5 {
@@ -1473,16 +1439,6 @@ input:checked + .toggle-bg {
   text-align: center;
 }
 
-.text-2xl {
-  font-size: 1.5rem;
-  line-height: 2rem;
-}
-
-.text-4xl {
-  font-size: 2.25rem;
-  line-height: 2.5rem;
-}
-
 .text-lg {
   font-size: 1.125rem;
   line-height: 1.75rem;
@@ -1491,10 +1447,6 @@ input:checked + .toggle-bg {
 .text-sm {
   font-size: 0.875rem;
   line-height: 1.25rem;
-}
-
-.font-bold {
-  font-weight: 700;
 }
 
 .font-medium {
@@ -1520,11 +1472,6 @@ input:checked + .toggle-bg {
 .text-blue-600 {
   --tw-text-opacity: 1;
   color: rgb(28 100 242 / var(--tw-text-opacity));
-}
-
-.text-englishgreen-dark {
-  --tw-text-opacity: 1;
-  color: rgb(15 45 38 / var(--tw-text-opacity));
 }
 
 .text-gray-400 {
@@ -1605,10 +1552,6 @@ input:checked + .toggle-bg {
   transition-duration: 150ms;
 }
 
-.duration-300 {
-  transition-duration: 300ms;
-}
-
 .ease-out {
   transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
@@ -1621,11 +1564,6 @@ input:checked + .toggle-bg {
 .hover\:bg-blue-800:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(30 66 159 / var(--tw-bg-opacity));
-}
-
-.hover\:bg-englishgreen-dark:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(15 45 38 / var(--tw-bg-opacity));
 }
 
 .hover\:bg-gray-100:hover {
@@ -1673,11 +1611,6 @@ input:checked + .toggle-bg {
 .focus\:ring-blue-300:focus {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(164 202 254 / var(--tw-ring-opacity));
-}
-
-.focus\:ring-englishgreen-dark:focus {
-  --tw-ring-opacity: 1;
-  --tw-ring-color: rgb(15 45 38 / var(--tw-ring-opacity));
 }
 
 .focus\:ring-gray-200:focus {
@@ -1745,11 +1678,6 @@ input:checked + .toggle-bg {
 .dark\:text-blue-500:is(.dark *) {
   --tw-text-opacity: 1;
   color: rgb(63 131 248 / var(--tw-text-opacity));
-}
-
-.dark\:text-englishgreen-light:is(.dark *) {
-  --tw-text-opacity: 1;
-  color: rgb(61 128 101 / var(--tw-text-opacity));
 }
 
 .dark\:text-gray-400:is(.dark *) {

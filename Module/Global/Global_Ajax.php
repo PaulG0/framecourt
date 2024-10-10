@@ -37,14 +37,39 @@ class Global_Ajax extends ConfigAjax
 
 
 
+/**
+     * Authentifie l'utilisateur via AJAX.
+     * 
+     * @param string $Login Nom d'utilisateur
+     * @param string $password Mot de passe
+     * @return Standard_statusCode Statut et réponse en JSON
+     */
     public function connectLogin($Login, $password): Standard_statusCode
     {
-        error_log("Login: $Login, Password: $password"); // Afficher les données reçues pour vérifier
-    
-        // Ton code normal ici
-        $data = ['user' => 'dzdqzdz'];
-        return new Standard_statusCode(200, $data);
+        // Authentifier l'utilisateur
+        $user = ConfigUser::authenticate($Login, $password);
+
+        if ($user) {
+            // Si authentifié, envoyer les informations de l'utilisateur
+            $data = [
+                'status' => 'success',
+                'user' => [
+                    'id' => $user['Id_users'],
+                    'firstname' => $user['firstname'],
+                    'lastname' => $user['lastname'],
+                    'mail' => $user['mail'],
+                    'perm' => $user['perm']
+                ]
+            ];
+            return new Standard_statusCode(200, $data);
+        } else {
+            // Si échec, retourner une erreur
+            $data = [
+                'status' => 'error',
+                'message' => 'Login ou mot de passe incorrect.'
+            ];
+            return new Standard_statusCode(200, $data);
+        }
     }
-    
 
 }
