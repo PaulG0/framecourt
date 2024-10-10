@@ -94,7 +94,7 @@ export class Global_Login {
       }
 
       // Accédez à data.data.status
-      const status = data["status"]; // Récupération de la valeur de status
+      let status = data["status"]; // Récupération de la valeur de status
 
       // Afficher la valeur de status dans la console
       console.log("Status de la réponse :", status);
@@ -106,7 +106,8 @@ export class Global_Login {
           self.cookie,
           self.ajax
         );
-        bodyClass.initialize();
+        
+        $('#body').html(bodyClass.initialize());
       } else {
         Core_Form.addError(null, data.message);
       }

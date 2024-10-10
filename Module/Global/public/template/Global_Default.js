@@ -19,7 +19,7 @@ export class Global_Default {
   // Génération du HTML pour le composant
   getHtml() {
 
-    return '  <div class="bg-white dark:bg-englishgreen-dark p-10 rounded-lg shadow-lg max-w-md w-full">\
+    return '  <div class="bg-white p-10 rounded-lg shadow-lg max-w-md w-full">\
 coucou moi \
     </div>\
     ';
