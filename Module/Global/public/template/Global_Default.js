@@ -21,7 +21,7 @@ export class Global_Default {
 
     return '  <div class="bg-white p-10 rounded-lg shadow-lg max-w-md w-full">\
 coucou moi \
-    </div>\
+ </div>\
     ';
   }
 
