@@ -6,7 +6,8 @@ module.exports = {
     './*.php',
     './public/**/*.html',
     './public/template/**/*.js',
-    './node_modules/flowbite/**/*.js' // Ajoutez ce chemin pour Flowbite
+    './node_modules/flowbite/**/*.js', // Ajoutez ce chemin pour Flowbite
+    './Module/**/public/template/*.js'
   ],
   theme: {
     extend: {
@@ -71,4 +72,5 @@ module.exports = {
     require('flowbite/plugin')
   ],
   // La propriété `purge` est remplacée par `content` dans les versions récentes de Tailwind CSS
+  purge: false,
 }

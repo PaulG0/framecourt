@@ -126,7 +126,7 @@ if ($isAjaxRequest) {
         </head>
 
         <body>
-            <div id='body' class='bg-englishgreen-light dark:bg-englishgreen-dark flex items-center justify-center h-screen'></div>
+            <div id='body' class='bg-royalblue-dark flex items-center justify-center h-screen'></div>
 
             <script  type='module'>
                 <?php echo $importHTML['import']; ?>
