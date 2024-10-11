@@ -69,7 +69,10 @@ class ConfigAjax
 
         // Récupérer les arguments
         $args = $this->getArguments($config['argument'], $method);
-        if ($args === false || count($args) !== 2) {
+        // Juste avant de vérifier les arguments
+        error_log('Arguments to validate: ' . print_r($config['argument'], true));
+
+        if (($args == false && count($config['argument']) > 0) ) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments']));
             return;
         }
@@ -99,45 +102,58 @@ class ConfigAjax
      */
     private function getArguments(array $configArguments, string $method)
     {
-        $args = [];
-        $input = $this->getInputData($method);
-
-        error_log('Input Data: ' . print_r($input, true)); // Affiche les données reçues
-
-        if ($input === false || !is_array($input)) {
-            error_log("Invalid input received.");
-            return false; // Méthode HTTP non supportée ou entrée non valide
+        error_log('Method: ' . $method);
+        error_log('Config Arguments: ' . print_r($configArguments, true));
+        
+        // Si aucune argument n'est requis, retourner un tableau vide
+        if (empty($configArguments)) {
+            return []; // Aucune argument n'est requis
         }
 
-        foreach ($configArguments as $argConfig) {
-            list($name, $typeOptions) = $argConfig;
-            $type = $typeOptions['type'] ?? 'text';
-            $defaultValue = $typeOptions['default'] ?? null;
+    $args = [];
+    $input = $this->getInputData($method);
 
-            // Log pour chaque argument
-            error_log("Checking argument: $name, input: " . print_r($input[$name] ?? null, true));
+    error_log('Input Data: ' . print_r($input, true)); // Affiche les données reçues
 
-            if (isset($input[$name])) {
-                $value = $input[$name];
-                // Valider le type
-                if (!$this->validateType($value, $type)) {
-                    error_log("Invalid type for $name: Expected $type, Got " . gettype($value));
-                    return false; // Le type est invalide
-                }
-            } else {
-                if ($defaultValue === null) {
-                    error_log("Missing required argument: $name");
-                    return false; // Un argument requis est manquant
-                }
-                $value = $defaultValue;
-            }
-
-            // Ajoute à la liste des arguments
-            $args[$name] = $value;
-        }
-
-        return $args;
+    // Gestion des données d'entrée
+    if ($input === false || !is_array($input)) {
+        error_log("Invalid input received.");
+        return false; // Méthode HTTP non supportée ou entrée non valide
     }
+
+    foreach ($configArguments as $argConfig) {
+        list($name, $typeOptions) = $argConfig;
+        $type = $typeOptions['type'] ?? 'text';
+        $defaultValue = $typeOptions['default'] ?? null;
+
+        // Log pour chaque argument
+        error_log("Checking argument: $name, input: " . print_r($input[$name] ?? null, true));
+
+        if (isset($input[$name])) {
+            $value = $input[$name];
+            // Valider le type
+            if (!$this->validateType($value, $type)) {
+                error_log("Invalid type for $name: Expected $type, Got " . gettype($value));
+                return false; // Le type est invalide
+            }
+        } else {
+            if ($defaultValue === null) {
+                error_log("Missing required argument: $name");
+                return false; // Un argument requis est manquant
+            }
+            $value = $defaultValue;
+        }
+
+        // Ajoute à la liste des arguments
+        $args[$name] = $value;
+    }
+
+    // Retourne les arguments récupérés
+    return $args;
+}
+
+    
+    
 
 
 
@@ -154,6 +170,8 @@ class ConfigAjax
         if ($method === 'POST') {
             $data = json_decode(file_get_contents('php://input'), true);
             return $data ?: []; // Retourne un tableau vide si json_decode échoue
+        }elseif ($method === 'GET') {
+            return $_GET; // Récupérer les paramètres de la requête GET
         }
         // Autres méthodes si nécessaire
         return [];

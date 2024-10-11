@@ -37,20 +37,26 @@ class Router
         try {
             $data = DatabaseConnection::executeQuery($sql, $params);
 
+            // Gestion de Global_Default
             if (empty($data)) {
+                // Vérifie si l'utilisateur est connecté et si la page est privée
+                if ($isPrivate && $userId !== null) {
+                    return [
+                        'page_class' => 'Global_Default',
+                        'perm' => 0,
+                        'moduleName' => []
+                    ];
+                }
+
                 return [
-                    'header_class' => 'Global_Header_Default',
-                    'page_class' => 'Global_Body_Default',
-                    'footer_class' => 'Global_Footer_Default',
+                    'page_class' => 'Global_Default',
                     'perm' => 0,
                     'moduleName' => []
                 ];
             }
 
             return [
-                'header_class' => $data['header_class'] ?? 'Global_Header_Default',
-                'page_class' => $data['page_class'] ?? 'Global_Body_Default',
-                'footer_class' => $data['footer_class'] ?? 'Global_Footer_Default',
+                'page_class' => $data['page_class'] ?? 'Global_Default',
                 'perm' => $data['perm'],
                 'moduleName' => $data['moduleName'] ?? []
             ];
@@ -84,9 +90,7 @@ class Router
 
         if ($pageId === null) {
             return [
-                'header_class' => 'Global_Header_Default',
-                'page_class' => 'Global_Body_Default',
-                'footer_class' => 'Global_Footer_Default',
+                'page_class' => 'Global_Default',
                 'perm' => 0,
                 'moduleName' => 'default'
             ];
@@ -108,19 +112,24 @@ class Router
 
             // Vérifie si des données ont été récupérées
             if (empty($data)) {
+                // Vérifie si l'utilisateur est connecté et si la page est privée
+                if ($isPrivate && $userId !== null) {
+                    return [
+                        'page_class' => 'Global_Default',
+                        'perm' => 0,
+                        'moduleName' => 'default'
+                    ];
+                }
+
                 return [
-                    'header_class' => 'Global_Header_Default',
-                    'page_class' => 'Global_Body_Default',
-                    'footer_class' => 'Global_Footer_Default',
+                    'page_class' => 'Global_Default',
                     'perm' => 0,
                     'moduleName' => 'default'
                 ];
             }
 
             return [
-                'header_class' => $data['header_class'] ?? 'Global_Header_Default',
-                'page_class' => $data['page_class'] ?? 'Global_Body_Default',
-                'footer_class' => $data['footer_class'] ?? 'Global_Footer_Default',
+                'page_class' => $data['page_class'] ?? 'Global_Default',
                 'perm' => $data['perm'],
                 'moduleName' => $data['moduleName'] ?? 'default'
             ];
@@ -143,7 +152,7 @@ class Router
      */
     private static function isPrivatePage(string $url): bool
     {
-        return strpos($url, '/ErpApp') === 0;
+        return strpos($url, $_ENV['ERP_LINK']) === 0;
     }
 
     /**
@@ -156,18 +165,10 @@ class Router
         return "
             SELECT 
                 p.page_class AS page_class,
-                h.header_class AS header_class,
-                f.footer_class AS footer_class,
                 COALESCE(p.perm, 0) AS perm,
                 m.name AS moduleName
             FROM 
                 Core__pages p
-            LEFT JOIN 
-                Core__headers h 
-                ON p.Id_Core_headers = h.Id_Core_headers
-            LEFT JOIN 
-                Core__footers f 
-                ON p.Id_Core_footers = f.Id_Core_footers
             LEFT JOIN 
                 Core__modulePage mp 
                 ON p.Id_Core_pages = mp.Id_Core_pages
@@ -198,18 +199,10 @@ class Router
         return "
             SELECT 
                 p.page_class AS page_class,
-                h.header_class AS header_class,
-                f.footer_class AS footer_class,
                 COALESCE(p.perm, 0) AS perm,
                 m.name AS moduleName
             FROM 
                 Core__pages p
-            LEFT JOIN 
-                Core__headers h 
-                ON p.Id_Core_headers = h.Id_Core_headers
-            LEFT JOIN 
-                Core__footers f 
-                ON p.Id_Core_footers = f.Id_Core_footers
             LEFT JOIN 
                 Core__modulePage mp 
                 ON p.Id_Core_pages = mp.Id_Core_pages

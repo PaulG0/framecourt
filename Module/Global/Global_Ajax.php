@@ -16,24 +16,16 @@ class Global_Ajax extends ConfigAjax
                 ],
                 'Perm' => 0,
                 'Receive' => 'POST'
+            ], 
+            'MenuListData' => [
+                'argument' => [], // Aucun argument requis
+                'Perm' => 0,
+                'Receive' => 'GET'
             ],
         ];
+        
     }
 
-     /**
-     * Traitement de la connexion de l'utilisateur
-     * 
-     * @param string $Login
-     * @param string $password
-     * @return Standard_statusCode
-     */
-    /*
-    public function connectLogin( $Login, $password): Standard_statusCode
-    {
-    $data = array('user' => "dzdqzdz" );
-            return new Standard_statusCode(200,  $data);
-
-    }*/
 
 
 
@@ -72,4 +64,11 @@ class Global_Ajax extends ConfigAjax
         }
     }
 
+
+            public function MenuListData(){
+                $data = Global_Controller::GetMenuListData();
+                var_dump($data);
+                return new Standard_statusCode(200, $data);
+            }
+    
 }
