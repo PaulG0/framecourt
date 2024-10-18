@@ -1,8 +1,7 @@
 <?php
-// Démarrer la session si elle n'est pas déjà démarrée
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+session_start();
+
+
 
 // Définir les répertoires de base
 define('BASE_DIR', __DIR__ . '/');
@@ -62,7 +61,7 @@ if ($isAjaxRequest) {
         exit;
     }
 
-    $className = "\\$moduleName\\{$moduleName}_Ajax";
+    $className = "\\Module_$moduleName\\{$moduleName}_Ajax";
     if (class_exists($className)) {
         $ajaxHandler = new $className();
         $response = $ajaxHandler->handleRequest();
@@ -96,7 +95,7 @@ if ($isAjaxRequest) {
     $perm = $pageInfo['perm'];
     // Traitement des pages normales
     if ($isErpAppUrl) {
-        if (($perm > 0 && !$isAuthenticated) || ($currentUrl == $erpLink)) {
+        if ((!$isAuthenticated)) {
             // Si l'utilisateur n'est pas authentifié mais que la page nécessite une permission, charger la page de connexion
 
             $bodyClass = 'Global_Login';
@@ -111,60 +110,79 @@ if ($isAjaxRequest) {
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
         $importNode = GlobalCore::importNodeLibraries();
 ?>
-        <!DOCTYPE html>
-        <html lang='fr'>
+<!DOCTYPE html>
+<html lang='fr'>
 
-        <head>
-            <meta charset='UTF-8'>
-            <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-            <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <?php echo $scriptHtml["header"]; ?>
 
-            <?php echo $scriptHtml["header"]; ?>
+    <?php echo $importNode; ?>
+</head>
 
-            <?php echo $importNode; ?>
-        </head>
-
-        <body class="bg-royalblue-dark">
-            <div id='body' ></div>
-
-            <script  type='module'>
-                <?php echo $importHTML['import']; ?>
-                
-
-                document.addEventListener('DOMContentLoaded', () => {
-
-                    <?php echo $importHTML['body']; ?>
-                    let container = Core_Display.getContainer();
-                    let cookie = Core_Display.getCookie('envVariables');
-                    const ajax = new Core_Ajax(cookie['AJAX_URL']);
-/*
-                    function FunctIonEXEMPLE(callback) {
-                        ajax.delete('Global', 'saveData2', {}, callback);
-                    }
-
-                    // Utilisation
-                    FunctIonEXEMPLE((error, data) => {
-                        if (error) {
-                            console.error('Erreur AJAX:', error);
-                        } else {
-                            console.log('Données reçues:', data); // Vous devriez voir ici uniquement data
-                        }
-                    });
+<body class="bg-royalblue-dark">
+    <div id='body'></div>
 
 
-*/
+    <?php 
+            if($isAuthenticated)
+            {
+                ?>
+    <!-- Menu latéral fixé à gauche -->
+    <aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
+        <h3 class="text-lg font-semibold mt-8">Quick Info</h3>
+        <button type="button" onclick="Logout()">
+            <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
+        </button>
+        <p class="mt-4 text-gray-600">
+            Latest updates, notifications, or any other quick information can go here.
+        </p>
+        <h2 class="text-lg font-semibold">Menu</h2>
+        <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
+            <li class="text-gray-600">Dashboard Overview</li>
+            <li class="text-gray-600">User Management</li>
+            <li class="text-gray-600">Sales Reports</li>
+            <li class="text-gray-600">Settings</li>
+        </ul>
 
-                    let bodyClass = new <?php echo $bodyClass;?>(container, cookie, ajax);
-                    Core_Display.initialize(bodyClass);
-                    Core_Display.display();
-                });
-            </script>
 
-            <?php echo $scriptHtml["footer"]; ?>
-        </body>
+    </aside>
+    <?php
+    }
+    ?>
+    <script type='module'>
+    <?php echo $importHTML['import']; ?>
 
-        </html>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        <?php echo $importHTML['body']; ?>
+        let container = Core_Display.getContainer();
+        let cookie = Core_Display.getCookie('envVariables');
+        const ajax = new Core_Ajax(cookie['AJAX_URL']);
+
+        // Définir la fonction Logout dans le contexte global
+        window.Logout = function() {
+            ajax.get('Global', 'Logout', {}, (data) => {
+                location.reload(); // Rechargez la page après la déconnexion réussie
+            });
+        }
+
+
+
+        let bodyClass = new <?php echo $bodyClass;?>(container, cookie, ajax);
+        Core_Display.initialize(bodyClass);
+        Core_Display.display();
+    });
+    </script>
+
+    <?php echo $scriptHtml["footer"]; ?>
+</body>
+
+</html>
 <?php
     } else {
         // Logique pour une page publique (à personnaliser selon votre cas)

@@ -21,7 +21,7 @@ export class Global_Login {
       '\
       <div  class="bg-royalblue-dark flex items-center justify-center h-screen">\
         <div class="bg-white  p-10 rounded-lg shadow-lg max-w-md w-full">\
-          <h1 class="text-4xl font-bold  text-englishgreen-dark  text-center">'+this.cookie['APP_NAME']+'</h1>\
+          <h1 class="text-4xl font-bold  text-englishgreen-dark  text-center">'+ this.cookie['APP_NAME'] + '</h1>\
           <h2 class="text-2xl font-bold mb-6 text-englishgreen-dark  text-center">Connexion</h2>\
               <div class="mb-4">\
                   <label for="username" class="block text-englishgreen-dark  mb-2">Nom d′utilisateur</label>\
@@ -87,7 +87,6 @@ export class Global_Login {
         return;
       }
 
-      console.log("Réponse de la requête :", data);
 
       // Vérifiez si data n'est pas null
       if (!data) {
@@ -98,18 +97,9 @@ export class Global_Login {
       // Accédez à data.data.status
       let status = data["status"]; // Récupération de la valeur de status
 
-      // Afficher la valeur de status dans la console
-      console.log("Status de la réponse :", status);
-
       // Vérifiez la valeur de status
       if (status === "success") {
-        let bodyClass = new Global_Default(
-          self.container,
-          self.cookie,
-          self.ajax
-        );
-        
-        $('#body').html(bodyClass.initialize());
+        location.reload();
       } else {
         Core_Form.addError(null, data.message);
       }

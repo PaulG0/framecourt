@@ -1,13 +1,17 @@
-<?PHP
-namespace Global;
-class Global_Controller{
+<?php
 
 
-  public static function GetMenuListData() : array 
+namespace Module_Global;
+
+
+class Global_Controller {
+
+
+  public static function GetMenuListData()
   {
 
-    $result = [];
-    
+   $result = Global_Request::GetMenuListData();
+   var_dump($result);
     return $result;
   }
 

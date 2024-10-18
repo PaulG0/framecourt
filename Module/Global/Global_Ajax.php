@@ -1,9 +1,10 @@
 <?php
-namespace Global;
+namespace Module_Global;
 
 use Core\ConfigAjax;
 use Standard\Standard_statusCode;
 use Core\ConfigUser;
+
 class Global_Ajax extends ConfigAjax
 {
     public function __construct()
@@ -16,10 +17,15 @@ class Global_Ajax extends ConfigAjax
                 ],
                 'Perm' => 0,
                 'Receive' => 'POST'
+            ],
+            'Logout' => [
+                'argument' => [], // Aucun argument requis
+                'Perm' => 1,
+                'Receive' => 'GET'
             ], 
             'MenuListData' => [
                 'argument' => [], // Aucun argument requis
-                'Perm' => 0,
+                'Perm' => 1,
                 'Receive' => 'GET'
             ],
         ];
@@ -64,10 +70,15 @@ class Global_Ajax extends ConfigAjax
         }
     }
 
+        public function Logout()
+        {
+            ConfigUser::Logout();
+                return new Standard_statusCode(200);
+        }
 
             public function MenuListData(){
                 $data = Global_Controller::GetMenuListData();
-                var_dump($data);
+
                 return new Standard_statusCode(200, $data);
             }
     
