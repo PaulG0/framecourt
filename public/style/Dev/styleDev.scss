@@ -1,0 +1,195 @@
+@use "sass:math"; // Importation du module math
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@tailwind variants;
+
+// Style de base pour les boutons
+.btn {
+  @apply px-4 py-2 font-semibold text-white transition-colors;
+  border-radius: 0.2rem;
+  // Couleur principale par défaut (royalblue dark)
+  background-color: theme("colors.royalblue.dark");
+
+  &:hover {
+    background-color: theme("colors.royalblue.DEFAULT");
+  }
+
+  // Variante invert (inverse les couleurs)
+  &.invert {
+    background-color: white;
+    color: theme("colors.royalblue.dark");
+
+    &:hover {
+      background-color: theme("colors.royalblue.dark");
+      color: white;
+    }
+  }
+
+  // Variante success
+  &.success {
+    background-color: theme("colors.royalgreen.DEFAULT");
+
+    &:hover {
+      background-color: theme("colors.royalgreen.dark");
+    }
+  }
+
+  // Variante danger
+  &.danger {
+    background-color: theme("colors.royalred.DEFAULT");
+
+    &:hover {
+      background-color: theme("colors.royalred.dark");
+    }
+  }
+
+  // Variante warning (royalgold)
+  &.warning {
+    background-color: theme("colors.royalgold.DEFAULT");
+
+    &:hover {
+      background-color: theme("colors.royalgold.dark");
+    }
+  }
+
+  // Taille des boutons
+  &.small {
+    @apply px-2 py-1 text-sm; // Plus petit
+  }
+
+  &.medium {
+    @apply px-4 py-2; // Taille par défaut
+  }
+
+  &.large {
+    @apply px-6 py-3 text-lg; // Plus grand
+  }
+
+  &.extra-large {
+    @apply px-8 py-4 text-xl; // Très grand
+  }
+
+  // Formes des boutons
+  &.square {
+    border-radius: 0; // Carré
+  }
+
+  &.rounded {
+    border-radius: 0.375rem; // Valeur exacte pour rounded-lg
+  }
+
+  &.circle {
+    border-radius: 9999px; // Arrondi complet
+  }
+
+  &.random {
+    $top-left-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin supérieur gauche
+    $top-right-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin supérieur droit
+    $bottom-right-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin inférieur droit
+    $bottom-left-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin inférieur gauche
+  
+    border-top-left-radius: $top-left-radius; // Appliquer le rayon au coin supérieur gauche
+    border-top-right-radius: $top-right-radius; // Appliquer le rayon au coin supérieur droit
+    border-bottom-right-radius: $bottom-right-radius; // Appliquer le rayon au coin inférieur droit
+    border-bottom-left-radius: $bottom-left-radius; // Appliquer le rayon au coin inférieur gauche
+  
+    background-color: theme("colors.royalblue.dark"); // Couleur par défaut
+  
+    &:hover {
+      background-color: theme("colors.royalblue.DEFAULT"); // Couleur au survol
+    }
+  }
+  
+}
+
+.margin {
+  margin: 1em;
+}
+
+.margin-top {
+  margin: 0px;
+  margin-top: 1em;
+}
+
+.margin-right {
+  margin: 0px;
+  margin-right: 1em;
+}
+
+.margin-bottom {
+  margin: 0px;
+  margin-bottom: 1em;
+}
+
+.margin-left {
+  margin: 0px;
+  margin-left: 1em;
+}
+
+.padding {
+  padding: 1em;
+}
+
+.padding-top {
+  padding: 0px;
+  padding-top: 1em;
+}
+
+.padding-right {
+  padding: 0px;
+  padding-right: 1em;
+}
+
+.padding-bottom {
+  padding: 0px;
+  padding-bottom: 1em;
+}
+
+.padding-left {
+  padding: 0px;
+  padding-left: 1em;
+}
+
+.popover {
+  @apply absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg transition-opacity duration-200 ease-in-out opacity-0;
+  
+  // Taille dynamique pour le popover
+  &.small {
+    @apply w-32; // Largeur petite
+    font-size: 0.875rem; // Taille de police correspondante
+  }
+
+  &.medium {
+    @apply w-48; // Largeur moyenne
+    font-size: 1rem; // Taille de police correspondante
+  }
+
+  &.large {
+    @apply w-64; // Largeur grande
+    font-size: 1.125rem; // Taille de police correspondante
+  }
+
+  &.xlarge {
+    @apply w-80; // Largeur très grande
+    font-size: 1.25rem; // Taille de police correspondante
+  }
+
+ 
+  // Affichage lors du survol du bouton
+  button:hover + & {
+    @apply opacity-100 pointer-events-auto; // Montre le popover
+  }
+
+  &.hidden {
+    @apply pointer-events-none;
+  }
+
+  // Ajout de la gestion de l'animation de l'apparition
+  &.fade-in {
+    @apply transition-opacity duration-200 ease-in-out;
+  }
+}
+
+

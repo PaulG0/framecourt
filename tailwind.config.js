@@ -5,6 +5,7 @@ module.exports = {
     './*.html', // Ajoutez le chemin correct pour les fichiers HTML
     './*.php',
     './public/**/*.html',
+    './public/style/**/*.scss',  // Ajoutez ce chemin pour vos fichiers SCSS
     './public/template/**/*.js',
     './node_modules/flowbite/**/*.js', // Ajoutez ce chemin pour Flowbite
     './Module/**/public/template/*.js'
@@ -73,4 +74,5 @@ module.exports = {
   ],
   // La propriété `purge` est remplacée par `content` dans les versions récentes de Tailwind CSS
   purge: false,
+  parser: 'postcss-scss'
 }

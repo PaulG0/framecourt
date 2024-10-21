@@ -13,6 +13,8 @@ return [
     'footer' => [
     ],
     'body' => [
+
+        'Module/Buisness/public/template/Buisness_Default.js',
     ],
     'widget' => [
     ],

@@ -97,17 +97,17 @@ export class Global_Default {
     loadData() {
         // Implémenter la méthode pour charger des données
 
-        this.MenuListData(function (data) { console.log });
+        //this.MenuListData(function (data) { console.log() });
     }
 
-    MenuListData(callback) {
+   /* MenuListData(callback) {
         this.ajax.get(
             "Global",
             "MenuListData",
             null, // Passer null ou omettre complètement l'argument
             callback
         );
-    }
+    }*/
 
 }
 // Export de la classe pour utilisation dans d'autres modules

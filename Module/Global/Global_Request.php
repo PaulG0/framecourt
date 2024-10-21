@@ -8,10 +8,10 @@ class Global_Request
 
   public static function GetMenuListData() : array
   {
-    $sql = 'SELECT * FROM core__module';
+    $sql = 'SELECT * FROM `Core__module` ';
     $result = DatabaseConnection::executeQuery($sql);
-   
-    return  $result;
+    var_dump($result);
+    return  ['Global'];
   }
 
 }

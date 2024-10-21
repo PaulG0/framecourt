@@ -15,6 +15,7 @@ return [
     'body' => [
         'Module/Global/public/template/Global_Login.js',
         'Module/Global/public/template/Global_Default.js',
+        'Module/Buisness/public/template/Buisness_Default.js',
         
     ],
     'widget' => [

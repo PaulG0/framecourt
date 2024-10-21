@@ -16,7 +16,7 @@ class GlobalCore
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
     private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME', 'AJAX_URL'];
-    public static $ignoredLibraries = ["tailwindcss"];
+    public static $ignoredLibraries = ["tailwindcss","postcss-scss"];
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
      *

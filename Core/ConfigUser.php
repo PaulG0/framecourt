@@ -338,4 +338,35 @@ public static function authenticate(String $login, String $password): ?array
         // Supprimer les cookies d'authentification
         setcookie("auth_token", "", time() - 3600, "/");
     }
+    public static function getModuleUser($userId = 0) : array
+    {
+        if($userId == 0 )
+        {
+         $user = self::getCurrentUser();   
+        $userId = $user["id"];
+        }
+        $sql = "SELECT 
+                    m.Id_moduleProject,
+                    m.name AS module_name,
+                    COALESCE(ump.level, gmp.level) AS level
+                FROM 
+                    Users__users AS u
+                LEFT JOIN 
+                    Users__userMember AS um ON u.Id_users = um.Id_users
+                LEFT JOIN 
+                    Users__userModulePerm AS ump ON u.Id_users = ump.Id_users
+                LEFT JOIN 
+                    Users__groupModulePerm AS gmp ON um.Id_user_groupe = gmp.Id_user_groupe
+                LEFT JOIN 
+                    Core__module AS m ON (ump.Id_moduleProject = m.Id_moduleProject OR gmp.Id_moduleProject = m.Id_moduleProject)
+                WHERE 
+                    u.Id_users = 1
+                ORDER BY 
+                    m.Id_moduleProject;
+     ";
+         $params = [':userId' => [$userId, PDO::PARAM_INT]];
+
+       return DatabaseConnection::executeQuery($sql, $params);
+
+    }
 }

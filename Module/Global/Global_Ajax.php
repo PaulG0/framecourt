@@ -78,7 +78,6 @@ class Global_Ajax extends ConfigAjax
 
             public function MenuListData(){
                 $data = Global_Controller::GetMenuListData();
-
                 return new Standard_statusCode(200, $data);
             }
     
