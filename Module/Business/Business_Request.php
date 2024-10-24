@@ -1,9 +1,9 @@
 <?php
 
-namespace Module_Buisness;
+namespace Module_Business;
 
 use Core\DatabaseConnection;
-class Buisness_Request
+class Business_Request
 {
 
   public static function GetMenuListData() : array

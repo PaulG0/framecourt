@@ -85,23 +85,22 @@
   }
 
   &.random {
-    $top-left-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin supérieur gauche
-    $top-right-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin supérieur droit
-    $bottom-right-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin inférieur droit
-    $bottom-left-radius: (math.random(10) * 10px) + 10px; // Aléatoire pour le coin inférieur gauche
-  
+    $top-left-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin supérieur gauche
+    $top-right-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin supérieur droit
+    $bottom-right-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin inférieur droit
+    $bottom-left-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin inférieur gauche
+
     border-top-left-radius: $top-left-radius; // Appliquer le rayon au coin supérieur gauche
     border-top-right-radius: $top-right-radius; // Appliquer le rayon au coin supérieur droit
     border-bottom-right-radius: $bottom-right-radius; // Appliquer le rayon au coin inférieur droit
     border-bottom-left-radius: $bottom-left-radius; // Appliquer le rayon au coin inférieur gauche
-  
+
     background-color: theme("colors.royalblue.dark"); // Couleur par défaut
-  
+
     &:hover {
       background-color: theme("colors.royalblue.DEFAULT"); // Couleur au survol
     }
   }
-  
 }
 
 .margin {
@@ -154,7 +153,7 @@
 
 .popover {
   @apply absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg transition-opacity duration-200 ease-in-out opacity-0;
-  
+
   // Taille dynamique pour le popover
   &.small {
     @apply w-32; // Largeur petite
@@ -176,9 +175,8 @@
     font-size: 1.25rem; // Taille de police correspondante
   }
 
- 
   // Affichage lors du survol du bouton
-  button:hover + & {
+  button:hover+& {
     @apply opacity-100 pointer-events-auto; // Montre le popover
   }
 
@@ -192,4 +190,273 @@
   }
 }
 
+.menu-item {
+  @apply relative px-4 py-2 flex justify-between items-center cursor-pointer;
 
+  .arrow {
+    @apply transition-transform duration-300 ease-in-out;
+  }
+
+  &:hover .arrow {
+    @apply transform rotate-90; // Rotation de la flèche
+  }
+
+  .sub-menu {
+    @apply hidden absolute bg-white min-w-[150px] p-2 rounded shadow-lg;
+    opacity: 0;
+    transform: translateX(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 1000;
+
+    li {
+      @apply px-2 py-1 transition-colors ease-in-out duration-300;
+
+      &:hover {
+        @apply bg-gray-200; // Changement de couleur au survol
+      }
+
+      a {
+        @apply flex items-center gap-2 text-gray-900 font-medium;
+
+        i {
+          @apply text-blue-600; // Couleur des icônes
+        }
+      }
+    }
+  }
+}
+
+.table {
+  width: 100%; // Largeur du tableau
+  margin: 0 auto; // Centrer le tableau
+  background-color: white; // Fond blanc pour correspondre aux boîtes
+  border-collapse: collapse; // Fusionner les bordures des cellules
+  border-radius: 0.375rem; // Arrondir les coins pour correspondre à .box
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // Ombre similaire aux boîtes
+
+  th,
+  td {
+    padding: 16px; // Espacement intérieur
+    border: 1px solid #e2e8f0; // Bordure légère
+    text-align: left;
+    color: #4a5568; // Texte gris foncé (Gray 700)
+  }
+
+  th {
+    background-color: theme("colors.royalblue.DEFAULT"); // Couleur de l'en-tête en royalblue
+    color: white; // Texte blanc pour les en-têtes
+    font-size: 1.125rem; // Taille du texte (text-lg)
+    font-weight: 600; // Texte gras
+    border-top-left-radius: 0.375rem; // Arrondi du coin haut gauche
+    border-top-right-radius: 0.375rem; // Arrondi du coin haut droit
+
+    .th-filter {
+      position: relative; // Position relative pour permettre l'alignement des icônes
+      padding-right: 2rem; // Ajouter un espace pour l'icône à droite
+
+      // Style de l'icône placée à droite
+      .filter-icon {
+        position: absolute;
+        right: 0.75rem; // Distance par rapport au bord droit
+        top: 50%;
+        transform: translateY(-50%); // Centrer verticalement l'icône
+        font-size: 1rem; // Taille de l'icône
+        color: theme("colors.gray.600"); // Couleur grise pour l'icône
+        cursor: pointer; // Curseur en forme de pointeur pour interaction
+      }
+
+      // Optionnel : changement de couleur au survol
+      &:hover .filter-icon {
+        color: theme("colors.royalblue.DEFAULT"); // Icône devient royalblue au survol
+      }
+    }
+
+  }
+
+  td {
+    font-size: 1rem; // Taille du texte par défaut
+    color: #2d3748; // Texte gris foncé (Gray 800)
+  }
+
+  // Style pour les lignes alternées
+  tbody tr:nth-child(even) {
+    background-color: #f7fafc; // Couleur alternée (Gray 100)
+  }
+
+  // Style pour le survol des lignes
+  tbody tr:hover {
+    background-color: #ebf4ff; // Fond au survol (Blue 100)
+    cursor: pointer;
+  }
+
+  // Style pour les nombres avec les couleurs harmonisées aux boîtes
+  .text-blue-600 {
+    color: theme("colors.royalblue.DEFAULT"); // Texte royalblue
+  }
+
+  .text-green-600 {
+    color: theme("colors.royalgreen.DEFAULT"); // Texte royalgreen
+  }
+
+  .text-red-600 {
+    color: theme("colors.royalred.DEFAULT"); // Texte royalred
+  }
+
+  .text-purple-600 {
+    color: theme("colors.purple.600"); // Texte violet
+  }
+
+  .text-yellow-600 {
+    color: theme("colors.royalgold.DEFAULT"); // Texte royalgold
+  }
+
+  .text-indigo-600 {
+    color: theme("colors.indigo.600"); // Texte indigo
+  }
+
+  // Style du texte de légende (sous les données principales)
+  .text-sm {
+    font-size: 0.875rem; // Texte petit
+    color: #718096; // Texte gris (Gray 600)
+  }
+
+  // Bordure et style harmonisé avec les boîtes pour les cellules
+  td {
+    border-color: theme("colors.gray.300"); // Harmoniser avec les boîtes
+    padding: 0.75rem; // Un peu moins d'espace que les boîtes pour cohérence
+  }
+
+  // Adapter la couleur de fond des cellules avec les classes de couleur des boîtes
+  .bg-royalblue {
+    background-color: theme("colors.royalblue.DEFAULT");
+    color: white;
+  }
+
+  .bg-royalgreen {
+    background-color: theme("colors.royalgreen.DEFAULT");
+    color: white;
+  }
+
+  .bg-royalred {
+    background-color: theme("colors.royalred.DEFAULT");
+    color: white;
+  }
+
+  .bg-royalgold {
+    background-color: theme("colors.royalgold.DEFAULT");
+    color: white;
+  }
+}
+
+
+
+// Classe de base pour les boîtes
+.box {
+  background-color: theme("colors.gray.200"); // Fond gris clair
+  border-radius: 0.375rem; // Arrondi des bords
+  padding: 1rem; // Padding interne
+  margin: 1rem; // Marge externe
+  display: flex;
+  flex-wrap: wrap;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // Ombre légère
+
+  // Responsive pour les colonnes de 1 à 5
+  &.col-1 {
+    width: 90%; // 1 colonne prend 90% de la largeur
+  }
+
+  &.col-2 {
+    width: calc(45% - 1rem); // 2 colonnes prennent 45% chacune avec espace entre
+  }
+
+  &.col-3 {
+    width: calc(30% - 1rem); // 3 colonnes prennent 30% chacune
+  }
+
+  &.col-4 {
+    width: calc(22.5% - 1rem); // 4 colonnes prennent 22.5% chacune
+  }
+
+  &.col-5 {
+    width: calc(18% - 1rem); // 5 colonnes prennent 18% chacune
+  }
+
+  // Adaptation responsive pour petit écran
+  @media (max-width: 768px) {
+
+    &.col-1,
+    &.col-2,
+    &.col-3,
+    &.col-4,
+    &.col-5 {
+      width: 100%; // Sur mobile, chaque colonne fait 100%
+    }
+  }
+
+  // Contenu des boîtes
+  .content {
+    flex-grow: 1;
+    padding: 0.5rem;
+  }
+
+  // Classe pour aligner l'icône à droite ou à gauche
+  .icon-left,
+  .icon-right {
+    font-size: 1.5rem; // Taille de l'icône
+    background-color: theme("colors.gray.300"); // Fond gris pour l'icône
+    padding: 0.5rem; // Padding autour de l'icône
+    border-radius: 50%; // Icône en forme de cercle
+    margin: 0.5rem;
+  }
+
+  // Position de l'icône
+  .icon-left {
+    float: left;
+  }
+
+  .icon-right {
+    float: right;
+  }
+
+  // En-tête pour chaque box avec l'icône (auto-layout)
+  .header {
+    width: 100%; // L'en-tête prend toute la largeur
+    font-weight: 600;
+    padding: 1rem 0;
+
+    .icon-right,
+    .icon-left {
+      display: inline-block;
+    }
+
+    h2 {
+      font-size: 1.25rem; // Taille du titre
+      color: theme("colors.gray.800");
+    }
+  }
+}
+
+// Classe col-auto pour boîtes spécifiques
+.col-auto {
+  .header {
+    width: 100%; // Largeur complète
+    display: flex;
+    justify-content: space-between; // Titre à gauche et icône à droite
+    align-items: center;
+    padding: 1rem;
+    font-weight: 600;
+    background-color: theme("colors.gray.100"); // Fond légèrement plus clair pour l'en-tête
+
+    h2 {
+      font-size: 1.5rem; // Taille du texte de l'en-tête
+    }
+
+    .icon-right {
+      margin-left: auto; // Icône alignée à droite
+    }
+  }
+
+  .content {
+    padding: 1rem; // Padding interne
+  }
+}

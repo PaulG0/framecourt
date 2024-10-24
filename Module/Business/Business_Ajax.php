@@ -1,11 +1,11 @@
 <?php
-namespace Module_Buisness;
+namespace Module_Business;
 
 use Core\ConfigAjax;
 use Standard\Standard_statusCode;
 use Core\ConfigUser;
 
-class Buisness_Ajax extends ConfigAjax
+class Business_Ajax extends ConfigAjax
 {
     public function __construct()
     {
@@ -23,11 +23,7 @@ class Buisness_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'GET'
             ], 
-            'MenuListData' => [
-                'argument' => [], // Aucun argument requis
-                'Perm' => 1,
-                'Receive' => 'GET'
-            ],
+            
         ];
         
     }
@@ -76,9 +72,5 @@ class Buisness_Ajax extends ConfigAjax
                 return new Standard_statusCode(200);
         }
 
-            public function MenuListData(){
-                $data = Buisness_Controller::GetMenuListData();
-                return new Standard_statusCode(200, $data);
-            }
     
 }

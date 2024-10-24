@@ -18,20 +18,7 @@ export class Global_Default {
     // Génération du HTML pour le composant
     getHtml() {
         return '\
-    <div class="text-gray-800">\
 \
-    <!-- Main Content -->\
-    <div class="pl-64"> <!-- Ajout du padding pour compenser la largeur du menu fixe -->\
-\
-        <!-- Header -->\
-        <header class="bg-gray-200 p-4 shadow-md">\
-            <div class="max-w-7xl mx-auto">\
-                <h1 class="text-3xl font-bold text-gray-700">Dashboard</h1>\
-            </div>\
-        </header>\
-\
-        <!-- Main content -->\
-        <main class="bg-royalblue-dark min-h-screen text-white">\
             <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">\
 \
                 <!-- Right Side: Main dashboard content -->\
@@ -82,11 +69,6 @@ export class Global_Default {
                 </section>\
 \
             </div>\
-        </main>\
-\
-    </div>\
-\
-</div>\
     ';
     }
 

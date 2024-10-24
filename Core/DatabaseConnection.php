@@ -81,7 +81,7 @@ class DatabaseConnection
      * @param array $params Les paramètres à lier à la requête.
      * @return mixed Un tableau de résultats pour SELECT, un booléen pour INSERT/UPDATE/DELETE, ou un seul résultat pour une requête unique.
      */
-    public static function executeQuery(string $sql, array $params = [])
+    public static function executeQuery(string $sql, array $params = [], String $type = 'fetchAll')
     {
         try {
             // Préparation de la requête SQL
@@ -108,11 +108,19 @@ class DatabaseConnection
             $queryType = strtolower(strtok($sql, " "));
 
             if ($queryType === 'select') {
-                $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                // Si un seul résultat est retourné et que la requête est censée retourner un seul enregistrement
-                if (count($result) === 1) {
-                    return $result[0];
+
+                if($type == "fetchAll"){
+                    $result = $stmt->fetchAll();
+                } elseif ($type == "fetch"){
+                    $result = $stmt->fetch();
+                } elseif ($type == "count" or "rowCount") {
+                    $result = $stmt->fetchAll();
+                    return count($result);
+                }elseif ($type == "first") {
+                    $result = $stmt->fetchAll();
+                    $result = $result[0];
                 }
+
                 // Retourner tous les résultats pour les requêtes SELECT
                 return $result;
             } elseif (in_array($queryType, ['insert', 'update', 'delete'])) {

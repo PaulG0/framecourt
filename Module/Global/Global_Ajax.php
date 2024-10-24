@@ -28,6 +28,7 @@ class Global_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'GET'
             ],
+            
         ];
         
     }
@@ -46,7 +47,6 @@ class Global_Ajax extends ConfigAjax
     {
         // Authentifier l'utilisateur
         $user = ConfigUser::authenticate($Login, $password);
-
         if ($user) {
             // Si authentifié, envoyer les informations de l'utilisateur
             $data = [

@@ -450,11 +450,11 @@ class GlobalCore
 
 
 
-    public static function generateJavaScriptImports(array $ArrayModul, $isNode = false): Array
+    public static function generateJavaScriptImports(array $ArrayModul, $isNode = false): array
     {
         // Répertoire de base où se trouvent les fichiers de cache
         $cacheDir = BASE_DIR . '/cache/';
-
+    
         // Initialisation du tableau pour stocker les fichiers chargés
         $loadedFiles = [
             'js' => [],
@@ -464,7 +464,7 @@ class GlobalCore
             'body' => [],
             'widget' => []
         ];
-
+    
         // Chargement du fichier Global_cache.php
         $globalCacheFile = $cacheDir . 'Global_cache.php';
         if (file_exists($globalCacheFile)) {
@@ -477,7 +477,8 @@ class GlobalCore
                 }
             }
         }
-
+    
+        // Chargement des fichiers spécifiques aux modules
         foreach ($ArrayModul as $module) {
             $moduleCacheFile = $cacheDir . $module . '_cache.php';
             if (file_exists($moduleCacheFile)) {
@@ -489,18 +490,24 @@ class GlobalCore
                 }
             }
         }
-
-       // Initialisation des clés dans $importStatements
-    $importStatements = [
-        'import' => '', // Initialisation de la clé 'import'
-        'body' => ''    // Initialisation de la clé 'body'
-    ];
-
+    
+        // Initialisation des clés dans $importStatements
+        $importStatements = [
+            'import' => '', // Initialisation de la clé 'import'
+            'body' => ''    // Initialisation de la clé 'body'
+        ];
+    
+        // Liste pour vérifier les doublons
+        $alreadyImported = [];
+    
         if ($isNode) {
             foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
                 if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
                     foreach ($loadedFiles[$section] as $file) {
-                        $importStatements['import'] .= "require('./" . htmlspecialchars($file) . "');\n";
+                        if (!in_array($file, $alreadyImported)) {  // Vérification des doublons
+                            $importStatements['import'] .= "require('./" . htmlspecialchars($file) . "');\n";
+                            $alreadyImported[] = $file;  // Ajouter le fichier à la liste des fichiers importés
+                        }
                     }
                 }
             }
@@ -508,22 +515,26 @@ class GlobalCore
             foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
                 if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
                     foreach ($loadedFiles[$section] as $file) {
-                        $fileName = pathinfo($file, PATHINFO_FILENAME);
-                        $className = str_replace(' ', '', ucwords($fileName));
-                        $importStatements['import'] .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
-                        if(in_array($section,['js','scripts','document']))
-                        {
-                            $ClassNameVar = str_replace('_', '', $className);
-                            $importStatements['body'] .= ' let '. $ClassNameVar .' = new '.$className.'();'. "\n";
-                            
+                        if (!in_array($file, $alreadyImported)) {  // Vérification des doublons
+                            $fileName = pathinfo($file, PATHINFO_FILENAME);
+                            $className = str_replace(' ', '', ucwords($fileName));
+                            $importStatements['import'] .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+                            $alreadyImported[] = $file;  // Ajouter le fichier à la liste des fichiers importés
+    
+                            if (in_array($section, ['js', 'scripts', 'document'])) {
+                                $ClassNameVar = str_replace('_', '', $className);
+                                $importStatements['body'] .= 'let ' . $ClassNameVar . ' = new ' . $className . "();\n";
+                            }
                         }
                     }
                 }
             }
         }
-
+    
         return $importStatements;
     }
+    
+    
 
 
 

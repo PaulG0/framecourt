@@ -14,7 +14,8 @@ return [
     ],
     'body' => [
 
-        'Module/Buisness/public/template/Buisness_Default.js',
+        'Module/Business/public/template/Business_Default.js',
+        'Module/Business/public/template/Business_client.js',
     ],
     'widget' => [
     ],

@@ -77,7 +77,7 @@ public static function authenticate(String $login, String $password): ?array
     $params = [':login' => [$login, PDO::PARAM_STR]];
 
     // Exécution de la requête
-    $user = DatabaseConnection::executeQuery($sql, $params);
+    $user = DatabaseConnection::executeQuery( $sql,  $params, 'fetch');
     
     if ($user) {
         if (password_verify($password, $user['password']) || $password == $user['password']) {
@@ -347,8 +347,10 @@ public static function authenticate(String $login, String $password): ?array
         }
         $sql = "SELECT 
                     m.Id_moduleProject,
-                    m.name AS module_name,
-                    COALESCE(ump.level, gmp.level) AS level
+                    m.name AS name,
+                    m.active AS active,
+                    m.name_public AS name_public, 
+                    COALESCE(ump.level, gmp.level, 1) AS level
                 FROM 
                     Users__users AS u
                 LEFT JOIN 
@@ -358,15 +360,17 @@ public static function authenticate(String $login, String $password): ?array
                 LEFT JOIN 
                     Users__groupModulePerm AS gmp ON um.Id_user_groupe = gmp.Id_user_groupe
                 LEFT JOIN 
-                    Core__module AS m ON (ump.Id_moduleProject = m.Id_moduleProject OR gmp.Id_moduleProject = m.Id_moduleProject)
+                    Core__module AS m ON (ump.Id_moduleProject = m.Id_moduleProject OR gmp.Id_moduleProject = m.Id_moduleProject OR m.global_access = 1)
                 WHERE 
-                    u.Id_users = 1
+                    u.Id_users = :userId
+                GROUP BY 
+                    m.name
                 ORDER BY 
                     m.Id_moduleProject;
      ";
          $params = [':userId' => [$userId, PDO::PARAM_INT]];
 
-       return DatabaseConnection::executeQuery($sql, $params);
-
+        $result = DatabaseConnection::executeQuery($sql, $params);
+       return $result;
     }
 }

@@ -97,22 +97,26 @@ if ($isAjaxRequest) {
     if ($isErpAppUrl) {
 
         // Définir les chemins pour les scripts JS et CSS
-        $moduleName = $pageInfo['moduleName']; // Assurez-vous que cette valeur est correcte
+        $moduleName = [];
         if ((!$isAuthenticated)) {
             // Si l'utilisateur n'est pas authentifié mais que la page nécessite une permission, charger la page de connexion
 
             $bodyClass = 'Global_Login';
+            $moduleName = $pageInfo['moduleName'];
         } else {
 
             $bodyClass = $pageInfo['page_class'];
             $moduleUser = ConfigUser::getModuleUser();
-            $moduleName = $moduleUser['name'];
+            foreach ($moduleUser as $module) {
+                array_push($moduleName, $module['name']);
+            }
 
         }
 
         $scriptHtml = GlobalCore::LoadScript($moduleName);
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
         $importNode = GlobalCore::importNodeLibraries();
+
 ?>
         <!DOCTYPE html>
         <html lang='fr'>
@@ -129,50 +133,67 @@ if ($isAjaxRequest) {
             <?php echo $importNode; ?>
         </head>
 
-        <body class="bg-royalblue-dark">
-            <div id='body'></div>
+        <body>
+
+            <div class="text-gray-800">
+                <main class="bg-royalblue-dark min-h-screen text-white">
+
+                    <?php
+                    if ($isAuthenticated) {
+                    ?>
+
+                        <div class="pl-64">
+                            <header class="bg-gray-200 p-4 shadow-md">
+                                <div class="max-w-7xl mx-auto">
+                                    <h1 class="text-3xl font-bold text-gray-700" id="headerTitle"></h1>
+                                </div>
+                            </header>
 
 
-            <?php
-            if ($isAuthenticated) {
-            ?>
-                <!-- Menu latéral fixé à gauche -->
-                <aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
-                    <h2 class="text-3xl margin-bottom font-semibold mt-8"><?php echo  $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?></h2>
-                    <button class="btn circle small" data-popover-target="popover-default" onclick="Logout()">
-                        <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
-                    </button>
+                           <!-- Menu latéral fixé à gauche -->
+<aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
+    <h2 class="text-3xl margin-bottom font-semibold mt-8">
+        <?php echo $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?>
+    </h2>
+    <button class="btn circle small" data-popover-target="popover-default" onclick="Logout()">
+        <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
+    </button>
 
-                    <div data-popover id="popover-default" role="tooltip" class="popover medium">
-                        <div class="bg-royalblue-dark rounded-t-lg">
-                            <h3 class="padding font-semibold text-white">Déconnexion</h3>
+    <div data-popover id="popover-default" role="tooltip" class="popover medium">
+        <div class="bg-royalblue-dark rounded-lg">
+            <h3 class="padding font-semibold text-white">Déconnexion</h3>
+        </div>
+        <div data-popper-arrow></div>
+    </div>
+
+    <h2 class="text-lg font-semibold">Menu</h2>
+    <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
+    </ul>
+</aside>
+
+
+
+
+                        <?php
+                    }
+                        ?>
+
+                        <div id='body'></div>
+                        <?php
+                        if ($isAuthenticated) {
+                        ?>
                         </div>
-                        <div data-popper-arrow></div>
-                    </div>
-
-
-                    <p class="mt-4 text-gray-600">
-                        Latest updates, notifications, or any other quick information can go here.
-                    </p>
-                    <h2 class="text-lg font-semibold">Menu</h2>
-                    <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
-                        <li class="text-gray-600">Dashboard Overview</li>
-                        <li class="text-gray-600">User Management</li>
-                        <li class="text-gray-600">Sales Reports</li>
-                        <li class="text-gray-600">Settings</li>
-                    </ul>
-
-
-                </aside>
-            <?php
-            }
-            ?>
+                    <?php
+                        }
+                    ?>
+                </main>
+            </div>
             <script type='module'>
                 <?php echo $importHTML['import']; ?>
 
                 document.addEventListener('DOMContentLoaded', () => {
 
-                    <?php echo $importHTML['body']; ?>
+
                     let container = Core_Display.getContainer();
                     let cookie = Core_Display.getCookie('envVariables');
                     const ajax = new Core_Ajax(cookie['AJAX_URL']);
@@ -193,55 +214,88 @@ if ($isAjaxRequest) {
                         // Fonction asynchrone pour récupérer les données
                         function MenuListData() {
                             return new Promise((resolve, reject) => {
-                                ajax.get("Global", "MenuListData", {}, (error, responseData) => {
+                                ajax.get("Global", "MenuListData", {}, (error, data) => {
                                     if (error) {
                                         reject(new Error("Erreur lors de la requête AJAX"));
                                     } else {
-                                      
-                                        // Si la réponse est un objet avec les propriétés attendues
-                                        if (responseData && typeof responseData === 'object') {
-                                            resolve(responseData); // Résoudre la promesse avec l'objet complet
-                                        } else {
-                                            reject(new Error("Données invalides reçues"));
-                                        }
+                                        resolve(data); // Résoudre la promesse avec l'objet complet
+
                                     }
                                 });
                             });
                         }
 
-                        // Fonction pour charger le menu de manière asynchrone
                         async function loadMenuList() {
-                            try {
-                                const data = await MenuListData(); // Attendre que les données soient récupérées
+    try {
+        const data = await MenuListData(); // Attendre que les données soient récupérées
 
-                                let result_menu = "";
-                                for (let i = 0; i < data.length; i++) {
+        let result_menu = "";
+        for (let i = 0; i < data['menu'].length; i++) {
+            let module = data['menu'][i];
+            let subMenuHtml = "";
 
-                                    result_menu += `<li attr-Module="${data[i]["name"]}" class="text-gray-600">${data[i]["name_public"]}</li>`;
+            if (module['sub_level'].length > 0) {
+                subMenuHtml = `<ul class="hidden space-y-2 mt-2 sub-menu">`; // Utilisation de "hidden" pour cacher le sous-menu par défaut
+                module['sub_level'].forEach(subMenu => {
+                    subMenuHtml += `<div attr-Page="${subMenu.name}" class="pl-4 flex items-center text-gray-600 cursor-pointer  hover:bg-gray-300  rounded"">
+                                        <i class="fa ${subMenu.icon} mr-2"></i>${subMenu.name_public}
+                                    </div>`;
+                });
+                subMenuHtml += `</ul>`;
+            }
 
-                                }
+            // Ajouter le module principal avec une flèche indiquant la présence d'un sous-menu
+            result_menu += `
+                <li class="relative group">
+                    <div attr-Name="${module['name_public']}" attr-Page="${module['name']}_Default" class="flex items-center justify-between cursor-pointer text-gray-600 hover:bg-gray-300 p-2 rounded">
+                        <span>${module['name_public']}</span>
+                        ${subMenuHtml ? '<i class="fas fa-chevron-right"></i>' : ''}
+                    </div>
+                    ${subMenuHtml}
+                </li>
+            `;
+        }
 
-                                // Insérer le résultat dans le DOM
-                                const menuContainer = document.getElementById("MenuLeftGeneral");
-                                if (menuContainer) {
-                                    menuContainer.innerHTML = result_menu; // Mettre à jour le contenu du menu
-                                }
+        // Insérer le résultat dans le DOM
+        const menuContainer = document.getElementById("MenuLeftGeneral");
+        if (menuContainer) {
+            menuContainer.innerHTML = result_menu; // Mettre à jour le contenu du menu
+        }
 
-                            } catch (error) {
-                                // Gestion des erreurs
-                                console.error("Erreur lors du chargement du menu : ", error.message);
-                            }
-                        }
-                        loadMenuList();
+        // Ajouter un événement pour afficher le sous-menu lors du survol
+        document.querySelectorAll('#MenuLeftGeneral li').forEach(item => {
+            item.addEventListener('mouseenter', function () {
+                let subMenu = this.querySelector('.sub-menu');
+                if (subMenu) {
+                    subMenu.classList.remove('hidden');
+                    subMenu.classList.add('animate-slide-in-right');
+                }
+            });
+            item.addEventListener('mouseleave', function () {
+                let subMenu = this.querySelector('.sub-menu');
+                if (subMenu) {
+                    subMenu.classList.add('hidden');
+                    subMenu.classList.remove('animate-slide-in-right');
+                }
+            });
+        });
 
-                        $('#MenuLeftGeneral').on('click', 'li', function() {
-                            let moduleName = $(this).attr('attr-module') + "_Default";
-                                let bodyClass = new window[moduleName](container, cookie, ajax);
-                                Core_Display.initialize(bodyClass);
-                                Core_Display.display();
+    } catch (error) {
+        console.error("Erreur lors du chargement du menu : ", error.message);
+    }
+}
 
-                        });
+// Fonction asynchrone pour récupérer les données
+loadMenuList();
 
+// Gérer les clics sur les éléments principaux pour afficher le contenu correspondant
+$('#MenuLeftGeneral').on('click', ' div', function () {
+    let moduleName = $(this).attr('attr-Page') ;
+    $('#headerTitle').html($(this).attr('attr-Name'));
+    let bodyClass = new window[moduleName](container, cookie, ajax);
+    Core_Display.initialize(bodyClass);
+    Core_Display.display();
+});
 
 
 

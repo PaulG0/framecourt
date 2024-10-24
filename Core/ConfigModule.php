@@ -13,7 +13,7 @@ class ConfigModule
      * @param string $moduleName Nom du module
      * @return bool Succès ou échec de l'opération
      */
-    public function createModule(string $moduleName): bool
+    public static function createModule(string $moduleName): bool
     {
         $sql = "INSERT INTO Core__module (module_name, active, date_created, date_last_modified) 
                 VALUES (:moduleName, 1, NOW(), NOW())";
@@ -36,7 +36,7 @@ class ConfigModule
      * @param string $moduleName Nouveau nom du module
      * @return bool Succès ou échec de la mise à jour
      */
-    public function updateModule(int $moduleId, string $moduleName): bool
+    public static function updateModule(int $moduleId, string $moduleName): bool
     {
         $dateLastModified = date('Y-m-d H:i:s');
 
@@ -66,7 +66,7 @@ class ConfigModule
      * @param int $moduleId ID du module à supprimer
      * @return bool Succès ou échec de la suppression
      */
-    public function deleteModule(int $moduleId): bool
+    public static function deleteModule(int $moduleId): bool
     {
         $sql = "DELETE FROM Core__module WHERE Id_moduleProject = :moduleId";
         $params = [':moduleId' => [$moduleId, PDO::PARAM_INT]];
@@ -86,7 +86,7 @@ class ConfigModule
      * @param int $moduleId ID du module
      * @return array|null Informations du module ou null si non trouvé
      */
-    public function getModuleById(int $moduleId): ?array
+    public static function getModuleById(int $moduleId): ?array
     {
         $sql = "SELECT * FROM Core__module WHERE Id_moduleProject = :moduleId";
         $params = [':moduleId' => [$moduleId, PDO::PARAM_INT]];
@@ -105,7 +105,7 @@ class ConfigModule
      *
      * @return array Liste des modules actifs
      */
-    public function getActiveModules(): array
+    public static function getActiveModules(): array
     {
         $sql = "SELECT * FROM Core__module WHERE active = 1";
 
@@ -126,7 +126,7 @@ class ConfigModule
      * @param int $permissionLevel Niveau de permission
      * @return bool Succès ou échec de l'opération
      */
-    public function addModuleToCompany(int $companyId, int $moduleId, int $permissionLevel): bool
+    public static function addModuleToCompany(int $companyId, int $moduleId, int $permissionLevel): bool
     {
         $sql = "INSERT INTO Users__compagnyModule (Id_compagny, Id_moduleProject, permission_level) 
                 VALUES (:companyId, :moduleId, :permissionLevel)";
@@ -153,7 +153,7 @@ class ConfigModule
      * @param int $moduleId ID du module
      * @return bool Succès ou échec de l'opération
      */
-    public function removeModuleFromCompany(int $companyId, int $moduleId): bool
+    public static function removeModuleFromCompany(int $companyId, int $moduleId): bool
     {
         $sql = "DELETE FROM Users__compagnyModule WHERE Id_compagny = :companyId AND Id_moduleProject = :moduleId";
         $params = [
@@ -177,7 +177,7 @@ class ConfigModule
      * @param int $moduleId ID du module
      * @return bool True si le module est accessible, sinon False
      */
-    public function isModuleAccessibleByCompany(int $companyId, int $moduleId): bool
+    public static function isModuleAccessibleByCompany(int $companyId, int $moduleId): bool
     {
         $sql = "SELECT COUNT(*) FROM Users__compagnyModule WHERE Id_compagny = :companyId AND Id_moduleProject = :moduleId";
         $params = [
@@ -194,4 +194,6 @@ class ConfigModule
             return false;
         }
     }
+
+
 }
