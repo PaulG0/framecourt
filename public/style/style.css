@@ -2133,10 +2133,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:110px;
-  border-top-right-radius:100px;
-  border-bottom-right-radius:90px;
-  border-bottom-left-radius:40px;
+  border-top-left-radius:100px;
+  border-top-right-radius:110px;
+  border-bottom-right-radius:110px;
+  border-bottom-left-radius:50px;
   background-color:#1A3F94
 }
 
@@ -2499,13 +2499,12 @@ button:hover+.popover {
 }
 
 .box .header{
+  display:inline-block;
   width:100%;
+  color:#2d3748;
   font-weight:600;
-  padding:1rem 0
-}
-
-.box .header .icon-right,.box .header .icon-left{
-  display:inline-block
+  padding:1rem 0;
+  font-size:1.25rem
 }
 
 .box .header h2{

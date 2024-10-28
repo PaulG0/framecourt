@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3aff7bd6d597700ea9cf84067da0703f",
+    "content-hash": "1d8b68f05e1333059527a2bf20134131",
     "packages": [
         {
             "name": "dompdf/dompdf",
@@ -474,6 +474,44 @@
                 "source": "https://github.com/MyIntervals/PHP-CSS-Parser/tree/v8.6.0"
             },
             "time": "2024-07-01T07:33:21+00:00"
+        },
+        {
+            "name": "simple-icons/simple-icons",
+            "version": "13.15.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/simple-icons/simple-icons.git",
+                "reference": "be9c10a96d3835ba55cede7c56e940e8e4b7f9e9"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/simple-icons/simple-icons/zipball/be9c10a96d3835ba55cede7c56e940e8e4b7f9e9",
+                "reference": "be9c10a96d3835ba55cede7c56e940e8e4b7f9e9",
+                "shasum": ""
+            },
+            "type": "library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "CC0-1.0"
+            ],
+            "description": "SVG icons for popular brands",
+            "homepage": "https://simpleicons.org/",
+            "keywords": [
+                "icons",
+                "svg"
+            ],
+            "support": {
+                "docs": "https://github.com/simple-icons/simple-icons#php-usage-",
+                "issues": "https://github.com/simple-icons/simple-icons/issues",
+                "source": "https://github.com/simple-icons/simple-icons"
+            },
+            "funding": [
+                {
+                    "url": "https://opencollective.com/simple-icons",
+                    "type": "opencollective"
+                }
+            ],
+            "time": "2024-10-27T01:15:18+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",

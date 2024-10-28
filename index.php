@@ -126,7 +126,6 @@ if ($isAjaxRequest) {
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
-
             <?php echo $scriptHtml["header"]; ?>
 
             <?php echo $importNode; ?>

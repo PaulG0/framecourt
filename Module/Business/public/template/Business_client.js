@@ -20,13 +20,17 @@ export class Business_client {
 
       return '\
       <div class="box col-1">\
+        <div class="header">\
+    test\
+    <span class="material-icons">pie_chart</span> \
+        </div>\
       <div class="content">\
       <table class="table">\
       <thead>\
         <tr>\
-          <th>Song</th>\
-          <th>Artist</th>\
-          <th>Year</th>\
+          <th>Client</th>\
+          <th>Type</th>\
+          <th>Action</th>\
         </tr>\
       </thead>\
       <tbody>\

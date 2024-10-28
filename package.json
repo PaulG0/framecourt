@@ -19,6 +19,7 @@
   "description": "",
   "dependencies": {
     "apexcharts": "^3.54.1",
+    "boxicons": "^2.1.4",
     "crypto-js": "^4.2.0",
     "flowbite": "^2.5.2",
     "jquery": "^3.7.1",

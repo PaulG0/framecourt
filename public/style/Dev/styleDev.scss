@@ -4,7 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 @tailwind variants;
-
 // Style de base pour les boutons
 .btn {
   @apply px-4 py-2 font-semibold text-white transition-colors;
@@ -420,14 +419,12 @@
 
   // En-tête pour chaque box avec l'icône (auto-layout)
   .header {
-    width: 100%; // L'en-tête prend toute la largeur
+    display: inline-block;
+    width: 100%;
+    color: #2d3748;
     font-weight: 600;
     padding: 1rem 0;
-
-    .icon-right,
-    .icon-left {
-      display: inline-block;
-    }
+    font-size: 1.25rem;
 
     h2 {
       font-size: 1.25rem; // Taille du titre
