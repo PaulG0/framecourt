@@ -8,8 +8,11 @@ use Core\ConfigUser;
 class Global_Controller
 {
 
-
-  public static function GetMenuListData()
+  /**
+   * 
+   * @return array
+   */
+  public static function GetMenuListData(): array
   {
     $result['menu'] = ConfigUser::getModuleUser();
     $i = 0;
@@ -19,10 +22,21 @@ class Global_Controller
         $result['global_info']['default_name'] = $menu['name_public'];
       }
       //var_dump(Global_Request::GetMenuListData($menu["Id_moduleProject"],$menu['level']));
-     $result['menu'][$i]['sub_level'] = Global_Request::GetMenuListData($menu["Id_moduleProject"],$menu['level']);
-     $i++;
+      $result['menu'][$i]['sub_level'] = Global_Request::GetMenuListData($menu["Id_moduleProject"], $menu['level']);
+      $i++;
     }
 
+    return $result;
+  }
+
+  /**
+   * Summary of CompagnyChoiceData
+   * @return array
+   */
+  public static function CompagnyChoiceData(): array
+  {
+
+    $result = ConfigUser::getUserCompanies();
     return $result;
   }
 }

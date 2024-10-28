@@ -62,46 +62,78 @@ class ConfigUser
             return false;
         }
     }
-    
-/**
- * Authentifie un utilisateur avec son login et son mot de passe.
- *
- * @param string $login Nom d'utilisateur
- * @param string $password Mot de passe
- * @return array|null Informations de l'utilisateur si la connexion est valide, sinon null
- */
-public static function authenticate(String $login, String $password): ?array
-{
-    // Requête SQL pour récupérer les informations utilisateur
-    $sql = "SELECT Id_users, firstname, lastname, token, mail, password, perm FROM Users__users WHERE login = :login AND status = 1 LIMIT 1";
-    $params = [':login' => [$login, PDO::PARAM_STR]];
 
-    // Exécution de la requête
-    $user = DatabaseConnection::executeQuery( $sql,  $params, 'fetch');
-    
-    if ($user) {
-        if (password_verify($password, $user['password']) || $password == $user['password']) {
-            // Stocker les informations dans la session
-            $_SESSION['user_id'] = $user['Id_users'];
-            $_SESSION['firstname'] = $user['firstname'];
-            $_SESSION['lastname'] = $user['lastname'];
-            $_SESSION['token'] = $user['token'];
-            $_SESSION['perm'] = $user['perm'];
-            
+    /**
+     * Authentifie un utilisateur avec son login et son mot de passe.
+     *
+     * @param string $login Nom d'utilisateur
+     * @param string $password Mot de passe
+     * @return array|null Informations de l'utilisateur si la connexion est valide, sinon null
+     */
+    public static function authenticate(String $login, String $password): ?array
+    {
+        // Requête SQL pour récupérer les informations utilisateur
+        $sql = "SELECT u.Id_users,
+       u.firstname,
+       u.lastname,
+       u.token,
+       u.mail,
+       u.password,
+       u.perm,
+       COALESCE(
+           -- Vérifie si l'utilisateur a défini un default_compagny et est lié directement à la compagnie
+           CASE WHEN EXISTS (
+               SELECT 1
+               FROM Users__work uw
+               WHERE uw.Id_users = u.Id_users
+                 AND uw.Id_compagny = u.default_compagny
+           ) THEN u.default_compagny
+           -- Sinon, on vérifie si un groupe de l'utilisateur a un default_compagny et est lié à la compagnie
+           ELSE (
+               SELECT g.default_compagny
+               FROM Users__userMember um
+               JOIN Users__user_groupe g ON g.Id_user_groupe = um.Id_user_groupe
+               JOIN Users__compagnyUserGroup cug ON cug.Id_user_groupe = g.Id_user_groupe
+               WHERE um.Id_users = u.Id_users
+                 AND g.default_compagny IS NOT NULL
+                 AND cug.Id_compagny = g.default_compagny
+               LIMIT 1
+           )
+           END, 0) AS default_compagny
+FROM Users__users u
+WHERE u.login = :login AND u.status = 1
+LIMIT 1;
+";
+        $params = [':login' => [$login, PDO::PARAM_STR]];
 
-            // Créer un cookie d'authentification
-            setcookie('auth_token', $user['token'], time() + 3600, "/", "", true, true); // Cookie valide 1 heure
+        // Exécution de la requête
+        $user = DatabaseConnection::executeQuery($sql,  $params, 'fetch');
 
-            return $user;
+        if ($user) {
+            if (password_verify($password, $user['password']) || $password == $user['password']) {
+                // Stocker les informations dans la session
+                $_SESSION['user_id'] = $user['Id_users'];
+                $_SESSION['firstname'] = $user['firstname'];
+                $_SESSION['lastname'] = $user['lastname'];
+                $_SESSION['token'] = $user['token'];
+                $_SESSION['perm'] = $user['perm'];
+                $_SESSION['default_Compagny'] = $user['default_compagny'];
+
+
+
+                // Créer un cookie d'authentification
+                setcookie('auth_token', $user['token'], time() + 3600, "/", "", true, true); // Cookie valide 1 heure
+
+                return $user;
+            } else {
+                error_log("Mot de passe incorrect pour l'utilisateur $login");
+            }
         } else {
-            error_log("Mot de passe incorrect pour l'utilisateur $login");
+            error_log("Utilisateur non trouvé ou inactif pour le login $login");
         }
-    } else {
-        error_log("Utilisateur non trouvé ou inactif pour le login $login");
-    }
 
-    return null;
-}
+        return null;
+    }
 
 
     /**
@@ -149,16 +181,16 @@ public static function authenticate(String $login, String $password): ?array
         if (self::validateSessionAndCookie()) {
             // Récupérer les informations principales de l'utilisateur depuis la session
             $userId = $_SESSION['user_id'];
-            
+
             // Requête pour récupérer les IDs des compagnies liées
             $companySql = "SELECT company_id FROM User__companies WHERE user_id = :userId";
             $companyParams = [':userId' => [$userId, PDO::PARAM_INT]];
             $companies = DatabaseConnection::executeQuery($companySql, $companyParams);
-            
+
             // Requête pour récupérer les niveaux de permission des modules
             $permissionsSql = "SELECT Id_moduleProject AS module_id, level AS permission_level FROM Users__userModulePerm WHERE Id_users = :userId";
             $permissions = DatabaseConnection::executeQuery($permissionsSql, $companyParams);
-            
+
             // Retourner toutes les données dans un tableau
             return [
                 'id' => $userId,
@@ -169,7 +201,7 @@ public static function authenticate(String $login, String $password): ?array
                 'permissions' => $permissions // Liste des permissions des modules
             ];
         }
-        
+
         // Retourner un utilisateur "fictif" avec id 0 et niveau de permission 0
         return [
             'id' => 0,
@@ -241,27 +273,53 @@ public static function authenticate(String $login, String $password): ?array
 
     /**
      * Récupère les compagnies auxquelles l'utilisateur est associé.
-     *
-     * @return array Liste des IDs des compagnies liées à l'utilisateur
+     * @param int $userId ID de l'utilisateur
+     * @return array Liste des IDs et noms des compagnies liées à l'utilisateur
      */
-    public static function getUserCompanies(): array
+    public static function getUserCompanies(int $userId = 0): array
     {
-        if (self::validateSessionAndCookie()) {
-            $userId = $_SESSION['user_id'];
-            $sql = "SELECT company_id FROM User__companies WHERE user_id = :userId";
-            $params = [':userId' => [$userId, PDO::PARAM_INT]];
-
-            try {
-                $companies = DatabaseConnection::executeQuery($sql, $params);
-                return $companies;
-            } catch (PDOException $e) {
-                echo "Erreur lors de la récupération des compagnies : " . $e->getMessage();
-                return [];
-            }
+        if (!self::validateSessionAndCookie()) {
+            return [];
         }
 
-        return [];
+        if ($userId == 0) {
+            $user = self::getCurrentUser();
+            if (empty($user) || !isset($user["id"])) {
+                // Utilisateur non connecté ou ID non défini
+                return [];
+            }
+            $userId = (int) $user["id"];
+        }
+
+        $sql = "SELECT DISTINCT c.Id_compagny, c.name
+                FROM Users__compagny c
+
+                -- Liaison directe par la table Users__work
+                INNER JOIN Users__work uw ON uw.Id_compagny = c.Id_compagny
+                WHERE uw.Id_users = :userId
+
+                UNION
+
+                -- Liaison indirecte par les groupes
+                SELECT DISTINCT c2.Id_compagny, c2.name
+                FROM Users__compagny c2
+                INNER JOIN Users__compagnyUserGroup cug ON cug.Id_compagny = c2.Id_compagny
+                INNER JOIN Users__userMember um ON um.Id_user_groupe = cug.Id_user_groupe
+                WHERE um.Id_users = :userId2;
+                ";
+        $params = [':userId' => [$userId, PDO::PARAM_INT], ':userId2' => [$userId, PDO::PARAM_INT]];
+
+        try {
+            $companies = DatabaseConnection::executeQuery($sql, $params);
+            return $companies ?: [];
+        } catch (PDOException $e) {
+            // Journalisation de l'erreur dans un fichier
+            error_log("Erreur lors de la récupération des compagnies : " . $e->getMessage());
+            return []; // Réponse vide pour éviter les fuites d'informations
+        }
     }
+
+
 
     /**
      * Supprime un utilisateur par son ID.
@@ -338,14 +396,15 @@ public static function authenticate(String $login, String $password): ?array
         // Supprimer les cookies d'authentification
         setcookie("auth_token", "", time() - 3600, "/");
     }
-    public static function getModuleUser($userId = 0) : array
+    public static function getModuleUser($userId = 0): array
     {
-        if($userId == 0 )
-        {
-         $user = self::getCurrentUser();   
-        $userId = $user["id"];
-        }
-        $sql = "SELECT 
+        if (self::validateSessionAndCookie()) {
+
+            if ($userId == 0) {
+                $user = self::getCurrentUser();
+                $userId = $user["id"];
+            }
+            $sql = "SELECT 
                     m.Id_moduleProject,
                     m.name AS name,
                     m.active AS active,
@@ -368,9 +427,12 @@ public static function authenticate(String $login, String $password): ?array
                 ORDER BY 
                     m.Id_moduleProject;
      ";
-         $params = [':userId' => [$userId, PDO::PARAM_INT]];
+            $params = [':userId' => [$userId, PDO::PARAM_INT]];
 
-        $result = DatabaseConnection::executeQuery($sql, $params);
-       return $result;
+            $result = DatabaseConnection::executeQuery($sql, $params);
+            return $result;
+        } else {
+            return [];
+        }
     }
 }

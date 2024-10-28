@@ -165,6 +165,7 @@ if ($isAjaxRequest) {
         </div>
         <div data-popper-arrow></div>
     </div>
+                    <select class="form select small inverted" id="compagnyChoice"></select>
 
     <h2 class="text-lg font-semibold">Menu</h2>
     <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
@@ -296,7 +297,27 @@ $('#MenuLeftGeneral').on('click', ' div', function () {
     Core_Display.initialize(bodyClass);
     Core_Display.display();
 });
+ajax.get("Global","CompagnyChoiceData",{},(error,data)=>{
+    
+let listCompagny = "";
+for (let i = 0; i < data.length; i++) {
+     listCompagny += "<option val='"+data[i]['Id_compagny']+"'>"+data[i]["name"]+"</option>";
 
+}
+$("#compagnyChoice").html(listCompagny);
+});
+
+
+$("#compagnyChoice").change(function () {
+          var str = "";
+          $("#compagnyChoice option:selected").each(function () {
+                value = $(this).val();
+                ajax.post("Global","CompagnyChoiceNewData",{compagny:value},()=>{});
+              });
+              
+              
+        })
+        .trigger('change');
 
 
                     <?php

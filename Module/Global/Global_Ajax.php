@@ -1,4 +1,5 @@
 <?php
+
 namespace Module_Global;
 
 use Core\ConfigAjax;
@@ -22,21 +23,31 @@ class Global_Ajax extends ConfigAjax
                 'argument' => [], // Aucun argument requis
                 'Perm' => 1,
                 'Receive' => 'GET'
-            ], 
+            ],
             'MenuListData' => [
                 'argument' => [], // Aucun argument requis
                 'Perm' => 1,
                 'Receive' => 'GET'
             ],
-            
+            'CompagnyChoiceData' => [
+                'argument' => [], // Aucun argument requis
+                'Perm' => 1,
+                'Receive' => 'GET'
+            ],
+            'CompagnyChoiceNewData' => [
+                'argument' => [
+                    ['compagny',['type' => 'Int']]
+                ], // Aucun argument requis
+                'Perm' => 1,
+                'Receive' => 'GET'
+            ],
         ];
-        
     }
 
 
 
 
-/**
+    /**
      * Authentifie l'utilisateur via AJAX.
      * 
      * @param string $Login Nom d'utilisateur
@@ -69,16 +80,36 @@ class Global_Ajax extends ConfigAjax
             return new Standard_statusCode(200, $data);
         }
     }
+    /**
+     * Summary of Logout
+     * @return Standard_statusCode
+     */
+    public function Logout()
+    {
+        ConfigUser::Logout();
+        return new Standard_statusCode(200);
+    }
+    /**
+     * 
+     * @return Standard_statusCode
+     */
+    public function MenuListData()
+    {
+        $data = Global_Controller::GetMenuListData();
+        return new Standard_statusCode(200, $data);
+    }
+    /**
+     * Summary of CompagnyChoiceData
+     * @return Standard_statusCode
+     */
+    public function CompagnyChoiceData()
+    {
+        $data = Global_Controller::CompagnyChoiceData();
+        return new Standard_statusCode(200, $data);
+    }
 
-        public function Logout()
-        {
-            ConfigUser::Logout();
-                return new Standard_statusCode(200);
-        }
-
-            public function MenuListData(){
-                $data = Global_Controller::GetMenuListData();
-                return new Standard_statusCode(200, $data);
-            }
-    
+    public function CompagnyChoiceNewData(Int $compagny){
+          $data = Global_Controller::CompagnyChoiceNewData();
+        return new Standard_statusCode(200, $data);
+    }
 }

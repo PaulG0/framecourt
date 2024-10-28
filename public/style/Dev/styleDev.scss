@@ -460,3 +460,112 @@
     padding: 1rem; // Padding interne
   }
 }
+// Base styling for form inputs
+.form {
+  &.input,
+  &.password,
+  &.date,
+  &.file {
+    width: 100%;
+    padding: 0.75rem; // Default padding
+    border: 1px solid transparent; // Border color without focus
+    border-radius: 0.5rem;
+    background-color: white; // Default background
+    color: theme('colors.royalblue.dark'); // Text color
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+
+    &:focus {
+      border-color: theme('colors.royalblue.DEFAULT'); // Focus border color
+      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
+    }
+  }
+
+  // Styles for the select input
+  &.select {
+    width: 100%;
+    border: 1px solid transparent; // Border color without focus
+    border-radius: 0.5rem;
+    background-color: theme('colors.royalblue.dark'); // Inverted background
+    color: white; // Text color for the select
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+
+    display: flex; // Enable flexbox
+    align-items: center; // Center text vertically
+    height: auto; // Ensure height is flexible
+
+    padding: 0.75rem; // Default padding
+    padding-right: 2rem; // Adjusted padding for the arrow (2rem + 1rem for the new offset)
+    line-height: normal; // Reset line height
+    position: relative; // Positioning context for pseudo-element
+
+    &:focus {
+      border-color: theme('colors.royalblue.DEFAULT'); // Focus border color
+      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
+    }
+
+    option {
+      background-color: white; // Background color for options
+      color: theme('colors.royalblue.dark'); // Text color for options
+
+      &:hover {
+        background-color: theme('colors.royalblue.light'); // Royalblue light on option hover
+        color: white; // Optional: Change text color to white on hover
+      }
+    }
+
+    // Custom arrow using pseudo-element
+    &::after {
+      content: ''; // Pseudo-element for the arrow
+      position: absolute; // Positioning to not affect text
+      right: 1.75rem; // Space from right edge (2rem + 1em offset)
+      top: 50%; // Center vertically
+      transform: translateY(-50%); // Adjust for centering
+      border: solid white; // Color of the arrow
+      border-width: 0.2rem 0.2rem 0 0; // Arrow shape
+      transform: rotate(45deg); // Rotate to form an arrow
+      pointer-events: none; // Allow clicks to pass through
+    }
+  }
+
+  &.small {
+    max-width: 40%; // No maximum width
+    height: 2rem;
+    font-size: 0.875rem; // Smaller text
+    line-height: 2rem; // Center text vertically
+    padding: 0 0.5rem; // Padding adjusted
+  }
+
+  &.medium {
+    width: 60%; // Medium width
+    height: 2.5rem;
+    font-size: 1rem; // Default text size
+    line-height: 2.5rem; // Center text vertically
+    padding: 0 0.75rem; // Padding adjusted
+  }
+
+  &.large {
+    width: 100%; // Full width
+    height: 3rem;
+    font-size: 1.125rem; // Larger text
+    line-height: 3rem; // Center text vertically
+    padding: 0 1rem; // Padding adjusted
+  }
+
+  // Block alignment
+  &.block {
+    display: block;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+  
+  // Inline alignment for non-block elements
+  &:not(.block) {
+    display: inline-block;
+    margin-right: 1rem;
+    vertical-align: top;
+  }
+}
