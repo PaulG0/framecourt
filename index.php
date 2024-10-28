@@ -22,10 +22,10 @@ if ($_ENV['DEBUG'] == 1) {
     error_reporting(E_ALL);
 }
 
-use Core\GlobalCore;
-use Core\ConfigUser;
-use WordPressBridge\WPBridge;
 use Core\Router;
+use Core\ConfigUser;
+use Core\GlobalCore;
+use WordPressBridge\WPBridge;
 use Standard\Standard_statusCode;
 
 // Récupérer l'URL complète actuelle
@@ -110,7 +110,6 @@ if ($isAjaxRequest) {
             foreach ($moduleUser as $module) {
                 array_push($moduleName, $module['name']);
             }
-
         }
 
         $scriptHtml = GlobalCore::LoadScript($moduleName);
@@ -150,27 +149,27 @@ if ($isAjaxRequest) {
                             </header>
 
 
-                           <!-- Menu latéral fixé à gauche -->
-<aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
-    <h2 class="text-3xl margin-bottom font-semibold mt-8">
-        <?php echo $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?>
-    </h2>
-    <button class="btn circle small" data-popover-target="popover-default" onclick="Logout()">
-        <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
-    </button>
+                            <!-- Menu latéral fixé à gauche -->
+                            <aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
+                                <h2 class="text-3xl margin-bottom font-semibold mt-8">
+                                    <?php echo $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?>
+                                </h2>
+                                <button class="btn circle small" data-popover-target="popover-default" onclick="Logout()">
+                                    <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
+                                </button>
 
-    <div data-popover id="popover-default" role="tooltip" class="popover medium">
-        <div class="bg-royalblue-dark rounded-lg">
-            <h3 class="padding font-semibold text-white">Déconnexion</h3>
-        </div>
-        <div data-popper-arrow></div>
-    </div>
-                    <select class="form select small inverted" id="compagnyChoice"></select>
+                                <div data-popover id="popover-default" role="tooltip" class="popover medium">
+                                    <div class="bg-royalblue-dark rounded-lg">
+                                        <h3 class="padding font-semibold text-white">Déconnexion</h3>
+                                    </div>
+                                    <div data-popper-arrow></div>
+                                </div>
+                                <select class="form select small inverted" id="compagnyChoice"></select>
 
-    <h2 class="text-lg font-semibold">Menu</h2>
-    <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
-    </ul>
-</aside>
+                                <h2 class="text-lg font-semibold">Menu</h2>
+                                <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
+                                </ul>
+                            </aside>
 
 
 
@@ -227,26 +226,27 @@ if ($isAjaxRequest) {
                         }
 
                         async function loadMenuList() {
-    try {
-        const data = await MenuListData(); // Attendre que les données soient récupérées
+                            try {
+                                const data = await MenuListData(); // Attendre que les données soient récupérées
 
-        let result_menu = "";
-        for (let i = 0; i < data['menu'].length; i++) {
-            let module = data['menu'][i];
-            let subMenuHtml = "";
+                                let result_menu = "";
+                                $('#headerTitle').html(data['global_info']['default_name']);
+                                for (let i = 0; i < data['menu'].length; i++) {
+                                    let module = data['menu'][i];
+                                    let subMenuHtml = "";
 
-            if (module['sub_level'].length > 0) {
-                subMenuHtml = `<ul class="hidden space-y-2 mt-2 sub-menu">`; // Utilisation de "hidden" pour cacher le sous-menu par défaut
-                module['sub_level'].forEach(subMenu => {
-                    subMenuHtml += `<div attr-Page="${subMenu.name}" class="pl-4 flex items-center text-gray-600 cursor-pointer  hover:bg-gray-300  rounded"">
+                                    if (module['sub_level'].length > 0) {
+                                        subMenuHtml = `<ul class="hidden space-y-2 mt-2 sub-menu">`; // Utilisation de "hidden" pour cacher le sous-menu par défaut
+                                        module['sub_level'].forEach(subMenu => {
+                                            subMenuHtml += `<div  attr-Name="${module['name_public']}" attr-Page="${subMenu.name}" class="pl-4 flex items-center text-gray-600 cursor-pointer  hover:bg-gray-300  rounded"">
                                         <i class="fa ${subMenu.icon} mr-2"></i>${subMenu.name_public}
                                     </div>`;
-                });
-                subMenuHtml += `</ul>`;
-            }
+                                        });
+                                        subMenuHtml += `</ul>`;
+                                    }
 
-            // Ajouter le module principal avec une flèche indiquant la présence d'un sous-menu
-            result_menu += `
+                                    // Ajouter le module principal avec une flèche indiquant la présence d'un sous-menu
+                                    result_menu += `
                 <li class="relative group">
                     <div attr-Name="${module['name_public']}" attr-Page="${module['name']}_Default" class="flex items-center justify-between cursor-pointer text-gray-600 hover:bg-gray-300 p-2 rounded">
                         <span>${module['name_public']}</span>
@@ -255,69 +255,73 @@ if ($isAjaxRequest) {
                     ${subMenuHtml}
                 </li>
             `;
-        }
+                                }
 
-        // Insérer le résultat dans le DOM
-        const menuContainer = document.getElementById("MenuLeftGeneral");
-        if (menuContainer) {
-            menuContainer.innerHTML = result_menu; // Mettre à jour le contenu du menu
-        }
+                                // Insérer le résultat dans le DOM
+                                const menuContainer = document.getElementById("MenuLeftGeneral");
+                                if (menuContainer) {
+                                    menuContainer.innerHTML = result_menu; // Mettre à jour le contenu du menu
+                                }
 
-        // Ajouter un événement pour afficher le sous-menu lors du survol
-        document.querySelectorAll('#MenuLeftGeneral li').forEach(item => {
-            item.addEventListener('mouseenter', function () {
-                let subMenu = this.querySelector('.sub-menu');
-                if (subMenu) {
-                    subMenu.classList.remove('hidden');
-                    subMenu.classList.add('animate-slide-in-right');
-                }
-            });
-            item.addEventListener('mouseleave', function () {
-                let subMenu = this.querySelector('.sub-menu');
-                if (subMenu) {
-                    subMenu.classList.add('hidden');
-                    subMenu.classList.remove('animate-slide-in-right');
-                }
-            });
-        });
+                                // Ajouter un événement pour afficher le sous-menu lors du survol
+                                document.querySelectorAll('#MenuLeftGeneral li').forEach(item => {
+                                    item.addEventListener('mouseenter', function() {
+                                        let subMenu = this.querySelector('.sub-menu');
+                                        if (subMenu) {
+                                            subMenu.classList.remove('hidden');
+                                            subMenu.classList.add('animate-slide-in-right');
+                                        }
+                                    });
+                                    item.addEventListener('mouseleave', function() {
+                                        let subMenu = this.querySelector('.sub-menu');
+                                        if (subMenu) {
+                                            subMenu.classList.add('hidden');
+                                            subMenu.classList.remove('animate-slide-in-right');
+                                        }
+                                    });
+                                });
 
-    } catch (error) {
-        console.error("Erreur lors du chargement du menu : ", error.message);
-    }
-}
+                            } catch (error) {
+                                console.error("Erreur lors du chargement du menu : ", error.message);
+                            }
+                        }
 
-// Fonction asynchrone pour récupérer les données
-loadMenuList();
+                        // Fonction asynchrone pour récupérer les données
+                        loadMenuList();
 
-// Gérer les clics sur les éléments principaux pour afficher le contenu correspondant
-$('#MenuLeftGeneral').on('click', ' div', function () {
-    let moduleName = $(this).attr('attr-Page') ;
-    $('#headerTitle').html($(this).attr('attr-Name'));
-    let bodyClass = new window[moduleName](container, cookie, ajax);
-    Core_Display.initialize(bodyClass);
-    Core_Display.display();
-});
-ajax.get("Global","CompagnyChoiceData",{},(error,data)=>{
-    
-let listCompagny = "";
-for (let i = 0; i < data.length; i++) {
-     listCompagny += "<option val='"+data[i]['Id_compagny']+"'>"+data[i]["name"]+"</option>";
+                        // Gérer les clics sur les éléments principaux pour afficher le contenu correspondant
+                        $('#MenuLeftGeneral').on('click', ' div', function() {
+                            let moduleName = $(this).attr('attr-Page');
+                            $('#headerTitle').html($(this).attr('attr-Name'));
+                            let bodyClass = new window[moduleName](container, cookie, ajax);
+                            Core_Display.initialize(bodyClass);
+                            Core_Display.display();
+                        });
+                        ajax.get("Global", "CompagnyChoiceData", {}, (error, data) => {
 
-}
-$("#compagnyChoice").html(listCompagny);
-});
+                            let listCompagny = "";
+                            let select = "";
+                            for (let i = 0; i < data['list'].length; i++) {
+                                select = "";
+                                if (data['compagnyChoice'] == data['list'][i]['Id_compagny']) {
+                                    select = "selected";
+                                }
+                                listCompagny += "<option " + select + " value='" + data['list'][i]['Id_compagny'] + "'>" + data['list'][i]["name"] + "</option>";
+
+                            }
+                            $("#compagnyChoice").html(listCompagny);
+                        });
 
 
-$("#compagnyChoice").change(function () {
-          var str = "";
-          $("#compagnyChoice option:selected").each(function () {
-                value = $(this).val();
-                ajax.post("Global","CompagnyChoiceNewData",{compagny:value},()=>{});
-              });
-              
-              
-        })
-        .trigger('change');
+                        $("#compagnyChoice").change(function() {
+                            let value = $("#compagnyChoice option:selected").val(); // Récupère la valeur sélectionnée
+                            ajax.post("Global", "CompagnyChoiceNewData", {
+                                compagny: value
+                            }, () => {
+                                // Callback après l'exécution de la requête
+                            });
+                        });
+
 
 
                     <?php

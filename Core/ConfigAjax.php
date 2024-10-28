@@ -2,9 +2,9 @@
 
 namespace Core;
 
-use Standard\Standard_statusCode;
 use Core\ConfigUser;
 use Core\GlobalCore;
+use Standard\Standard_statusCode;
 
 class ConfigAjax
 {
@@ -72,7 +72,7 @@ class ConfigAjax
         // Juste avant de vérifier les arguments
         error_log('Arguments to validate: ' . print_r($config['argument'], true));
 
-        if (($args == false && count($config['argument']) > 0) ) {
+        if (($args == false && count($config['argument']) > 0)) {
             $this->sendResponse(new Standard_statusCode(400, ['error' => 'Invalid arguments']));
             return;
         }
@@ -104,56 +104,56 @@ class ConfigAjax
     {
         error_log('Method: ' . $method);
         error_log('Config Arguments: ' . print_r($configArguments, true));
-        
+
         // Si aucune argument n'est requis, retourner un tableau vide
         if (empty($configArguments)) {
             return []; // Aucune argument n'est requis
         }
 
-    $args = [];
-    $input = $this->getInputData($method);
+        $args = [];
+        $input = $this->getInputData($method);
 
-    error_log('Input Data: ' . print_r($input, true)); // Affiche les données reçues
+        error_log('Input Data: ' . print_r($input, true)); // Affiche les données reçues
 
-    // Gestion des données d'entrée
-    if ($input === false || !is_array($input)) {
-        error_log("Invalid input received.");
-        return false; // Méthode HTTP non supportée ou entrée non valide
-    }
-
-    foreach ($configArguments as $argConfig) {
-        list($name, $typeOptions) = $argConfig;
-        $type = $typeOptions['type'] ?? 'text';
-        $defaultValue = $typeOptions['default'] ?? null;
-
-        // Log pour chaque argument
-        error_log("Checking argument: $name, input: " . print_r($input[$name] ?? null, true));
-
-        if (isset($input[$name])) {
-            $value = $input[$name];
-            // Valider le type
-            if (!$this->validateType($value, $type)) {
-                error_log("Invalid type for $name: Expected $type, Got " . gettype($value));
-                return false; // Le type est invalide
-            }
-        } else {
-            if ($defaultValue === null) {
-                error_log("Missing required argument: $name");
-                return false; // Un argument requis est manquant
-            }
-            $value = $defaultValue;
+        // Gestion des données d'entrée
+        if ($input === false || !is_array($input)) {
+            error_log("Invalid input received.");
+            return false; // Méthode HTTP non supportée ou entrée non valide
         }
 
-        // Ajoute à la liste des arguments
-        $args[$name] = $value;
+        foreach ($configArguments as $argConfig) {
+            list($name, $typeOptions) = $argConfig;
+            $type = $typeOptions['type'] ?? 'text';
+            $defaultValue = $typeOptions['default'] ?? null;
+
+            // Log pour chaque argument
+            error_log("Checking argument: $name, input: " . print_r($input[$name] ?? null, true));
+
+            if (isset($input[$name])) {
+                $value = $input[$name];
+                // Valider le type
+                if (!$this->validateType($value, $type)) {
+                    error_log("Invalid type for $name: Expected $type, Got " . gettype($value));
+                    return false; // Le type est invalide
+                }
+            } else {
+                if ($defaultValue === null) {
+                    error_log("Missing required argument: $name");
+                    return false; // Un argument requis est manquant
+                }
+                $value = $defaultValue;
+            }
+
+            // Ajoute à la liste des arguments
+            $args[$name] = $value;
+        }
+
+        // Retourne les arguments récupérés
+        return $args;
     }
 
-    // Retourne les arguments récupérés
-    return $args;
-}
 
-    
-    
+
 
 
 
@@ -170,7 +170,7 @@ class ConfigAjax
         if ($method === 'POST') {
             $data = json_decode(file_get_contents('php://input'), true);
             return $data ?: []; // Retourne un tableau vide si json_decode échoue
-        }elseif ($method === 'GET') {
+        } elseif ($method === 'GET') {
             return $_GET; // Récupérer les paramètres de la requête GET
         }
         // Autres méthodes si nécessaire
@@ -188,18 +188,55 @@ class ConfigAjax
      */
     private function validateType($value, $expectedType)
     {
-        error_log("Validating value: " . print_r($value, true) . ", expected type: $expectedType");
-        switch ($expectedType) {
-            case 'String':
-                return is_string($value);
-            case 'Int':
-                return is_int($value);
-            case 'Float':
-                return is_float($value);
-            default:
-                return false; // Type non reconnu
+        error_log("Validating value: " . print_r($value, true) . ", expected type: " . implode(", ", (array)$expectedType));
+
+        // Convertir $expectedType en tableau si ce n'est pas déjà un tableau
+        if (!is_array($expectedType)) {
+            $expectedType = [$expectedType];
         }
+
+        foreach ($expectedType as $type) {
+            switch ($type) {
+                case 'String':
+                    if (is_string($value)) {
+                        return true; // Type valide
+                    }
+                    break;
+                case 'Int':
+                    if (is_int($value) || (is_string($value) && ctype_digit($value))) {
+                        return true; // Type valide
+                    }
+                    break;
+                case 'Float':
+                    if (is_float($value) || (is_string($value) && is_numeric($value))) {
+                        return true; // Type valide
+                    }
+                    break;
+                case 'Bool':
+                    if (is_bool($value)) {
+                        return true; // Type valide
+                    }
+                    break;
+                case 'Array':
+                    if (is_array($value)) {
+                        return true; // Type valide
+                    }
+                    break;
+                case 'Json':
+                    // Vérifie si la valeur est une chaîne JSON valide
+                    if (is_string($value)) {
+                        json_decode($value);
+                        return json_last_error() === JSON_ERROR_NONE; // Type valide si aucune erreur
+                    }
+                    break;
+                default:
+                    return false; // Type non reconnu
+            }
+        }
+
+        return false; // Aucun type valide trouvé
     }
+
 
 
 

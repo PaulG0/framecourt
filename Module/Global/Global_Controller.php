@@ -39,4 +39,8 @@ class Global_Controller
     $result = ConfigUser::getUserCompanies();
     return $result;
   }
+  public static function CompagnyChoiceNewData(Int $CompagnyChoiceNew): void
+  {
+    $_SESSION['compagnyChoice'] = $CompagnyChoiceNew;
+  }
 }

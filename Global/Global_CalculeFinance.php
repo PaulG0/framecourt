@@ -1,4 +1,5 @@
 <?php
+
 namespace Global;
 
 use Exception; // Assurez-vous d'inclure Exception si vous l'utilisez
@@ -7,33 +8,38 @@ use Exception; // Assurez-vous d'inclure Exception si vous l'utilisez
 class Global_CalculeFinance
 {
     static private $z_scores = [
-            90 => 1.645,
-            95 => 1.96,
-            99 => 2.33
-        ];
-     public static function calculateCreditAmount($monthlyPayment, $interestRate, $durationMonths) {
+        90 => 1.645,
+        95 => 1.96,
+        99 => 2.33
+    ];
+    public static function calculateCreditAmount($monthlyPayment, $interestRate, $durationMonths)
+    {
         // Calcul du montant du crédit avec intérêts
         $interestFactor = pow(1 + ($interestRate / 100), $durationMonths);
         $creditAmount = $monthlyPayment * ((1 - 1 / $interestFactor) / ($interestRate / 100));
         return $creditAmount;
     }
-    
-    public static function calculateMonthlyPayment($creditAmount, $interestRate, $durationMonths) {
+
+    public static function calculateMonthlyPayment($creditAmount, $interestRate, $durationMonths)
+    {
         // Calcul de la mensualité du crédit
         $interestFactor = pow(1 + ($interestRate / 100), $durationMonths);
         $monthlyPayment = $creditAmount * ($interestRate / 100) * $interestFactor / ($interestFactor - 1);
         return $monthlyPayment;
     }
-     public static function calculateTotalCost($monthlyPayment, $durationMonths) {
+    public static function calculateTotalCost($monthlyPayment, $durationMonths)
+    {
         return $monthlyPayment * $durationMonths;
     }
-     public static function calculateDurationMonths($creditAmount, $monthlyPayment, $interestRate) {
+    public static function calculateDurationMonths($creditAmount, $monthlyPayment, $interestRate)
+    {
         // Calcul de la durée en mois nécessaire pour rembourser le crédit
         $interestFactor = ($monthlyPayment / ($monthlyPayment - ($creditAmount * ($interestRate / 100))));
         $durationMonths = log($interestFactor) / log(1 + ($interestRate / 100));
         return $durationMonths;
     }
-    public static function calculateAnnualInterestRate($creditAmount, $monthlyPayment, $durationMonths) {
+    public static function calculateAnnualInterestRate($creditAmount, $monthlyPayment, $durationMonths)
+    {
         $tolerance = 0.0001; // Tolérance pour la précision du calcul
         $lowerBound = 0.0;   // Limite inférieure du taux d'intérêt
         $upperBound = 100.0; // Limite supérieure du taux d'intérêt (peut être ajustée selon le besoin)
@@ -67,22 +73,26 @@ class Global_CalculeFinance
         // Si aucune valeur n'est trouvée dans les limites données, retourner null ou une indication appropriée
         return null;
     }
-    public static function calculatePriceHT($priceTTC, $taxRate) {
+    public static function calculatePriceHT($priceTTC, $taxRate)
+    {
         // Calcul du prix hors taxe (HT)
         $priceHT = $priceTTC / (1 + ($taxRate / 100));
         return $priceHT;
     }
-     public static function calculatePriceTTC($priceHT, $taxRate) {
+    public static function calculatePriceTTC($priceHT, $taxRate)
+    {
         // Calcul du prix toutes taxes comprises (TTC)
         $priceTTC = $priceHT * (1 + ($taxRate / 100));
         return $priceTTC;
     }
-    public static function calculateVAT($priceTTC, $taxRate) {
+    public static function calculateVAT($priceTTC, $taxRate)
+    {
         // Calcul du montant de la TVA
         $VAT = $priceTTC - ($priceTTC / (1 + ($taxRate / 100)));
         return $VAT;
     }
-    public static function calculateTaxRate($priceHT, $priceTTC) {
+    public static function calculateTaxRate($priceHT, $priceTTC)
+    {
         // Calcul du taux de TVA
         if ($priceHT != 0) {
             $taxRate = (($priceTTC - $priceHT) / $priceHT) * 100;
@@ -92,7 +102,8 @@ class Global_CalculeFinance
         return $taxRate;
     }
 
-    public static function calculateVaR($portfolioValue, $confidenceLevel, $volatility) {
+    public static function calculateVaR($portfolioValue, $confidenceLevel, $volatility)
+    {
         // Calcul de la Value at Risk (VaR)
         $z_score = self::getZScore($confidenceLevel);
         $var = $portfolioValue * $z_score * $volatility;
@@ -100,153 +111,173 @@ class Global_CalculeFinance
     }
 
     // Fonction auxiliaire pour obtenir le score Z pour un niveau de confiance donné
-    private static function getZScore($confidenceLevel) {
-         if (isset(self::$z_scores[$confidenceLevel])) {
+    private static function getZScore($confidenceLevel)
+    {
+        if (isset(self::$z_scores[$confidenceLevel])) {
             return self::$z_scores[$confidenceLevel];
         } else {
             throw new Exception('Niveau de confiance non pris en charge pour le calcul de la VaR.');
         }
     }
 
-    public static function calculateAmortization($principal, $annualInterestRate, $years) {
+    public static function calculateAmortization($principal, $annualInterestRate, $years)
+    {
         // Calcul de l'amortissement pour un prêt amortissable
         $monthlyInterestRate = $annualInterestRate / 12 / 100;
         $months = $years * 12;
-        
+
         $amortization = ($principal * $monthlyInterestRate) / (1 - pow(1 + $monthlyInterestRate, -$months));
-        
+
         return $amortization;
     }
 
-    public static function calculateMonthlyPayments($principal, $annualInterestRate, $years) {
+    public static function calculateMonthlyPayments($principal, $annualInterestRate, $years)
+    {
         // Calcul du nombre de paiements mensuels pour un prêt amortissable
         $monthlyInterestRate = $annualInterestRate / 12 / 100;
         $months = $years * 12;
-        
+
         $monthlyPayment = $principal * ($monthlyInterestRate * pow(1 + $monthlyInterestRate, $months)) / (pow(1 + $monthlyInterestRate, $months) - 1);
-        
+
         return $monthlyPayment;
     }
 
-    public static function calculateFutureValue($initialInvestment, $annualInterestRate, $years) {
+    public static function calculateFutureValue($initialInvestment, $annualInterestRate, $years)
+    {
         // Calcul du montant futur (Future Value) d'un investissement
         $futureValue = $initialInvestment * pow(1 + ($annualInterestRate / 100), $years);
-        
+
         return $futureValue;
     }
 
-    public static function calculatePresentValue($futureValue, $annualInterestRate, $years) {
+    public static function calculatePresentValue($futureValue, $annualInterestRate, $years)
+    {
         // Calcul du montant présent (Present Value) d'un investissement futur
         $presentValue = $futureValue / pow(1 + ($annualInterestRate / 100), $years);
-        
+
         return $presentValue;
     }
 
-     public static function calculateCAGR($beginningValue, $endingValue, $years) {
+    public static function calculateCAGR($beginningValue, $endingValue, $years)
+    {
         // Calcul du rendement annuel composé (CAGR)
         $cagr = pow(($endingValue / $beginningValue), (1 / $years)) - 1;
         $cagr = $cagr * 100; // Conversion en pourcentage
-        
+
         return $cagr;
     }
-    public static function calculateEAY($nominalInterestRate, $compoundingFrequency) {
+    public static function calculateEAY($nominalInterestRate, $compoundingFrequency)
+    {
         // Calcul du rendement annuel effectif (EAY)
         $eay = pow(1 + ($nominalInterestRate / $compoundingFrequency), $compoundingFrequency) - 1;
         $eay = $eay * 100; // Conversion en pourcentage
-        
+
         return $eay;
     }
-    public static function calculateNetReturn($grossReturn, $taxRate) {
+    public static function calculateNetReturn($grossReturn, $taxRate)
+    {
         // Calcul du rendement net après impôt
         $netReturn = $grossReturn * (1 - ($taxRate / 100));
-        
+
         return $netReturn;
     }
-    public static function calculateBondPrice($couponPayment, $discountRate, $yearsToMaturity, $faceValue) {
+    public static function calculateBondPrice($couponPayment, $discountRate, $yearsToMaturity, $faceValue)
+    {
         // Calcul du prix d'une obligation
         $bondPrice = ($couponPayment * (1 - (1 / pow(1 + ($discountRate / 100), $yearsToMaturity)))) + ($faceValue / pow(1 + ($discountRate / 100), $yearsToMaturity));
-        
+
         return $bondPrice;
     }
-    public static function calculateICR($earningsBeforeInterestTaxes, $interestExpense) {
+    public static function calculateICR($earningsBeforeInterestTaxes, $interestExpense)
+    {
         // Calcul du ratio de couverture des intérêts (ICR)
         $icr = $earningsBeforeInterestTaxes / $interestExpense;
-        
+
         return $icr;
     }
-    public static function calculateLiquidityRatio($currentAssets, $currentLiabilities) {
+    public static function calculateLiquidityRatio($currentAssets, $currentLiabilities)
+    {
         // Calcul du ratio de liquidité
         $liquidityRatio = $currentAssets / $currentLiabilities;
-        
+
         return $liquidityRatio;
     }
-     public static function calculateMonthlyLeasePayment($assetCost, $residualValue, $leaseTermMonths, $annualInterestRate) {
+    public static function calculateMonthlyLeasePayment($assetCost, $residualValue, $leaseTermMonths, $annualInterestRate)
+    {
         // Calcul des paiements mensuels pour un leasing
         $monthlyInterestRate = $annualInterestRate / 12 / 100;
         $loanAmount = $assetCost - $residualValue;
-        
+
         $monthlyPayment = ($loanAmount + $loanAmount * $monthlyInterestRate) / $leaseTermMonths;
-        
+
         return $monthlyPayment;
     }
-     public static function calculateTotalLeaseCost($monthlyPayment, $leaseTermMonths) {
+    public static function calculateTotalLeaseCost($monthlyPayment, $leaseTermMonths)
+    {
         // Calcul du coût total du leasing
         $totalCost = $monthlyPayment * $leaseTermMonths;
-        
+
         return $totalCost;
     }
-     public static function calculateTotalInterestPaid($monthlyPayment, $leaseTermMonths, $assetCost, $residualValue) {
+    public static function calculateTotalInterestPaid($monthlyPayment, $leaseTermMonths, $assetCost, $residualValue)
+    {
         // Calcul du montant total des intérêts payés pour un leasing
         $totalLeaseCost = self::calculateTotalLeaseCost($monthlyPayment, $leaseTermMonths);
         $totalInterestPaid = $totalLeaseCost - ($assetCost - $residualValue);
-        
+
         return $totalInterestPaid;
     }
-     public static function calculateLinearDepreciation($initialValue, $residualValue, $usefulLife) {
+    public static function calculateLinearDepreciation($initialValue, $residualValue, $usefulLife)
+    {
         // Calcul de l'amortissement linéaire pour un actif
         $depreciationPerYear = ($initialValue - $residualValue) / $usefulLife;
-        
+
         return $depreciationPerYear;
     }
-     public static function calculateAcceleratedDepreciation($initialValue, $residualValue, $usefulLife, $accelerationFactor) {
+    public static function calculateAcceleratedDepreciation($initialValue, $residualValue, $usefulLife, $accelerationFactor)
+    {
         // Calcul de l'amortissement accéléré pour un actif
         $depreciationPerYear = (($initialValue - $residualValue) / $usefulLife) * $accelerationFactor;
-        
+
         return $depreciationPerYear;
     }
-    public static function calculateRealRateOfReturn($nominalRate, $inflationRate) {
+    public static function calculateRealRateOfReturn($nominalRate, $inflationRate)
+    {
         // Calcul du rendement annuel composé ajusté pour l'inflation
         $realRateOfReturn = ((1 + ($nominalRate / 100)) / (1 + ($inflationRate / 100)) - 1) * 100;
-        
+
         return $realRateOfReturn;
     }
-     public static function calculateCoefficientOfVariation($returnsArray) {
+    public static function calculateCoefficientOfVariation($returnsArray)
+    {
         // Calcul du coefficient de variation pour mesurer la volatilité
         $meanReturn = array_sum($returnsArray) / count($returnsArray);
-        
+
         $sumSquaredDeviations = 0;
         foreach ($returnsArray as $return) {
             $sumSquaredDeviations += pow($return - $meanReturn, 2);
         }
-        
+
         $standardDeviation = sqrt($sumSquaredDeviations / count($returnsArray));
-        
+
         $coefficientOfVariation = ($standardDeviation / $meanReturn) * 100;
-        
+
         return $coefficientOfVariation;
     }
-    public static function calculateCAGRFromArray($valuesArray) {
+    public static function calculateCAGRFromArray($valuesArray)
+    {
         // Calcul du taux de croissance annuel moyen (CAGR) pour un tableau de valeurs
         $beginningValue = $valuesArray[0];
         $endingValue = end($valuesArray);
         $years = count($valuesArray) - 1;
-        
+
         $cagr = pow(($endingValue / $beginningValue), (1 / $years)) - 1;
         $cagr = $cagr * 100; // Conversion en pourcentage
-        
+
         return $cagr;
     }
-     public static function calculateBeta($assetReturns, $marketReturns) {
+    public static function calculateBeta($assetReturns, $marketReturns)
+    {
         // Calcul du coefficient beta
         $covariance = self::calculateCovariance($assetReturns, $marketReturns);
         $marketVariance = self::calculateVariance($marketReturns);
@@ -255,7 +286,8 @@ class Global_CalculeFinance
 
         return $beta;
     }
-    private static function calculateCovariance($array1, $array2) {
+    private static function calculateCovariance($array1, $array2)
+    {
         // Calcul de la covariance entre deux tableaux de valeurs
         $mean1 = array_sum($array1) / count($array1);
         $mean2 = array_sum($array2) / count($array2);
@@ -272,7 +304,8 @@ class Global_CalculeFinance
         return $covariance;
     }
 
-    private static function calculateVariance($array) {
+    private static function calculateVariance($array)
+    {
         // Calcul de la variance d'un tableau de valeurs
         $mean = array_sum($array) / count($array);
         $variance = 0;
@@ -286,13 +319,15 @@ class Global_CalculeFinance
 
         return $variance;
     }
-     public static function calculateDebtToEquityRatio($totalDebt, $totalEquity) {
+    public static function calculateDebtToEquityRatio($totalDebt, $totalEquity)
+    {
         // Calcul du ratio d'endettement (Debt-to-Equity Ratio)
         $debtToEquityRatio = $totalDebt / $totalEquity;
-        
+
         return $debtToEquityRatio;
     }
-    public static function calculateCorrelationCoefficient($array1, $array2) {
+    public static function calculateCorrelationCoefficient($array1, $array2)
+    {
         // Calcul du coefficient de corrélation
         $mean1 = array_sum($array1) / count($array1);
         $mean2 = array_sum($array2) / count($array2);
@@ -308,7 +343,8 @@ class Global_CalculeFinance
 
 
 
-    public static function calculateStandardDeviation($valuesArray) {
+    public static function calculateStandardDeviation($valuesArray)
+    {
         // Calcul de l'écart-type
         $mean = array_sum($valuesArray) / count($valuesArray);
         $sumSquaredDeviations = 0;
@@ -322,7 +358,8 @@ class Global_CalculeFinance
         return $standardDeviation;
     }
 
-     public static function calculateIRR($cashflowsArray) {
+    public static function calculateIRR($cashflowsArray)
+    {
         // Calcul du taux de rendement interne (IRR) avec la méthode de Newton-Raphson
         $epsilon = 0.00001;
         $maxIterations = 1000;
@@ -350,5 +387,4 @@ class Global_CalculeFinance
 
         return $irr * 100; // Conversion en pourcentage
     }
-    
 }

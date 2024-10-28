@@ -117,7 +117,7 @@ LIMIT 1;
                 $_SESSION['lastname'] = $user['lastname'];
                 $_SESSION['token'] = $user['token'];
                 $_SESSION['perm'] = $user['perm'];
-                $_SESSION['default_Compagny'] = $user['default_compagny'];
+                $_SESSION['compagnyChoice'] = $user['default_compagny'];
 
 
 
@@ -198,7 +198,8 @@ LIMIT 1;
                 'lastname' => $_SESSION['lastname'],
                 'perm' => $_SESSION['perm'],  // Niveau de permission global
                 'companies' => $companies,    // Liste des IDs des compagnies liées
-                'permissions' => $permissions // Liste des permissions des modules
+                'permissions' => $permissions, // Liste des permissions des modules
+                'compagnyChoice' => $_SESSION['compagnyChoice']
             ];
         }
 
@@ -310,7 +311,8 @@ LIMIT 1;
         $params = [':userId' => [$userId, PDO::PARAM_INT], ':userId2' => [$userId, PDO::PARAM_INT]];
 
         try {
-            $companies = DatabaseConnection::executeQuery($sql, $params);
+            $companies['list'] = DatabaseConnection::executeQuery($sql, $params);
+            $companies['compagnyChoice'] = $_SESSION['compagnyChoice'];
             return $companies ?: [];
         } catch (PDOException $e) {
             // Journalisation de l'erreur dans un fichier

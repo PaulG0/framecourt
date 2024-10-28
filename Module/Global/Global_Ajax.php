@@ -3,8 +3,8 @@
 namespace Module_Global;
 
 use Core\ConfigAjax;
-use Standard\Standard_statusCode;
 use Core\ConfigUser;
+use Standard\Standard_statusCode;
 
 class Global_Ajax extends ConfigAjax
 {
@@ -36,10 +36,10 @@ class Global_Ajax extends ConfigAjax
             ],
             'CompagnyChoiceNewData' => [
                 'argument' => [
-                    ['compagny',['type' => 'Int']]
+                    ['compagny', ['type' => 'Int']]
                 ], // Aucun argument requis
                 'Perm' => 1,
-                'Receive' => 'GET'
+                'Receive' => 'POST'
             ],
         ];
     }
@@ -108,8 +108,10 @@ class Global_Ajax extends ConfigAjax
         return new Standard_statusCode(200, $data);
     }
 
-    public function CompagnyChoiceNewData(Int $compagny){
-          $data = Global_Controller::CompagnyChoiceNewData();
-        return new Standard_statusCode(200, $data);
+    public function CompagnyChoiceNewData(Int $compagny)
+    {
+        echo 'test';
+        Global_Controller::CompagnyChoiceNewData($compagny);
+        return new Standard_statusCode(200);
     }
 }

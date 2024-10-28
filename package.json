@@ -13,20 +13,19 @@
     "build:dev": "npm run build:scss:dev & npm run build:css:watch",
     "build:prod": "npm run build:scss && npm run build:css"
   },
-  
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "apexcharts": "^3.53.0",
+    "apexcharts": "^3.54.1",
     "crypto-js": "^4.2.0",
     "flowbite": "^2.5.2",
     "jquery": "^3.7.1",
     "postcss-scss": "^4.0.9",
-    "tailwindcss": "^3.4.13"
+    "tailwindcss": "^3.4.14"
   },
   "devDependencies": {
-    "sass": "^1.80.3"
+    "sass": "^1.80.4"
   }
 }
