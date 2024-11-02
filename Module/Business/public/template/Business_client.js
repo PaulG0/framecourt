@@ -21,9 +21,9 @@ export class Business_client {
       return '\
       <div class="box col-1">\
         <div class="header">\
-    test\
-    <span class="material-icons">pie_chart</span> \
-        </div>\
+    <i class="bx bxs-user-badge icon-left"></i>\
+Liste des clients \
+     </div>\
       <div class="content">\
       <table class="table">\
       <thead>\
@@ -63,17 +63,17 @@ export class Business_client {
   loadData() {
       // Implémenter la méthode pour charger des données
 
-      //this.MenuListData(function (data) { console.log() });
+      this.GetListClient(function (data) { console.log() });
   }
 
- /* MenuListData(callback) {
-      this.ajax.get(
-          "Global",
-          "MenuListData",
-          null, // Passer null ou omettre complètement l'argument
-          callback
-      );
-  }*/
+
+  GetListClient(callback) {
+    this.ajax.post("Business",
+      "CustomerList",
+      null, // Passer null ou omettre complètement l'argument
+      callback);
+  }
+
 
 }
 // Export de la classe pour utilisation dans d'autres modules

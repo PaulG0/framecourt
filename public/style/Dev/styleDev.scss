@@ -398,38 +398,44 @@
     padding: 0.5rem;
   }
 
-  // Classe pour aligner l'icône à droite ou à gauche
-  .icon-left,
-  .icon-right {
-    font-size: 1.5rem; // Taille de l'icône
-    background-color: theme("colors.gray.300"); // Fond gris pour l'icône
-    padding: 0.5rem; // Padding autour de l'icône
-    border-radius: 50%; // Icône en forme de cercle
-    margin: 0.5rem;
+// En-tête pour chaque box avec l'icône
+.header {
+  display: flex;
+  align-items: center; // Centre les éléments verticalement
+  width: 100%;
+  color: #333a46;
+  font-weight: 600;
+  padding: 1rem 0;
+  font-size: 1.25rem;
+
+  h2 {
+    font-size: 1.25rem; // Taille du titre
+    color: theme("colors.gray.800");
+    margin: 0; // Supprime les marges par défaut pour éviter le décalage
+    line-height: 1; // Assure un alignement vertical cohérent
   }
+}
+
+// Icônes alignées avec le texte
+.icon-left,
+.icon-right {
+  font-size: 1.5rem; // Taille de l'icône
+  background-color: theme("colors.gray.300"); // Fond gris pour l'icône
+  padding: 0.5rem; // Padding autour de l'icône
+  border-radius: 50%; // Icône en forme de cercle
+  margin: 0 0.5rem; // Espacement horizontal avec le texte
+  display: flex;
+  align-items: center; // Centre l'icône à l'intérieur du cercle
+  justify-content: center;
+}
 
   // Position de l'icône
   .icon-left {
-    float: left;
+    margin-right: 0.5rem; // Espace entre l'icône et le texte
   }
 
   .icon-right {
-    float: right;
-  }
-
-  // En-tête pour chaque box avec l'icône (auto-layout)
-  .header {
-    display: inline-block;
-    width: 100%;
-    color: #2d3748;
-    font-weight: 600;
-    padding: 1rem 0;
-    font-size: 1.25rem;
-
-    h2 {
-      font-size: 1.25rem; // Taille du titre
-      color: theme("colors.gray.800");
-    }
+    margin-left: 0.5rem; // Espace entre l'icône et le texte
   }
 }
 

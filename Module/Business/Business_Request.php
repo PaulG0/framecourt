@@ -3,14 +3,14 @@
 namespace Module_Business;
 
 use Core\DatabaseConnection;
+
 class Business_Request
 {
 
-  public static function GetMenuListData() : array
+  public static function CustomerList(): array
   {
     $sql = 'SELECT * FROM `Core__module` ';
     $result = DatabaseConnection::executeQuery($sql);
     return  $result;
   }
-
 }

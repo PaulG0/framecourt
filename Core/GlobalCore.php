@@ -2,8 +2,8 @@
 
 namespace Core;
 
-use Core\EnvManager;
 use Exception;
+use Core\EnvManager;
 
 /**
  * Class GlobalCore
@@ -16,7 +16,7 @@ class GlobalCore
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
     private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME', 'AJAX_URL'];
-    public static $ignoredLibraries = ["tailwindcss","postcss-scss"];
+    public static $ignoredLibraries = ["tailwindcss", "postcss-scss"];
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
      *
@@ -454,7 +454,7 @@ class GlobalCore
     {
         // Répertoire de base où se trouvent les fichiers de cache
         $cacheDir = BASE_DIR . '/cache/';
-    
+
         // Initialisation du tableau pour stocker les fichiers chargés
         $loadedFiles = [
             'js' => [],
@@ -464,7 +464,7 @@ class GlobalCore
             'body' => [],
             'widget' => []
         ];
-    
+
         // Chargement du fichier Global_cache.php
         $globalCacheFile = $cacheDir . 'Global_cache.php';
         if (file_exists($globalCacheFile)) {
@@ -477,7 +477,7 @@ class GlobalCore
                 }
             }
         }
-    
+
         // Chargement des fichiers spécifiques aux modules
         foreach ($ArrayModul as $module) {
             $moduleCacheFile = $cacheDir . $module . '_cache.php';
@@ -490,16 +490,16 @@ class GlobalCore
                 }
             }
         }
-    
+
         // Initialisation des clés dans $importStatements
         $importStatements = [
             'import' => '', // Initialisation de la clé 'import'
             'body' => ''    // Initialisation de la clé 'body'
         ];
-    
+
         // Liste pour vérifier les doublons
         $alreadyImported = [];
-    
+
         if ($isNode) {
             foreach (['js', 'scripts', 'document', 'body', 'widget'] as $section) {
                 if (isset($loadedFiles[$section]) && is_array($loadedFiles[$section])) {
@@ -520,7 +520,7 @@ class GlobalCore
                             $className = str_replace(' ', '', ucwords($fileName));
                             $importStatements['import'] .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
                             $alreadyImported[] = $file;  // Ajouter le fichier à la liste des fichiers importés
-    
+
                             if (in_array($section, ['js', 'scripts', 'document'])) {
                                 $ClassNameVar = str_replace('_', '', $className);
                                 $importStatements['body'] .= 'let ' . $ClassNameVar . ' = new ' . $className . "();\n";
@@ -530,11 +530,11 @@ class GlobalCore
                 }
             }
         }
-    
+
         return $importStatements;
     }
-    
-    
+
+
 
 
 
@@ -570,8 +570,9 @@ class GlobalCore
             }
         }
     }
-   
-    public static function importNodeLibraries($nodeModulesPath = 'node_modules', $packageJsonPath = 'package.json') {
+
+    public static function importNodeLibraries($nodeModulesPath = 'node_modules', $packageJsonPath = 'package.json')
+    {
         try {
             // Chemin vers le fichier package.json
             $packageJsonFullPath = BASE_DIR . '/' . $packageJsonPath;
@@ -658,8 +659,4 @@ class GlobalCore
             return 'Erreur lors de l\'import des bibliothèques : ' . $e->getMessage();
         }
     }
-    
-
-
-
 }

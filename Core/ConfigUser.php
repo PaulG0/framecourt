@@ -3,6 +3,7 @@
 namespace Core;
 
 use PDO;
+use Stringable;
 use PDOException;
 
 class ConfigUser
@@ -80,6 +81,7 @@ class ConfigUser
        u.mail,
        u.password,
        u.perm,
+       u.mail,
        COALESCE(
            -- Vérifie si l'utilisateur a défini un default_compagny et est lié directement à la compagnie
            CASE WHEN EXISTS (
@@ -118,6 +120,7 @@ LIMIT 1;
                 $_SESSION['token'] = $user['token'];
                 $_SESSION['perm'] = $user['perm'];
                 $_SESSION['compagnyChoice'] = $user['default_compagny'];
+                $_SESSION['email'] = $user['mail'];
 
 
 
@@ -196,7 +199,8 @@ LIMIT 1;
                 'id' => $userId,
                 'firstname' => $_SESSION['firstname'],
                 'lastname' => $_SESSION['lastname'],
-                'perm' => $_SESSION['perm'],  // Niveau de permission global
+                'perm' => $_SESSION['perm'],
+                'email' => $_SESSION['email'],
                 'companies' => $companies,    // Liste des IDs des compagnies liées
                 'permissions' => $permissions, // Liste des permissions des modules
                 'compagnyChoice' => $_SESSION['compagnyChoice']
@@ -208,6 +212,7 @@ LIMIT 1;
             'id' => 0,
             'firstname' => '',
             'lastname' => '',
+            'email' => '',
             'perm' => 0,
             'companies' => [],
             'permissions' => []
@@ -436,5 +441,30 @@ LIMIT 1;
         } else {
             return [];
         }
+    }
+
+    public static function getUserId(): Int
+    {
+        return  $_SESSION['user_id'] ?  $_SESSION['user_id'] : 0;
+    }
+    public static function getUserFirstname(): String
+    {
+        return  $_SESSION['firstname'] ?  $_SESSION['firstname'] : "";
+    }
+    public static function getUserLastname(): String
+    {
+        return $_SESSION["lastname"] ? $_SESSION["lastname"] : "";
+    }
+    public static function getUsertoken(): String
+    {
+        return $_SESSION["token"] ? $_SESSION["token"] : "";
+    }
+    public static function getUserPerm(): int
+    {
+        return $_SESSION["perm"] ? $_SESSION["perm"] : 0;
+    }
+    public static function getUserCompagnyChoice(): int
+    {
+        return $_SESSION["compagnyChoice"] ? $_SESSION["compagnyChoice"] : 0;
     }
 }

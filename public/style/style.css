@@ -2133,10 +2133,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:100px;
-  border-top-right-radius:110px;
+  border-top-left-radius:20px;
+  border-top-right-radius:60px;
   border-bottom-right-radius:110px;
-  border-bottom-left-radius:50px;
+  border-bottom-left-radius:20px;
   background-color:#1A3F94
 }
 
@@ -2482,26 +2482,11 @@ button:hover+.popover {
   padding:.5rem
 }
 
-.box .icon-left,.box .icon-right{
-  font-size:1.5rem;
-  background-color:#D1D5DB;
-  padding:.5rem;
-  border-radius:50%;
-  margin:.5rem
-}
-
-.box .icon-left{
-  float:left
-}
-
-.box .icon-right{
-  float:right
-}
-
 .box .header{
-  display:inline-block;
+  display:flex;
+  align-items:center;
   width:100%;
-  color:#2d3748;
+  color:#333a46;
   font-weight:600;
   padding:1rem 0;
   font-size:1.25rem
@@ -2509,7 +2494,28 @@ button:hover+.popover {
 
 .box .header h2{
   font-size:1.25rem;
-  color:#1F2937
+  color:#1F2937;
+  margin:0;
+  line-height:1
+}
+
+.box .icon-left,.box .icon-right{
+  font-size:1.5rem;
+  background-color:#D1D5DB;
+  padding:.5rem;
+  border-radius:50%;
+  margin:0 .5rem;
+  display:flex;
+  align-items:center;
+  justify-content:center
+}
+
+.box .icon-left{
+  margin-right:.5rem
+}
+
+.box .icon-right{
+  margin-left:.5rem
 }
 
 .col-auto .header{
