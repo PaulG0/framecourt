@@ -65,8 +65,8 @@ export class Core_Ajax {
 
         } catch (error) {
             // Gère les erreurs et appelle le callback avec l'erreur
-            // console.error('Erreur AJAX:', error.message);
-            callback({ code: 403, message: 'Accès interdit' }, null);
+             console.error('Erreur AJAX:', error.message);
+            callback({ code: 403, message: 'Accès interdit' }, error);
             return { code: 403, message: 'Accès interdit' };
         }
     }

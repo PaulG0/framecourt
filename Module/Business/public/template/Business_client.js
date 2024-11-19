@@ -25,7 +25,7 @@ export class Business_client {
 Liste des clients \
      </div>\
       <div class="content">\
-      <table class="table">\
+      <table class="table" id="CustomerList">\
       <thead>\
         <tr>\
           <th>Client</th>\
@@ -33,7 +33,7 @@ Liste des clients \
           <th>Action</th>\
         </tr>\
       </thead>\
-      <tbody>\
+      <tbody class="CustomerListTbody">\
       </tbody>\
     </table>\
     </div>\
@@ -42,22 +42,66 @@ Liste des clients \
   }
 
   // Liaison des événements
-  bindEvents() { }
+  bindEvents() { 
+    let self = this;
+    $("#compagnyChoice").change(function() {
+      self.loadData();
+    });
+
+
+
+  }
 
   // Charger les données si nécessaire
-  loadData() {
-      // Implémenter la méthode pour charger des données
+loadData() {
+    this.GetListClient((data) => {
+        if (!data) {
+            console.error("Aucune donnée reçue ou erreur lors du chargement des clients.");
+            $('.CustomerListTbody').html("<tr><td colspan='3'>Erreur de chargement</td></tr>");
+            return;
+        }
 
-      this.GetListClient(function (data) { console.log() });
-  }
+        let finalContent = "";
+        data.forEach((client) => {
+            if (client.pro_name) {
+                finalContent += `<tr>
+                    <td>${client.pro_name}</td>
+                    <td>pro</td>
+                    <td></td>
+                </tr>`;
+            } else {
+                finalContent += `<tr>
+                    <td>${client.firstname || ''} ${client.lastname || ''}</td>
+                    <td>particulier</td>
+                    <td></td>
+                </tr>`;
+            }
+        });
+
+        $('.CustomerListTbody').html(finalContent);
+    });
+}
 
 
-  GetListClient(callback) {
-    this.ajax.post("Business",
-      "CustomerList",
-      null, // Passer null ou omettre complètement l'argument
-      callback);
-  }
+
+
+
+GetListClient(callback) {
+    this.ajax.post(
+        "Business",
+        "CustomerList",
+        {},
+        (error, data) => {
+            if (error) {
+                console.error("Erreur lors de la récupération des clients :", error);
+                callback(null); // Passe `null` comme donnée en cas d'erreur
+            } else {
+                callback(data); // Passe les données en cas de succès
+            }
+        }
+    );
+}
+
 
 
 }

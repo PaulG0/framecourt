@@ -13,7 +13,7 @@ class Business_Ajax extends ConfigAjax
         $this->ListRequest = [
             'CustomerList' => [
                 'argument' => [],
-                'Perm' => 0,
+                'Perm' => 1,
                 'Receive' => 'POST'
             ],
 

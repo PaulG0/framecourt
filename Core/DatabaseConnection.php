@@ -1,4 +1,5 @@
 <?php
+
 namespace Core;
 
 use PDO;
@@ -58,7 +59,6 @@ class DatabaseConnection
 
             // Instanciation de l'objet PDO avec le DSN, le nom d'utilisateur et le mot de passe
             self::$pdo = new PDO($dsn, $username, $password, $options);
-            
         } catch (PDOException $e) {
             // En cas d'erreur de connexion, afficher le message d'erreur et arrêter le script
             die("Connection failed: " . $e->getMessage());
@@ -75,14 +75,16 @@ class DatabaseConnection
 
 
     /**
-     * Exécute une requête préparée avec les paramètres fournis et retourne automatiquement le bon type de résultat.
+     * Exécute une requête SQL avec prise en charge des CTE (WITH) et retourne automatiquement le bon type de résultat.
      *
-     * @param string $sql La requête SQL préparée.
+     * @param string $sql La requête SQL complète (peut inclure CTE).
      * @param array $params Les paramètres à lier à la requête.
+     * @param string $type Le type de retour (fetchAll, fetch, count, rowCount, first).
      * @return mixed Un tableau de résultats pour SELECT, un booléen pour INSERT/UPDATE/DELETE, ou un seul résultat pour une requête unique.
      */
-    public static function executeQuery(string $sql, array $params = [], String $type = 'fetchAll')
+    public static function executeQuery(string $sql, array $params = [], string $type = 'fetchAll')
     {
+
         try {
             // Préparation de la requête SQL
             $stmt = self::$pdo->prepare($sql);
@@ -104,39 +106,37 @@ class DatabaseConnection
             // Exécution de la requête préparée
             $stmt->execute();
 
-            // Déterminer le type de requête SQL
+            // Vérification du type de requête
             $queryType = strtolower(strtok($sql, " "));
 
-            if ($queryType === 'select') {
-
-                if($type == "fetchAll"){
-                    $result = $stmt->fetchAll();
-                } elseif ($type == "fetch"){
-                    $result = $stmt->fetch();
-                } elseif ($type == "count" or "rowCount") {
-                    $result = $stmt->fetchAll();
-                    return count($result);
-                }elseif ($type == "first") {
-                    $result = $stmt->fetchAll();
-                    $result = $result[0];
+            if ($queryType === 'select' || $queryType === 'with') {
+                // Gestion des résultats pour SELECT ou CTE (WITH)
+                if ($type == 'fetchAll') {
+                    $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                } elseif ($type == 'fetch') {
+                    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+                } elseif ($type == 'count' || $type == 'rowCount') {
+                    $result = $stmt->rowCount();
+                } elseif ($type == 'first') {
+                    $result = $stmt->fetch(PDO::FETCH_ASSOC);
                 }
 
-                // Retourner tous les résultats pour les requêtes SELECT
                 return $result;
             } elseif (in_array($queryType, ['insert', 'update', 'delete'])) {
                 // Retourner un booléen pour les opérations de modification
                 return $stmt->rowCount() > 0;
             }
 
-            // Pour les autres types de requêtes, renvoyer le statement
+            // Pour d'autres types de requêtes (par exemple, DESCRIBE, SHOW)
             return $stmt;
         } catch (PDOException $e) {
-            // Gérer les erreurs en les enregistrant dans un fichier de log ou en les affichant
+            // Journalisation de l'erreur
             error_log("Query failed: " . $e->getMessage());
             return false;
         }
     }
-    
+
+
     /**
      * Insère une nouvelle ligne dans une table spécifiée avec les colonnes et les valeurs données.
      * @param string $table Le nom de la table où insérer les données.
@@ -240,4 +240,3 @@ class DatabaseConnection
         self::$pdo = null;
     }
 }
-?>
