@@ -704,3 +704,42 @@
     height: math.percentage(math.div($i, 16));
   }
 }
+.popup-success {
+  border: 2px solid #136207; // royalgreen (DEFAULT)
+  background-color: #3F8C35; // royalgreen (light)
+
+  .popup-header {
+    background-color: #136207; // royalgreen (DEFAULT)
+    color: #fff;
+  }
+}
+
+.popup-warning {
+  border: 2px solid #FFD700; // royalgold (DEFAULT)
+  background-color: #FFE34B; // royalgold (light)
+
+  .popup-header {
+    background-color: #FFD700; // royalgold (DEFAULT)
+    color: #000;
+  }
+}
+
+.popup-error {
+  border: 2px solid #9B1C31; // royalred (DEFAULT)
+  background-color: #C34356; // royalred (light)
+
+  .popup-header {
+    background-color: #9B1C31; // royalred (DEFAULT)
+    color: #fff;
+  }
+}
+
+.popup-info {
+  border: 2px solid #4169E1; // royalblue (DEFAULT)
+  background-color: #6A91E8; // royalblue (light)
+
+  .popup-header {
+    background-color: #4169E1; // royalblue (DEFAULT)
+    color: #fff;
+  }
+}

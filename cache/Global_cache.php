@@ -2,6 +2,10 @@
 return [
     'js' => [
         'public/components/Module_popup.js',
+        'public/components/Module_popup_error.js',
+        'public/components/Module_popup_info.js',
+        'public/components/Module_popup_success.js',
+        'public/components/Module_popup_warning.js'
     ],
     'css' => [],
     'scripts' => [

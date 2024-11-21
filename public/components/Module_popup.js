@@ -1,5 +1,5 @@
 class Module_popup {
-  constructor() {
+  constructor(title, content) {
     // Create the popup elements
     this.overlay = document.createElement('div');
     this.overlay.classList.add('popup-overlay');
@@ -40,6 +40,10 @@ class Module_popup {
     });
 
     document.body.appendChild(this.overlay);
+
+    // Set initial title and content
+    this.setTitle(title);
+    this.setContent(content);
   }
 
   width(widthClass) {
@@ -79,5 +83,4 @@ class Module_popup {
 }
 
 export default Module_popup;
-
 window.Module_popup = Module_popup;

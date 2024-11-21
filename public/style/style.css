@@ -2133,10 +2133,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:110px;
-  border-top-right-radius:50px;
+  border-top-left-radius:20px;
+  border-top-right-radius:30px;
   border-bottom-right-radius:20px;
-  border-bottom-left-radius:50px;
+  border-bottom-left-radius:30px;
   background-color:#1A3F94
 }
 
@@ -2939,6 +2939,46 @@ button:hover+.popover {
 
 .height16{
   height:100%
+}
+
+.popup-success{
+  border:2px solid #136207;
+  background-color:#3f8c35
+}
+
+.popup-success .popup-header{
+  background-color:#136207;
+  color:#fff
+}
+
+.popup-warning{
+  border:2px solid gold;
+  background-color:#ffe34b
+}
+
+.popup-warning .popup-header{
+  background-color:gold;
+  color:#000
+}
+
+.popup-error{
+  border:2px solid #9b1c31;
+  background-color:#c34356
+}
+
+.popup-error .popup-header{
+  background-color:#9b1c31;
+  color:#fff
+}
+
+.popup-info{
+  border:2px solid #4169e1;
+  background-color:#6a91e8
+}
+
+.popup-info .popup-header{
+  background-color:#4169e1;
+  color:#fff
 }
 
 /*# sourceMappingURL=style.css.map */
