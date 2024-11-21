@@ -1,22 +1,20 @@
 <?php
 return [
     'js' => [
+        'public/components/Module_popup.js',
     ],
-    'css' => [
-    ],
+    'css' => [],
     'scripts' => [
         'Script/Core_Display.js',
         'Script/Core_Ajax.js',
         'Script/Core_Data.js',
-        'Script/Core_Form.js'
+        'Script/Core_Form.js',
     ],
-    'document' => [
-    ],
+    'document' => [],
     'body' => [
         'Module/Global/public/template/Global_Login.js',
         'Module/Global/public/template/Global_Default.js',
-        
+
     ],
-    'widget' => [
-    ],
+    'widget' => [],
 ];

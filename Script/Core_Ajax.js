@@ -189,4 +189,5 @@ export class Core_Ajax {
     }
 }
 
+export default Core_Ajax;
 window.Core_Ajax = Core_Ajax;

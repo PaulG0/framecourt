@@ -153,17 +153,17 @@ if ($isAjaxRequest) {
                                 <h2 class="text-3xl margin-bottom font-semibold mt-8">
                                     <?php echo $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?>
                                 </h2>
-                                <button class="btn circle small" data-popover-target="popover-default" onclick="Logout()">
+                                <button class="btn circle medium" data-popover-target="popover-default" onclick="Logout()">
                                     <i class="fa-sharp fa-solid fa-right-from-bracket"></i>
                                 </button>
 
+                                <select class="form select width14 inverted margin-top " id="compagnyChoice"></select>
                                 <div data-popover id="popover-default" role="tooltip" class="popover medium">
                                     <div class="bg-royalblue-dark rounded-lg">
                                         <h3 class="padding font-semibold text-white">Déconnexion</h3>
                                     </div>
                                     <div data-popper-arrow></div>
                                 </div>
-                                <select class="form select small inverted" id="compagnyChoice"></select>
 
                                 <h2 class="text-lg font-semibold">Menu</h2>
                                 <ul class="mt-4 space-y-2" id="MenuLeftGeneral">
@@ -298,7 +298,7 @@ if ($isAjaxRequest) {
                         });
                         ajax.get("Global", "CompagnyChoiceData", {}, (error, data) => {
 
-                            let listCompagny = "";
+                            let listCompagny = "<option  value='0'>Toute entreprise</option>";
                             let select = "";
                             for (let i = 0; i < data['list'].length; i++) {
                                 select = "";

@@ -518,7 +518,7 @@ class GlobalCore
                         if (!in_array($file, $alreadyImported)) {  // Vérification des doublons
                             $fileName = pathinfo($file, PATHINFO_FILENAME);
                             $className = str_replace(' ', '', ucwords($fileName));
-                            $importStatements['import'] .= "import { $className } from './" . htmlspecialchars($file) . "';\n";
+                            $importStatements['import'] .= "import  $className  from './" . htmlspecialchars($file) . "';\n";
                             $alreadyImported[] = $file;  // Ajouter le fichier à la liste des fichiers importés
 
                             if (in_array($section, ['js', 'scripts', 'document'])) {
