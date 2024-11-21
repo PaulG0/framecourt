@@ -5,7 +5,12 @@ return [
         'public/components/Module_popup_error.js',
         'public/components/Module_popup_info.js',
         'public/components/Module_popup_success.js',
-        'public/components/Module_popup_warning.js'
+        'public/components/Module_popup_warning.js',
+        'public/components/Module_toast.js',
+        'public/components/Module_toast_error.js',
+        'public/components/Module_toast_info.js',
+        'public/components/Module_toast_success.js',
+        'public/components/Module_toast_warning.js',
     ],
     'css' => [],
     'scripts' => [

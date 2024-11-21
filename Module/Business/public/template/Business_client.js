@@ -56,39 +56,9 @@ Liste des clients \
         $("#typeCustomer").change(function () {
             let value = $(this).val();
             self.loadData(value);
-
-/*
-            let pop = new Module_popup();
-
-            // Configure la popup
-            pop.width('width16');
-            pop.height('height16');
-            pop.setTitle('Super Titre', '<i class="bx bx-info-circle"></i>');
-
-            pop.setContent('<p>Contenu de la popup en HTML</p>');
-
-            // Affiche la popup
-            pop.show();*/
-// Success popup
-let successPopup = new Module_popup_success("Succès!", "Votre opération a réussi.");
-successPopup.show();
-
-// Warning popup
-let warningPopup = new Module_popup_warning("Attention!", "Quelque chose pourrait mal tourner.");
-warningPopup.show();
-
-// Error popup
-let errorPopup = new Module_popup_error("Erreur!", "Une erreur est survenue.");
-errorPopup.show();
-
-// Info popup
-let infoPopup = new Module_popup_info("Info", "Voici des informations importantes.");
-infoPopup.show();
-
-
         });
 
-
+        
     }
 
     // Charger les données si nécessaire
