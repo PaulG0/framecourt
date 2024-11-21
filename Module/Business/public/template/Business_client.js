@@ -23,6 +23,9 @@ export class Business_client {
         <div class="header">\
     <i class="bx bxs-user-badge icon-left"></i>\
 Liste des clients \
+        <div >bonjour</div>\
+        <div class="testLoader"></div>\
+        <div>coucou</div>\
      </div>\
       <div class="content">\
         <select class="form select width4 inverted" id="typeCustomer">\
@@ -57,8 +60,10 @@ Liste des clients \
             let value = $(this).val();
             self.loadData(value);
         });
+// Afficher le loader avec un spinner
 
-        
+
+
     }
 
     // Charger les données si nécessaire
@@ -66,6 +71,8 @@ Liste des clients \
         if (type == undefined) {
             type = "all"
         }
+
+
         this.GetListClient((data) => {
             if (!data) {
                 console.error("Aucune donnée reçue ou erreur lors du chargement des clients.");
@@ -91,7 +98,6 @@ Liste des clients \
                     } 
                 }
             });
-
             $('.CustomerListTbody').html(finalContent);
         });
     }

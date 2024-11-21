@@ -2133,10 +2133,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:50px;
+  border-top-left-radius:80px;
   border-top-right-radius:50px;
-  border-bottom-right-radius:50px;
-  border-bottom-left-radius:20px;
+  border-bottom-right-radius:40px;
+  border-bottom-left-radius:30px;
   background-color:#1A3F94
 }
 
@@ -3074,6 +3074,80 @@ button:hover+.popover {
 .toast-info{
   background-color:#4169e1;
   color:#fff
+}
+
+.module-loader{
+  display:none;
+  position:relative;
+  text-align:center;
+  padding:20px
+}
+
+.module-loader-content{
+  display:flex;
+  flex-direction:column;
+  align-items:center
+}
+
+.loader-message{
+  margin-top:10px;
+  font-size:14px;
+  color:#555
+}
+
+.spinner{
+  border:4px solid #f3f3f3;
+  border-top:4px solid #3498db;
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  animation:spin 2s linear infinite
+}
+
+@keyframes spin{
+  0%{
+    transform:rotate(0deg)
+  }
+
+  100%{
+    transform:rotate(360deg)
+  }
+}
+
+.dots{
+  display:flex;
+  justify-content:space-between;
+  width:40px
+}
+
+.dots::after{
+  content:"";
+  display:block;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background-color:#3498db;
+  animation:dotBounce 1s infinite alternate
+}
+
+@keyframes dotBounce{
+  0%{
+    transform:scale(1)
+  }
+
+  100%{
+    transform:scale(1.5)
+  }
+}
+
+.module-loader-overlay{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background:rgba(0,0,0,.5);
+  z-index:999
 }
 
 /*# sourceMappingURL=style.css.map */
