@@ -697,11 +697,11 @@
 /* Utility Classes for Responsiveness */
 @for $i from 1 through 16 {
   .width#{$i} {
-    width: math.percentage(math.div($i, 16));
+    width: math.percentage(math.div($i, 16)) !important;
   }
 
   .height#{$i} {
-    height: math.percentage(math.div($i, 16));
+    height: math.percentage(math.div($i, 16)) !important;
   }
 }
 .popup-success {
