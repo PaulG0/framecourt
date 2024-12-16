@@ -28,8 +28,13 @@ class Module_popup {
     this.content = document.createElement('div');
     this.content.classList.add('popup-content');
 
+    this.footer = document.createElement('div');
+    this.footer.classList.add('popup-footer');
+    this.footer.style.display = 'none'; // Le footer est caché par défaut
+
     this.popup.appendChild(this.header);
     this.popup.appendChild(this.content);
+    this.popup.appendChild(this.footer);
     this.overlay.appendChild(this.popup);
 
     // Close the popup if clicking outside of it
@@ -67,6 +72,18 @@ class Module_popup {
 
   setContent(html) {
     this.content.innerHTML = html;
+  }
+
+  addFooterButtons(buttons) {
+    this.footer.style.display = 'flex'; // Affiche le footer
+
+    buttons.forEach(button => {
+      const btn = document.createElement('button');
+      btn.textContent = button.label;
+      btn.classList.add('footer-btn', ...button.classes);
+      btn.addEventListener('click', button.onClick);
+      this.footer.appendChild(btn);
+    });
   }
 
   show() {

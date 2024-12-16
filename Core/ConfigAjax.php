@@ -188,7 +188,7 @@ class ConfigAjax
      */
     private function validateType($value, $expectedType)
     {
-        error_log("Validating value: " . print_r($value, true) . ", expected type: " . implode(", ", (array)$expectedType));
+        //error_log("Validating value: " . print_r($value, true) . ", expected type: " . implode(", ", (array)$expectedType));
 
         // Convertir $expectedType en tableau si ce n'est pas déjà un tableau
         if (!is_array($expectedType)) {

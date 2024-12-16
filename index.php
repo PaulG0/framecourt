@@ -316,9 +316,7 @@ if ($isAjaxRequest) {
                             let value = $("#compagnyChoice option:selected").val(); // Récupère la valeur sélectionnée
                             ajax.post("Global", "CompagnyChoiceNewData", {
                                 compagny: value
-                            }, () => {
-                                // Callback après l'exécution de la requête
-                            });
+                            }, () => {});
                         });
 
 

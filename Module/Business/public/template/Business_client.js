@@ -47,65 +47,95 @@ Liste des clients \
     }
 
     // Liaison des événements
-    bindEvents() {
-        let self = this;
-        $("#compagnyChoice").change(function () {
-            let value = $("#typeCustomer").val();
-            self.loadData(value);
-        });
-        $("#typeCustomer").change(function () {
-            let value = $(this).val();
-            self.loadData(value);
-        });
-
-         // Lier l'événement de changement au sélecteur dynamique
-    $(document).on('change', '.client_type_form', function () {
-        let value = $(this).val(); // Récupère la valeur sélectionnée
-        let form = self.formAddCustomer(value); // Appelle la fonction formAddCustomer avec la valeur
-        $("#content-form").html(form); // Met à jour le contenu du formulaire avec le nouveau formulaire généré
+bindEvents() {
+    let self = this;
+    $("#compagnyChoice").change(function () {
+        let value = $("#typeCustomer").val();
+        self.loadData(value);
+    });
+    $("#typeCustomer").change(function () {
+        let value = $(this).val();
+        self.loadData(value);
     });
 
-        $('#addCustomerClient').click(function () {
-            let form = self.formAddCustomer( $("#typeCustomer").val());
-            let windowAdded = new Module_popup("add customer", form);
-            windowAdded.width('width10');
-            windowAdded.show();
-         
+    $('#addCustomerClient').click(function () {
+        // Crée le formulaire de base
+        let form = self.formAddCustomer($("#typeCustomer").val());
+        
+        // Initialise la popup avec le formulaire
+        let windowAdded = new Module_popup("Ajouter un client", form);
+        windowAdded.width('width10');
+        
+        // Ajouter des boutons au footer
+        windowAdded.addFooterButtons([
+            {
+                label: 'Annuler',
+                classes: ['btn', 'cancel'],
+                onClick: () => {
+                    console.log('Annuler clicked');
+                    windowAdded.remove(); // Fermer la popup
+                }
+            },
+            {
+                label: 'Confirmer',
+                classes: ['btn', 'success'],
+                onClick: () => {
+                    console.log('Confirmer clicked');
+                    // Ajouter votre logique ici pour soumettre les données
+                    let formData = $("#customer-form");
+                    self.formControleAddCustomers(formData);
+                    console.log(formData);
+                    //windowAdded.remove(); // Fermer la popup
+                }
+            }
+        ]);
+        
+        windowAdded.show();
+
+        // L'événement doit être délégué au conteneur parent qui persiste dans le DOM
+        $('.client_type_form').change(function () {
+            let value = $(this).val(); // Récupère la nouvelle valeur sélectionnée
+            let updatedForm = self.formAddCustomer(value); // Génère un nouveau formulaire
+            $(".content-form").html($(updatedForm).find(".content-form").html()); // Met à jour uniquement la partie du contenu du formulaire
         });
+    });
+}
 
-    }
 
- formAddCustomer(type) {
-    // Créer une variable pour stocker le HTML
-     let formHtml = '<div class="bg-black">\
-    <form id="customer-form bg-gray-200" class= "">\
+
+    formAddCustomer(type) {
+        let self = this;
+        // Créer une variable pour stocker le HTML
+        let formHtml = '<div class="">\
+    <form id="customer-form" class="customer-form">\
      <!-- Sélecteur de type de client -->\
 <div class="mb-4">\
-    <label for="client_type_form" class="block text-sm font-medium text-gray-700">Type de client:</label>\
+    <label for="client_type_form" class="block text-sm font-medium client_type_form text-gray-700">Type de client:</label>\
     <select id="client_type_form"  name="client_type_form" class=" client_type_form w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
      ';
 
-     if (type == "pro"){
-          formHtml += '\
+        if (type == "pro") {
+            formHtml += '\
      <option  value="par">Client particulier</option>\
         <option selected value="pro">Client professionnel</option>\
     ';
-     }
+        }
 
-     else {
-          formHtml += '\
+        else {
+            formHtml += '\
    <option selected value="par">Client particulier</option>\
         <option value="pro">Client professionnel</option>\
-    ';   
-     }
+    ';
+        }
 
-     formHtml += '\
+        formHtml += '\
       </select >\
         </div >\
-     <div id="content-form">\
+     <div id="content-form" class="content-form">\
      ';
-     if (type != "pro" ) {
-         formHtml += '\
+        if (type != "pro") {
+            
+            formHtml += '\
                  <div class="mb-4">\
                 <label for="firstname" class="block text-sm font-medium text-gray-700">Prénom</label>\
                 <input type="text" id="firstname" name="firstname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
@@ -135,8 +165,8 @@ Liste des clients \
                 <input type="tel" id="phone" name="phone" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
          ';
-     } else {
-         formHtml += `\
+        } else {
+            formHtml += `\
          <!-- Formulaire pour les champs spécifiques -->\
 <div class="space-y-4">\
 \
@@ -168,22 +198,95 @@ Liste des clients \
     <div>\
         <label for="Id_Business__customers_pro_type" class="block text-sm font-medium text-gray-700">Type de client professionnel:</label>\
         <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
-            <!-- Options à gérer plus tard -->\
-            <option value="">Sélectionnez un type</option>\
         </select>\
     </div>\
 \
 </div>\
          `;
-     }
-     
+        }
 
 
-     formHtml += "</div>\
+
+        formHtml += "</div>\
      </form >\
      </div>";
-    // Retourner le HTML
-    return formHtml;
+
+        if (type == "pro") {
+            this.CustomerProTypeList((data) => {
+                let listOptionTypeCustomerPRo = "";
+                data.forEach((organisationType) => {
+                    listOptionTypeCustomerPRo += "<option value='" +
+                        organisationType.id + "'>" + organisationType.name + "<option>";
+                });
+                $('#Id_Business__customers_pro_type').html(listOptionTypeCustomerPRo);
+            });
+
+        }
+        // Retourner le HTML
+        return formHtml;
+    }
+
+
+
+formControleAddCustomers(formData) {
+
+    const $form = $("#customer-form");
+    let isValid = true;
+
+    if (!$form.length) {
+        console.error("Formulaire introuvable !");
+        return false;
+    }
+
+    // Validation des champs communs
+    const type = $form.find("#client_type_form").val();
+    if (!type) {
+        isValid = false;
+    }
+
+    if (type === "pro") {
+        // Validation des champs professionnels
+        ["#name", "#vat_number", "#siret", "#siren", "#Id_Business__customers_pro_type"].forEach(selector => {
+            const $field = $form.find(selector);
+            if (!$field.length) {
+                console.error(`Le champ ${selector} est introuvable !`);
+                isValid = false;
+            } else if (!Core_Form.validateNotEmpty($field)) {
+                console.error(`Le champ ${selector} est vide ou invalide.`);
+                isValid = false;
+            }
+        });
+    } else {
+        // Validation des champs particuliers
+        ["#firstname", "#lastname", "#birthday", "#mail", "#phone"].forEach(selector => {
+            const $field = $form.find(selector);
+            if (!$field.length) {
+                console.error(`Le champ ${selector} est introuvable !`);
+                isValid = false;
+            } else if (!Core_Form.validateNotEmpty($field)) {
+                console.error(`Le champ ${selector} est vide ou invalide.`);
+                isValid = false;
+            }
+        });
+    }
+
+    if (isValid) {
+        console.log("Tous les champs sont valides.");
+        let formDataToJson = {};
+    // Parcourir tous les champs du formulaire
+    formData.serializeArray().forEach(({ name, value }) => {
+        // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
+        formDataToJson[name] = value;
+    });
+        
+        formDataToJson = JSON.stringify(formDataToJson);
+        this.CustomerSaveForm(formDataToJson , (data) => { });
+        
+    } else {
+        let warningFormAddCustomer = new Module_popup_error("Validation échouée", "Validation échouée. Corrigez les erreurs !");
+        warningFormAddCustomer.show();
+        console.warn("Validation échouée. Corrigez les erreurs !");
+    }
 }
 
 
@@ -193,7 +296,7 @@ Liste des clients \
             type = "all"
         }
 
-        
+
 
         this.GetListClient((data) => {
             if (!data) {
@@ -213,11 +316,11 @@ Liste des clients \
                 } else {
                     if ((type == "all" || type == "par") && (client.lastname != undefined)) {
                         finalContent += `<tr>
-                    <td>${client.firstname || ''} ${client.lastname }</td>
+                    <td>${client.firstname || ''} ${client.lastname}</td>
                     <td>particulier</td>
                     <td></td>
                     </tr>`;
-                    } 
+                    }
                 }
             });
             $('.CustomerListTbody').html(finalContent);
@@ -243,7 +346,37 @@ Liste des clients \
             }
         );
     }
+    CustomerProTypeList(callback) {
+        this.ajax.get(
+            'Business',
+            'CustomerProTypeList',
+            {},
+            (error, data) => {
+                if (error) {
+                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    callback(null); // Passe `null` comme donnée en cas d'erreur
+                } else {
+                    callback(data); // Passe les données en cas de succès
+                }
+            }
+        )
+    }
 
+    CustomerSaveForm(dataToSave, callback) {
+        this.ajax.post('Business', 'CustomerSaveForm', {
+            dataToSave: dataToSave
+        },
+            (error, data) => {
+                if (error) {
+                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    callback(null); // Passe `null` comme donnée en cas d'erreur
+                } else {
+                    callback(data); // Passe les données en cas de succès
+                }
+            })
+    }
+
+    
 
 
 }

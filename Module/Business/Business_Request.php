@@ -4,6 +4,7 @@ namespace Module_Business;
 
 use PDO;
 use PDOException;
+use Core\ConfigUser;
 use Core\DatabaseConnection;
 
 class Business_Request
@@ -56,5 +57,60 @@ WHERE clc.Id_compagny IN (
 
 
     return $result;
+  }
+
+
+  public static function CustomerProTypeList(): array
+  {
+    $sql = 'SELECT Id_Business__customers_pro_type as id,name, fullname FROM Business__customers_legal_status';
+
+    $params = [];
+
+    $result = DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
+
+
+    return $result;
+  }
+
+  public static function CustomerSavePro(String $name, String $vat_number, String $siret, String $siren, Int $Id_Business__customers_pro_type, Int $compagnyChoice = 0): void
+  {
+    $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
+    $result = DatabaseConnection::executeQuery($sql);
+
+    $id = DatabaseConnection::getLastInsertId();
+    $sql = "INSERT INTO `business__customers_pro` (`name`, `vat_number`, `siret`, `siren`, `Id_Business__customers_pro_type`, `Id_Business__customers`) VALUES (:name, :vat_number, :siret, :siren, :Id_Business__customers_pro_type, :Id_Business__customers)";
+    $params = [
+      ':name' => [$name, PDO::PARAM_INT],
+      ':vat_number' => [$vat_number, PDO::PARAM_INT],
+      ':siret' => [$siret, PDO::PARAM_INT],
+      ':siren' => [$siren, PDO::PARAM_INT],
+      ':Id_Business__customers_pro_type' => [$Id_Business__customers_pro_type, PDO::PARAM_INT],
+      ':Id_Business__customers' => [$id, PDO::PARAM_INT]
+    ];
+
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
+
+    if ($compagnyChoice != 0) {
+      $sql = "INSERT INTO Business__cutomers_link_compagny (Id_Business__customers, Id_compagny) VALUES (:Id_Business__customers, :Id_compagny)";
+      $params = [
+        ':Id_Business__customers' => [$id, PDO::PARAM_INT],
+        ':Id_compagny' => [$compagnyChoice, PDO::PARAM_INT]
+      ];
+
+      $result = DatabaseConnection::executeQuery($sql, $params);
+    } else {
+      $compagnyList = ConfigUser::getUserCompanies();
+
+      foreach ($compagnyList['list'] as $compagny) {
+        $sql = "INSERT INTO Business__cutomers_link_compagny (Id_Business__customers, Id_compagny) VALUES (:Id_Business__customers, :Id_compagny)";
+        $params = [
+          ':Id_Business__customers' => [$id, PDO::PARAM_INT],
+          ':Id_compagny' => [$compagny['Id_compagny'], PDO::PARAM_INT]
+        ];
+
+        $result = DatabaseConnection::executeQuery($sql, $params);
+      }
+    }
   }
 }

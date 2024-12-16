@@ -16,6 +16,19 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'CustomerProTypeList' => [
+                'argument' => [],
+                'Perm' => 0,
+                'Receive' => 'GET'
+            ],
+            'CustomerSaveForm' => [
+                'argument' => [
+                    ['dataToSave', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
 
         ];
     }
@@ -24,5 +37,15 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::CustomerList();
         return new Standard_statusCode(200, $result);
+    }
+    public function CustomerProTypeList(): Standard_statusCode
+    {
+        $result = Business_Controller::CustomerProTypeList();
+        return new Standard_statusCode(200, $result);
+    }
+    public function CustomerSaveForm($dataToSave): Standard_statusCode
+    {
+        $result = Business_Controller::CustomerSaveForm($dataToSave);
+        return new Standard_statusCode(200);
     }
 }

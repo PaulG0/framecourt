@@ -232,6 +232,20 @@ class DatabaseConnection
         return intval($result['count'] ?? 0);
     }
 
+
+    /**
+     * Récupère l'ID du dernier enregistrement inséré.
+     * @return int|string|null L'ID du dernier enregistrement inséré ou null si aucune insertion n'a été effectuée.
+     */
+    public static function getLastInsertId()
+    {
+        if (self::$pdo) {
+            return self::$pdo->lastInsertId();
+        }
+        return null;
+    }
+
+
     /**
      * Ferme la connexion PDO en la mettant à null.
      */

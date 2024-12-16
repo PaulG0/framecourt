@@ -110,7 +110,6 @@ class Global_Ajax extends ConfigAjax
 
     public function CompagnyChoiceNewData(Int $compagny)
     {
-        echo 'test';
         Global_Controller::CompagnyChoiceNewData($compagny);
         return new Standard_statusCode(200);
     }

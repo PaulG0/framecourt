@@ -86,7 +86,7 @@ export class Core_Form {
     static validateNotEmpty($inputElement) {
         const value = $inputElement.val().trim();
         if (Core_Data.isEmpty(value)) {
-            this.addError($inputElement, 'This field cannot be empty'); // Ajouter une erreur si le champ est vide
+            this.addError($inputElement, 'Ce champ ne peut être vide'); // Ajouter une erreur si le champ est vide
             return false; // Retourner false si la validation échoue
         } else {
             this.addSuccess($inputElement); // Ajouter un succès si la validation passe
