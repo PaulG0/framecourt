@@ -36,7 +36,7 @@ class Business_Controller
         Business_Request::CustomerSavePro($jsondata['name'], $jsondata['vat_number'],  $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type'], ConfigUser::getUserCompagnyChoice());
       } else {
         // Appeler une méthode pour enregistrer un client particulier (non encore définie)
-        // Business_Request::CustomerSavePrivate();
+        Business_Request::CustomerSavePrivate($jsondata['firstname'], $jsondata['lastname'], $jsondata['birthday'], $jsondata['mail'], $jsondata['phone'], ConfigUser::getUserCompagnyChoice());
       }
     } else {
       throw new \InvalidArgumentException("'typeCustomer' key is missing in the data.");

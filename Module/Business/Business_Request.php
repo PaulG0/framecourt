@@ -113,4 +113,69 @@ WHERE clc.Id_compagny IN (
       }
     }
   }
+
+  public static function CustomerSavePrivate(
+    String $firstname,
+    String $lastname,
+    String $birthday,
+    String $mail,
+    String $phone,
+    Int $compagnyChoice = 0
+  ): void {
+    // Étape 1 : Insérer dans la table `Business__customers`
+    $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
+    $result = DatabaseConnection::executeQuery($sql);
+
+    // Récupérer l'ID inséré
+    $id = DatabaseConnection::getLastInsertId();
+
+    // Étape 2 : Insérer dans la table `Business__customers_private`
+    $sql = "INSERT INTO `business__customers_private` 
+                (`firstname`, `lastname`, `birthday`, `mail`, `phone`, `Id_Business__customers`) 
+            VALUES 
+                (:firstname, :lastname, :birthday, :mail, :phone, :Id_Business__customers)";
+
+    $params = [
+      ':firstname' => [$firstname, PDO::PARAM_STR],
+      ':lastname' => [$lastname, PDO::PARAM_STR],
+      ':birthday' => [$birthday, PDO::PARAM_STR],
+      ':mail' => [$mail, PDO::PARAM_STR],
+      ':phone' => [$phone, PDO::PARAM_STR],
+      ':Id_Business__customers' => [$id, PDO::PARAM_INT]
+    ];
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
+
+    // Étape 3 : Gérer les relations avec les compagnies
+    if ($compagnyChoice != 0) {
+      // Si une compagnie spécifique est choisie
+      $sql = "INSERT INTO Business__cutomers_link_compagny 
+                    (Id_Business__customers, Id_compagny) 
+                VALUES 
+                    (:Id_Business__customers, :Id_compagny)";
+
+      $params = [
+        ':Id_Business__customers' => [$id, PDO::PARAM_INT],
+        ':Id_compagny' => [$compagnyChoice, PDO::PARAM_INT]
+      ];
+
+      $result = DatabaseConnection::executeQuery($sql, $params);
+    } else {
+      // Si aucune compagnie spécifique n'est choisie, lier à toutes les compagnies de l'utilisateur
+      $compagnyList = ConfigUser::getUserCompanies();
+
+      foreach ($compagnyList['list'] as $compagny) {
+        $sql = "INSERT INTO Business__cutomers_link_compagny 
+                        (Id_Business__customers, Id_compagny) 
+                    VALUES 
+                        (:Id_Business__customers, :Id_compagny)";
+        $params = [
+          ':Id_Business__customers' => [$id, PDO::PARAM_INT],
+          ':Id_compagny' => [$compagny['Id_compagny'], PDO::PARAM_INT]
+        ];
+
+        $result = DatabaseConnection::executeQuery($sql, $params);
+      }
+    }
+  }
 }

@@ -46,7 +46,6 @@ Liste des clients \
   ';
     }
 
-    // Liaison des événements
 bindEvents() {
     let self = this;
     $("#compagnyChoice").change(function () {
@@ -80,12 +79,9 @@ bindEvents() {
                 label: 'Confirmer',
                 classes: ['btn', 'success'],
                 onClick: () => {
-                    console.log('Confirmer clicked');
-                    // Ajouter votre logique ici pour soumettre les données
                     let formData = $("#customer-form");
                     self.formControleAddCustomers(formData);
-                    console.log(formData);
-                    //windowAdded.remove(); // Fermer la popup
+                    windowAdded.remove(); // Fermer la popup
                 }
             }
         ]);
@@ -280,7 +276,9 @@ formControleAddCustomers(formData) {
     });
         
         formDataToJson = JSON.stringify(formDataToJson);
-        this.CustomerSaveForm(formDataToJson , (data) => { });
+        this.CustomerSaveForm(formDataToJson, (data) => { });
+        let value = $("#typeCustomer").val();
+        this.loadData(value);
         
     } else {
         let warningFormAddCustomer = new Module_popup_error("Validation échouée", "Validation échouée. Corrigez les erreurs !");
