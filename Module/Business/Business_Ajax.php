@@ -28,6 +28,13 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'CustomerEditForm' => [
+                'argument' => [
+                    ['dataToSave', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
 
         ];
@@ -46,6 +53,11 @@ class Business_Ajax extends ConfigAjax
     public function CustomerSaveForm($dataToSave): Standard_statusCode
     {
         $result = Business_Controller::CustomerSaveForm($dataToSave);
+        return new Standard_statusCode(200);
+    }
+    public function CustomerEditForm($dataToSave): Standard_statusCode
+    {
+        $result = Business_Controller::CustomerEditForm($dataToSave);
         return new Standard_statusCode(200);
     }
 }

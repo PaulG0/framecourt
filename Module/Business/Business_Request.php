@@ -18,9 +18,14 @@ class Business_Request
     bcp.lastname,
     bcp.mail,
     bcp.phone,
+    bcp.birthday,
     bccp.name AS pro_name,
     bccp.vat_number,
-    bccp.siret
+    bccp.siret,
+    bccp.siren,
+    bccp.Id_Business__customers_pro_type,
+    COALESCE(bcp.Id_Business__customers_private, bccp.Id_Business__customers_pro) AS Id_Business__customers_type
+
 FROM Business__customers bc
 LEFT JOIN Business__customers_private bcp 
     ON bc.Id_Business__customers = bcp.Id_Business__customers
@@ -54,8 +59,6 @@ WHERE clc.Id_compagny IN (
     ];
 
     $result = DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
-
-
     return $result;
   }
 
@@ -72,7 +75,7 @@ WHERE clc.Id_compagny IN (
     return $result;
   }
 
-  public static function CustomerSavePro(String $name, String $vat_number, String $siret, String $siren, Int $Id_Business__customers_pro_type, Int $compagnyChoice = 0): void
+  public static function CustomerSavePro(string $name, string $vat_number, string $siret, string $siren, int $Id_Business__customers_pro_type, int $compagnyChoice = 0): void
   {
     $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
     $result = DatabaseConnection::executeQuery($sql);
@@ -114,14 +117,8 @@ WHERE clc.Id_compagny IN (
     }
   }
 
-  public static function CustomerSavePrivate(
-    String $firstname,
-    String $lastname,
-    String $birthday,
-    String $mail,
-    String $phone,
-    Int $compagnyChoice = 0
-  ): void {
+  public static function CustomerSavePrivate(string $firstname, string $lastname, string $birthday, string $mail, string $phone, int $compagnyChoice = 0): void
+  {
     // Étape 1 : Insérer dans la table `Business__customers`
     $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
     $result = DatabaseConnection::executeQuery($sql);
@@ -177,5 +174,56 @@ WHERE clc.Id_compagny IN (
         $result = DatabaseConnection::executeQuery($sql, $params);
       }
     }
+  }
+
+
+
+  public static function CustomerEditPro(INT $id, String $name, string $vat_number, string $siret, string $siren, int $Id_Business__customers_pro_type): void
+  {
+    $sql = "UPDATE `business__customers_pro`
+            SET
+              name = :name,
+              vat_number = :vat_number,
+              siret = :siret,
+              siren = :siren,
+              Id_Business__customers_pro_type = :Id_Business__customers_pro_type  
+            WHERE 
+              Id_Business__customers_pro = :Id_Business__customers_pro";
+    $params = [
+      ':name' => [$name, PDO::PARAM_INT],
+      ':vat_number' => [$vat_number, PDO::PARAM_INT],
+      ':siret' => [$siret, PDO::PARAM_INT],
+      ':siren' => [$siren, PDO::PARAM_INT],
+      ':Id_Business__customers_pro_type' => [$Id_Business__customers_pro_type, PDO::PARAM_INT],
+      ':Id_Business__customers_pro' => [$id, PDO::PARAM_INT]
+    ];
+
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
+  }
+
+  public static function CustomerEditPrivate(Int $id, string $firstname, string $lastname, string $birthday, string $mail, string $phone): void
+  {
+    // Étape 2 : Insérer dans la table `Business__customers_private`
+    $sql = "UPDATE business__customers_private
+            SET 
+              firstname = :firstname,
+              lastname = :lastname,
+              birthday = :birthday,
+              mail = :mail,
+              phone = :phone
+            WHERE
+              Id_Business__customers_private = :Id_Business__customers_private";
+
+    $params = [
+      ':firstname' => [$firstname, PDO::PARAM_STR],
+      ':lastname' => [$lastname, PDO::PARAM_STR],
+      ':birthday' => [$birthday, PDO::PARAM_STR],
+      ':mail' => [$mail, PDO::PARAM_STR],
+      ':phone' => [$phone, PDO::PARAM_STR],
+      ':Id_Business__customers_private' => [$id, PDO::PARAM_INT]
+    ];
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
   }
 }
