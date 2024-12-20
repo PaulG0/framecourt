@@ -105,7 +105,8 @@ if ($isAjaxRequest) {
             $moduleName = $pageInfo['moduleName'];
         } else {
 
-            $bodyClass = $pageInfo['page_class'];
+            $bodyClass = isset($_COOKIE['PageActive']) ? $_COOKIE['PageActive'] : $pageInfo['page_class'];
+
             $moduleUser = ConfigUser::getModuleUser();
             foreach ($moduleUser as $module) {
                 array_push($moduleName, $module['name']);
@@ -293,7 +294,7 @@ if ($isAjaxRequest) {
                             let moduleName = $(this).attr('attr-Page');
                             $('#headerTitle').html($(this).attr('attr-Name'));
                             let bodyClass = new window[moduleName](container, cookie, ajax);
-                            Core_Display.initialize(bodyClass);
+                            Core_Display.initialize(bodyClass, moduleName);
                             Core_Display.display();
                         });
                         ajax.get("Global", "CompagnyChoiceData", {}, (error, data) => {
