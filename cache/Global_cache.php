@@ -12,6 +12,7 @@ return [
         'public/components/Module_toast_success.js',
         'public/components/Module_toast_warning.js',
         'public/components/Module_loader.js',
+        'public/components/Module_Tab.js',
     ],
     'css' => [],
     'scripts' => [

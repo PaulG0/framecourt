@@ -4,6 +4,14 @@
 @tailwind components;
 @tailwind utilities;
 @tailwind variants;
+
+
+@layer utilities {
+  .text-medium {
+    font-size: 1.125rem;
+    /* Exemple de taille de texte moyenne */
+  }
+}
 // Style de base pour les boutons
 .btn {
   @apply px-4 py-2 font-semibold text-white transition-colors;

@@ -125,6 +125,7 @@ if ($isAjaxRequest) {
             <meta charset='UTF-8'>
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
+            <script src="./node_modules/flowbite/dist/flowbite.min.js"></script>
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
             <?php echo $scriptHtml["header"]; ?>
@@ -190,7 +191,6 @@ if ($isAjaxRequest) {
             </div>
             <script type='module'>
                 <?php echo $importHTML['import']; ?>
-
                 document.addEventListener('DOMContentLoaded', () => {
 
 
