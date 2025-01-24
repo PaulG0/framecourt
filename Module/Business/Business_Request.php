@@ -226,4 +226,51 @@ WHERE clc.Id_compagny IN (
 
     $result = DatabaseConnection::executeQuery($sql, $params);
   }
+
+  public static function getInfoCustomerDetail_pro(Int $id_customers, Int $id_user): array
+  {
+    $sql = "SELECT 
+    bc.Id_Business__customers,
+    bc.creation_date,
+    bccp.name AS pro_name,
+    bccp.vat_number,
+    bccp.siret,
+    bccp.siren,
+    bccp.Id_Business__customers_pro_type,
+    bccp.Id_Business__customers_pro,
+    bclc.Id_compagny AS linked_company
+
+FROM Business__customers bc
+LEFT JOIN Business__customers_pro bccp 
+    ON bc.Id_Business__customers = bccp.Id_Business__customers
+LEFT JOIN Business__cutomers_link_compagny bclc 
+    ON bc.Id_Business__customers = bclc.Id_Business__customers
+
+WHERE bc.Id_Business__customers = :Id_Business__customers
+  AND (
+      EXISTS (
+          SELECT 1
+          FROM Users__work uw
+          WHERE uw.Id_compagny = bclc.Id_compagny
+            AND uw.Id_users = :userId1
+      )
+      OR EXISTS (
+          SELECT 1
+          FROM Users__compagnyUserGroup cug
+          INNER JOIN Users__userMember um 
+              ON um.Id_user_groupe = cug.Id_user_groupe
+          WHERE cug.Id_compagny = bclc.Id_compagny
+            AND um.Id_users = :userId
+      )
+  )
+ ";
+
+    $params = [
+      ':Id_Business__customers' => [$id_customers, PDO::PARAM_INT],
+      ':userId1' => [$id_user, PDO::PARAM_INT],
+      ':userId' => [$id_user, PDO::PARAM_INT]
+    ];
+    $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
+    return $result;
+  }
 }

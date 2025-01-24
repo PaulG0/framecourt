@@ -35,7 +35,13 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-
+            'getDataCustomers_pro' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
         ];
     }
@@ -59,5 +65,11 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::CustomerEditForm($dataToSave);
         return new Standard_statusCode(200);
+    }
+
+    public function getDataCustomers_pro(Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::getDataCustomers_pro($id_customer);
+        return new Standard_statusCode(200, $result);
     }
 }

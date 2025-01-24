@@ -66,4 +66,12 @@ class Business_Controller
       throw new \InvalidArgumentException("'typeCustomer' key is missing in the data.");
     }
   }
+  public static function getDataCustomers_pro(Int $id_customers): array
+  {
+
+    $id_user = ConfigUser::getUserId();
+    $result = Business_Request::getInfoCustomerDetail_pro($id_customers, $id_user);
+
+    return $result;
+  }
 }

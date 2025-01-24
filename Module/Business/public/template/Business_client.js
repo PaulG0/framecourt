@@ -131,6 +131,12 @@ export class Business_client {
 
 
         });
+
+        $('#CustomerList').on("click", '.viewDetailCustomersPro',function () {
+            let newbodyClass = new Business_ClientDetail_pro(self.container,self.cookie, self.ajax,1);
+            Core_Display.initialize(newbodyClass);
+            Core_Display.display();
+        })
     }
 
     formAddCustomer(type) {
@@ -512,12 +518,16 @@ export class Business_client {
             let finalContent = "";
             data.forEach((client) => {
                 if (client.pro_name && (type == "all" || type == "pro")) {
+
+                    //console.log(client);
                     finalContent += `<tr>
                     <td>${client.pro_name}</td>
                     <td>pro</td>
                     <td>
                         <button class="btn circle editCustomerClient" attr-data='${JSON.stringify(client)}'  attr-type="pro"><i class="fa-solid fa-user-pen black"></i></button>\
-                    </td>
+                        <button class="btn circle viewDetailCustomersPro" attr-data='${client.Id_Business__customers}'  attr-type="pro"><i class="fa-solid fa-magnifying-glass "></i></button>\
+                    
+                        </td>
                 </tr>`;
                 } else {
                     if ((type == "all" || type == "par") && (client.lastname != undefined)) {

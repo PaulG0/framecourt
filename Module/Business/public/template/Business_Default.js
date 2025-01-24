@@ -19,7 +19,7 @@ export class Business_Default {
     getHtml() {
         return '\
        coucou\
-        <div class="tabTest"></div>\
+        <div class="tabTest m-8"></div>\
     ';
     }
 

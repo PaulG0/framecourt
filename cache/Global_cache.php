@@ -13,6 +13,7 @@ return [
         'public/components/toast/Module_toast_warning.js',
         'public/components/loader/Module_loader.js',
         'public/components/tab/Module_Tab.js',
+
     ],
     'css' => [],
     'scripts' => [
@@ -20,6 +21,7 @@ return [
         'Script/Core_Ajax.js',
         'Script/Core_Data.js',
         'Script/Core_Form.js',
+        'Script/Standard/Standard_time.js'
     ],
     'document' => [],
     'body' => [
