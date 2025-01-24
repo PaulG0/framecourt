@@ -2,8 +2,7 @@
 
 namespace Global;
 
-use Exception; // Assurez-vous d'inclure Exception si vous l'utilisez
-
+use Exception;
 
 class Global_CalculeFinance
 {
