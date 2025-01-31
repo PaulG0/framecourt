@@ -42,6 +42,13 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'getAdresseListCustomerDetail_pro' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
         ];
     }
@@ -70,6 +77,11 @@ class Business_Ajax extends ConfigAjax
     public function getDataCustomers_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getDataCustomers_pro($id_customer);
+        return new Standard_statusCode(200, $result);
+    }
+    public function getAdresseListCustomerDetail_pro(Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::getAdresseListCustomerDetail_pro($id_customer);
         return new Standard_statusCode(200, $result);
     }
 }

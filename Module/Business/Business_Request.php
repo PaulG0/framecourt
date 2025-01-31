@@ -77,11 +77,11 @@ WHERE clc.Id_compagny IN (
 
   public static function CustomerSavePro(string $name, string $vat_number, string $siret, string $siren, int $Id_Business__customers_pro_type, int $compagnyChoice = 0): void
   {
-    $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
+    $sql = "INSERT INTO `Business__customers` (`creation_date`) VALUES (NOW());";
     $result = DatabaseConnection::executeQuery($sql);
 
     $id = DatabaseConnection::getLastInsertId();
-    $sql = "INSERT INTO `business__customers_pro` (`name`, `vat_number`, `siret`, `siren`, `Id_Business__customers_pro_type`, `Id_Business__customers`) VALUES (:name, :vat_number, :siret, :siren, :Id_Business__customers_pro_type, :Id_Business__customers)";
+    $sql = "INSERT INTO `Business__customers_pro` (`name`, `vat_number`, `siret`, `siren`, `Id_Business__customers_pro_type`, `Id_Business__customers`) VALUES (:name, :vat_number, :siret, :siren, :Id_Business__customers_pro_type, :Id_Business__customers)";
     $params = [
       ':name' => [$name, PDO::PARAM_INT],
       ':vat_number' => [$vat_number, PDO::PARAM_INT],
@@ -120,14 +120,13 @@ WHERE clc.Id_compagny IN (
   public static function CustomerSavePrivate(string $firstname, string $lastname, string $birthday, string $mail, string $phone, int $compagnyChoice = 0): void
   {
     // Étape 1 : Insérer dans la table `Business__customers`
-    $sql = "INSERT INTO `business__customers` (`creation_date`) VALUES (NOW());";
+    $sql = "INSERT INTO `Business__customers` (`creation_date`) VALUES (NOW());";
     $result = DatabaseConnection::executeQuery($sql);
 
     // Récupérer l'ID inséré
     $id = DatabaseConnection::getLastInsertId();
-
     // Étape 2 : Insérer dans la table `Business__customers_private`
-    $sql = "INSERT INTO `business__customers_private` 
+    $sql = "INSERT INTO `Business__customers_private` 
                 (`firstname`, `lastname`, `birthday`, `mail`, `phone`, `Id_Business__customers`) 
             VALUES 
                 (:firstname, :lastname, :birthday, :mail, :phone, :Id_Business__customers)";
@@ -180,7 +179,7 @@ WHERE clc.Id_compagny IN (
 
   public static function CustomerEditPro(INT $id, String $name, string $vat_number, string $siret, string $siren, int $Id_Business__customers_pro_type): void
   {
-    $sql = "UPDATE `business__customers_pro`
+    $sql = "UPDATE `Business__customers_pro`
             SET
               name = :name,
               vat_number = :vat_number,
@@ -205,7 +204,7 @@ WHERE clc.Id_compagny IN (
   public static function CustomerEditPrivate(Int $id, string $firstname, string $lastname, string $birthday, string $mail, string $phone): void
   {
     // Étape 2 : Insérer dans la table `Business__customers_private`
-    $sql = "UPDATE business__customers_private
+    $sql = "UPDATE Business__customers_private
             SET 
               firstname = :firstname,
               lastname = :lastname,
@@ -238,13 +237,26 @@ WHERE clc.Id_compagny IN (
     bccp.siren,
     bccp.Id_Business__customers_pro_type,
     bccp.Id_Business__customers_pro,
-    bclc.Id_compagny AS linked_company
+    bclc.Id_compagny AS linked_company,
+
+    -- Ajout des champs de l'adresse par défaut
+    ba.Id_Business__address AS default_address_id,
+    ba.country AS default_country,
+    ba.city AS default_city,
+    ba.address AS default_address,
+    ba.additional_address AS default_additional_address,
+    ba.cp AS default_cp
 
 FROM Business__customers bc
 LEFT JOIN Business__customers_pro bccp 
     ON bc.Id_Business__customers = bccp.Id_Business__customers
 LEFT JOIN Business__cutomers_link_compagny bclc 
     ON bc.Id_Business__customers = bclc.Id_Business__customers
+LEFT JOIN Business__address_customers bac 
+    ON bc.Id_Business__customers = bac.Id_Business__customers
+    AND bac.default_address = 1  -- Filtrer uniquement l'adresse par défaut
+LEFT JOIN Business__address ba
+    ON bac.Id_Business__address = ba.Id_Business__address
 
 WHERE bc.Id_Business__customers = :Id_Business__customers
   AND (
@@ -263,6 +275,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
             AND um.Id_users = :userId
       )
   )
+
  ";
 
     $params = [
@@ -273,4 +286,59 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
     return $result;
   }
+
+  public static function getAdresseListCustomerDetail_pro(Int $id_customers, Int $id_user): array
+  {
+    $sql = "SELECT 
+            ba.Id_Business__address AS address_id,
+            ba.country AS country,
+            ba.city AS city,
+            ba.address AS address,
+            ba.additional_address AS additional_address,
+            ba.cp AS cp,
+            CASE 
+                WHEN bac.default_address = 1 THEN 1 
+                ELSE 0 
+            END AS is_default
+
+        FROM Business__address ba
+        INNER JOIN Business__address_customers bac 
+            ON ba.Id_Business__address = bac.Id_Business__address
+        INNER JOIN Business__customers bc
+            ON bac.Id_Business__customers = bc.Id_Business__customers
+        LEFT JOIN Business__cutomers_link_compagny bclc 
+            ON bc.Id_Business__customers = bclc.Id_Business__customers
+
+        WHERE bc.Id_Business__customers = :Id_Business__customers
+          AND (
+              EXISTS (
+                  SELECT 1
+                  FROM Users__work uw
+                  WHERE uw.Id_compagny = bclc.Id_compagny
+                    AND uw.Id_users = :userId1
+              )
+              OR EXISTS (
+                  SELECT 1
+                  FROM Users__compagnyUserGroup cug
+                  INNER JOIN Users__userMember um 
+                      ON um.Id_user_groupe = cug.Id_user_groupe
+                  WHERE cug.Id_compagny = bclc.Id_compagny
+                    AND um.Id_users = :userId
+              )
+          )
+        ORDER BY is_default DESC, ba.city ASC;
+
+    ";
+
+    $params = [
+      ':Id_Business__customers' => [$id_customers, PDO::PARAM_INT],
+      ':userId1' => [$id_user, PDO::PARAM_INT],
+      ':userId' => [$id_user, PDO::PARAM_INT]
+    ];
+    $result = DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
+    return $result;
+  }
 }
+
+
+

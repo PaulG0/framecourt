@@ -133,7 +133,8 @@ export class Business_client {
         });
 
         $('#CustomerList').on("click", '.viewDetailCustomersPro',function () {
-            let newbodyClass = new Business_ClientDetail_pro(self.container,self.cookie, self.ajax,1);
+            let idCustomer = $(this).attr("attr-data");
+            let newbodyClass = new Business_ClientDetail_pro(self.container,self.cookie, self.ajax,idCustomer);
             Core_Display.initialize(newbodyClass);
             Core_Display.display();
         })
@@ -233,7 +234,7 @@ export class Business_client {
     <!-- Sélecteur Id_Business__customers_pro_type -->\
     <div>\
         <label for="Id_Business__customers_pro_type" class="block text-sm font-medium text-gray-700">Type de client professionnel:</label>\
-        <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+        <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full Id_Business__customers_pro_type p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
         </select>\
     </div>\
 \
@@ -393,7 +394,7 @@ export class Business_client {
 
         if (type === "pro") {
             // Validation des champs professionnels
-            ["#name", "#vat_number", "#siret", "#siren", "#Id_Business__customers_pro_type"].forEach(selector => {
+            ["#name", "#vat_number", "#siret", "#siren", ".Id_Business__customers_pro_type"].forEach(selector => {
                 const $field = $form.find(selector);
                 if (!$field.length) {
                     console.error(`Le champ ${selector} est introuvable !`);
@@ -455,7 +456,7 @@ export class Business_client {
 
         if (type === "pro") {
             // Validation des champs professionnels
-            ["#name", "#vat_number", "#siret", "#siren", "#Id_Business__customers_pro_type"].forEach(selector => {
+            ["#name", "#vat_number", "#siret", "#siren", ".Id_Business__customers_pro_type"].forEach(selector => {
                 const $field = $form.find(selector);
                 if (!$field.length) {
                     console.error(`Le champ ${selector} est introuvable !`);

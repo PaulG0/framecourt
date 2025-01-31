@@ -74,4 +74,12 @@ class Business_Controller
 
     return $result;
   }
+  public static function getAdresseListCustomerDetail_pro(Int $id_customers): array
+  {
+
+    $id_user = ConfigUser::getUserId();
+    $result = Business_Request::getAdresseListCustomerDetail_pro($id_customers, $id_user);
+
+    return $result;
+  }
 }
