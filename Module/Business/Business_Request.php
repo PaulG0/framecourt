@@ -338,6 +338,175 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     $result = DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
     return $result;
   }
+
+  public static function checkExistingCustomerAddress(String $country, String $city, Int $cp, String $address, String $additional_address, Int $id_customers)
+  {
+      $sql = "SELECT 
+          CASE 
+              -- Vérifie si l'adresse est déjà liée au client
+              WHEN EXISTS (
+                  SELECT 1 
+                  FROM Business__address_customers bac
+                  INNER JOIN Business__address ba 
+                      ON bac.Id_Business__address = ba.Id_Business__address
+                  WHERE ba.country = :country
+                    AND ba.city = :city
+                    AND ba.address = :address
+                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address IS NULL OR :additional_address = '') OR ba.additional_address = :additional_address)
+                    AND ba.cp = :cp
+                    AND bac.Id_Business__customers = :Id_Business__customers
+              ) THEN 2
+              
+              -- Vérifie si l'adresse existe mais n'est pas liée à un client
+              WHEN EXISTS (
+                  SELECT 1 
+                  FROM Business__address ba
+                  LEFT JOIN Business__address_customers bac 
+                      ON ba.Id_Business__address = bac.Id_Business__address
+                  WHERE ba.country = :country
+                    AND ba.city = :city
+                    AND ba.address = :address
+                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address IS NULL OR :additional_address = '') OR ba.additional_address = :additional_address)
+                    AND ba.cp = :cp
+              ) THEN 1
+  
+              -- Si l'adresse n'existe pas du tout
+              ELSE 0
+          END AS address_status;
+      ";
+  
+      $params = [
+          ':country' => [$country, PDO::PARAM_STR],
+          ':city' => [$city, PDO::PARAM_STR],
+          ':address' => [$address, PDO::PARAM_STR],
+          ':additional_address' => [$additional_address, PDO::PARAM_STR],
+          ':cp' => [$cp, PDO::PARAM_INT],
+          ':Id_Business__customers' => [$id_customers, PDO::PARAM_INT]
+      ];
+  
+      // Exécution de la requête et récupération du résultat
+      $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
+  
+      // Si la requête a retourné un résultat, renvoyer le statut de l'adresse
+      if ($result && isset($result['address_status'])) {
+          return (int) $result['address_status'];  // Retourner un entier (0, 1 ou 2)
+      }
+  
+      return 0; // Retourner 0 si l'adresse n'existe pas
+  }
+  
+  
+  
+  public static function createAddress(String $country, String $city, Int $cp, String $address, String $additional_address="") {
+    // SQL pour insérer une nouvelle adresse
+    $sql = "
+    INSERT INTO Business__address (country, city, cp, address, additional_address)
+    VALUES (:country, :city, :cp, :address, :additional_address);
+    ";
+
+    // Paramètres pour l'insertion
+    $params = [
+        ':country' => [$country, PDO::PARAM_STR],
+        ':city' => [$city, PDO::PARAM_STR],
+        ':cp' => [$cp, PDO::PARAM_INT],
+        ':address' => [$address, PDO::PARAM_STR],
+        ':additional_address' => [$additional_address, PDO::PARAM_STR]
+    ];
+
+    // Exécution de la requête d'insertion
+    $result = DatabaseConnection::executeQuery($sql, $params);
+
+    // Retourner l'ID de l'adresse insérée si l'insertion a réussi
+    if ($result) {
+        return DatabaseConnection::getLastInsertId();
+    }
+
+    // Retourner false si l'insertion échoue
+    return false;
+}
+
+public static function linkAddressToCustomer(Int $addressId, Int $customerId, Bool $is_default = false)
+{
+    // Si l'adresse doit être par défaut, d'abord mettre à jour toutes les autres adresses pour ce client
+    if ($is_default) {
+        // SQL pour réinitialiser toutes les autres adresses du client à non par défaut
+        $sqlUpdateDefault = "
+        UPDATE Business__address_customers
+        SET default_address = 0
+        WHERE Id_Business__customers = :customerId
+          AND default_address = 1;
+        ";
+
+        // Paramètres pour mettre à jour le champ default_address
+        $paramsUpdateDefault = [
+            ':customerId' => [$customerId, PDO::PARAM_INT]
+        ];
+
+        // Exécution de la mise à jour
+        $resultUpdate = DatabaseConnection::executeQuery($sqlUpdateDefault, $paramsUpdateDefault);
+        
+        // Si la mise à jour échoue, retourner false
+        if (!$resultUpdate) {
+            return false;
+        }
+    }
+
+    // SQL pour lier l'adresse au client dans la table de liaison avec le champ default_address
+    $sqlInsertLink = "
+    INSERT INTO Business__address_customers (Id_Business__address, Id_Business__customers, default_address)
+    VALUES (:addressId, :customerId, :defaultAddress);
+    ";
+
+    // Paramètres pour l'insertion
+    $paramsInsertLink = [
+        ':addressId' => [$addressId, PDO::PARAM_INT],
+        ':customerId' => [$customerId, PDO::PARAM_INT],
+        ':defaultAddress' => [$is_default ? 1 : 0, PDO::PARAM_INT]
+    ];
+
+    // Exécution de la requête d'insertion
+    $resultInsert = DatabaseConnection::executeQuery($sqlInsertLink, $paramsInsertLink);
+
+    // Retourner true si la liaison a réussi, sinon false
+    return $resultInsert ? true : false;
+}
+
+
+public static function getAddressId(String $country, String $city, Int $cp, String $address, String $additional_address)
+{
+    // SQL pour récupérer l'ID de l'adresse en fonction des critères donnés
+    $sql = "
+    SELECT Id_Business__address
+    FROM Business__address
+    WHERE country = :country
+      AND city = :city
+      AND cp = :cp
+      AND address = :address
+      AND additional_address = :additional_address;
+    ";
+
+    // Paramètres pour la requête de sélection
+    $params = [
+        ':country' => [$country, PDO::PARAM_STR],
+        ':city' => [$city, PDO::PARAM_STR],
+        ':cp' => [$cp, PDO::PARAM_INT],
+        ':address' => [$address, PDO::PARAM_STR],
+        ':additional_address' => [$additional_address, PDO::PARAM_STR]
+    ];
+
+    // Exécution de la requête
+    $result = DatabaseConnection::executeQuery($sql, $params);
+
+    // Vérifier si un résultat a été retourné
+    if ($result && count($result) > 0) {
+        // Retourner l'ID de l'adresse
+        return $result[0]['Id_Business__address'];
+    }
+
+    // Retourner false si aucune adresse n'a été trouvée
+    return false;
+}
+
 }
 
 

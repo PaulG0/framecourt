@@ -49,6 +49,13 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'AddAddressCustomerDetail_pro' => [
+                'argument' => [
+                    ['dataJson', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
         ];
     }
@@ -83,5 +90,11 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::getAdresseListCustomerDetail_pro($id_customer);
         return new Standard_statusCode(200, $result);
+    }
+
+    public function AddAddressCustomerDetail_pro($dataJson): Standard_statusCode
+    {
+        $result = Business_Controller::AddAddressCustomerDetail_pro($dataJson);
+        return new Standard_statusCode(200,[$result]);
     }
 }

@@ -64,6 +64,7 @@ getHtml() {
 
     // Liaison des événements
     bindEvents() {
+        let self = this;
         let myTabs = new Module_Tab($('.tabTest'));
         //let tableAdresseCustomer = tableAdresseCustomer();
         
@@ -72,12 +73,46 @@ getHtml() {
         myTabs.show();
 
 
+        $('#AddAddress').click((e)=>{
+            let form = self.formAddAdresse();
+            let windowAdded = new Module_popup("Ajouter une adresse ", form);
+            windowAdded.width('width10');
+            
+            // Ajouter des boutons au footer
+            windowAdded.addFooterButtons([
+                {
+                    label: 'Annuler',
+                    classes: ['btn', 'cancel'],
+                    onClick: () => {
+                        windowAdded.remove(); // Fermer la popup
+                    }
+                },
+                {
+                    label: 'Confirmer',
+                    classes: ['btn', 'success'],
+                    onClick: () => {
+                       let form = $("#customer-form-add-adresse");
+                        let result = self.validFormAddress(form);
+                        if (result != false)
+                        {
+                            self.loadData();
+                            windowAdded.remove(); // Fermer la popup
+                        }
+                    }
+                }
+            ]);
+            
+            windowAdded.show();
+
+        });
+
+
      }
 
     // Charger les données si nécessaire
     loadData() {
         // Implémenter la méthode pour charger des données
-
+ let self = this;
         this.getDataCustomers_pro(this.id_customer, function (data) {
             $('.nameCustomers').html(data.pro_name);
             $('#SiretNumber').html(data.siret);
@@ -91,12 +126,15 @@ getHtml() {
             $('#default_cp').html(data.default_cp);
             $('#default_address').html(data.default_address);
             $('#default_additional_address').html(data.default_additional_address);
+            self.tableAdresseCustomer();
+
             
         });
     }
     tableAdresseCustomer() {
         let self = this;
         let tablelist = `
+            <button class="btn circle" id="AddAddress"><i class="fa-solid fa-map-plus  black"></i>ajouter adresse</button>\
             <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
                 <thead>
                     <tr class=" text-white">
@@ -143,8 +181,109 @@ getHtml() {
         return tablelist;
     }
     
+    formAddAdresse() {
+        return `\
+        <form id="customer-form-add-adresse" class=" customer-form-add-adresse space-y-4">\
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">\
+                <div>\
+                    <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>\
+                    <input type="text" id="country" name="country" \
+                        class=" country mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
+                </div>\
+                <div>\
+                    <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>\
+                    <input type="text" id="city" name="city" \
+                        class=" city mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
+                </div>\
+            </div>\
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">\
+                <div>\
+                    <label for="cp" class="block text-sm font-medium text-gray-700">Code Postal</label>\
+                    <input type="text" id="cp" name="cp" \
+                        class=" cp mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
+                </div>\
+                <div>\
+                    <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>\
+                    <input type="text" id="address" name="address" \
+                        class=" address mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
+                </div>\
+            </div>\
+            <div>\
+                <label for="additional_address" class="block text-sm font-medium text-gray-700">Complément d'adresse</label>\
+                <input type="text" id="additional_address" name="additional_address" \
+                    class=" additional_address mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
+            </div>\
+            <div class="flex items-center">\
+                <input type="checkbox" id="is_default" name="is_default" class="h-4 w-4 text-blue-600 border-gray-300 rounded">\
+                <label for="is_default" class="is_default ml-2 block text-sm text-gray-900">Définir comme adresse par défaut</label>\
+            </div>\
+        </form>\
+        `;
+    }
+    
 
+    validFormAddress(formData) {
+        let form = $('.customer-form-add-adresse');
+        let isValid = true;
+        let errorMessages = [];
+    
+        let country = form.find('.country').val().trim();
+        let city = form.find('.city').val().trim();
+        let cp = form.find('.cp').val().trim();
+        let address = form.find('.address').val().trim();
+        let additional_address = form.find('.additional_address').val().trim();
+        let is_default = form.find('.is_default').is(':checked');
+    
+        // Vérification des champs obligatoires
+        if (!country) {
+            isValid = false;
+            errorMessages.push("Le champ 'Pays' est obligatoire.");
+        }
+    
+        if (!city) {
+            isValid = false;
+            errorMessages.push("Le champ 'Ville' est obligatoire.");
+        }
+    
+        if (!cp) {
+            isValid = false;
+            errorMessages.push("Le champ 'Code Postal' est obligatoire.");
+        } else if (!/^\d{5}$/.test(cp)) { // Vérification si CP est un code postal valide (5 chiffres)
+            isValid = false;
+            errorMessages.push("Le 'Code Postal' doit être un nombre à 5 chiffres.");
+        }
+    
+        if (!address) {
+            isValid = false;
+            errorMessages.push("Le champ 'Adresse' est obligatoire.");
+        }
+    
+        // Affichage des erreurs si le formulaire est invalide
+        if (!isValid) {
+            let errorPopup = new Module_popup_error("Validation échouée", errorMessages.join("<br>"));
+            errorPopup.show();
+            console.warn("Validation échouée:", errorMessages);
+            return false;
+        }
 
+                    let formDataToJson = {};
+                    // Parcourir tous les champs du formulaire
+                    formData.serializeArray().forEach(({ name, value }) => {
+                        // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
+                        formDataToJson[name] = value;
+                    });
+                    formDataToJson['id_customer'] = this.id_customer;
+                        
+                        formDataToJson = JSON.stringify(formDataToJson);
+                        console.log(formDataToJson);
+                        this.AddAddressCustomerDetail_pro(formDataToJson, (data) => {
+                            
+                            self.loadData();
+                         });
+    
+        return true;
+    }
+    
    getDataCustomers_pro(id_customer, callback) {
         this.ajax.post(
             "Business",
@@ -161,11 +300,30 @@ getHtml() {
         );
     }
 
+
     getAdresseListCustomerDetail_pro(id_customer, callback) {
         this.ajax.post(
             "Business",
             "getAdresseListCustomerDetail_pro",
             {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
+             (error, data) => {
+                if (error) {
+                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    callback(null); // Passe `null` comme donnée en cas d'erreur
+                } else {
+                    callback(data); // Passe les données en cas de succès
+                }
+            }
+        );
+    }
+
+
+    
+    AddAddressCustomerDetail_pro(dataJson, callback) {
+        this.ajax.post(
+            "Business",
+            "AddAddressCustomerDetail_pro",
+            {dataJson : dataJson}, // Passer null ou omettre complètement l'argument
              (error, data) => {
                 if (error) {
                     console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);

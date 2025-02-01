@@ -481,7 +481,6 @@ export class Business_client {
         }
 
         if (isValid) {
-        // console.log("Tous les champs sont valides.");
             let formDataToJson = {};
         // Parcourir tous les champs du formulaire
         formData.serializeArray().forEach(({ name, value }) => {

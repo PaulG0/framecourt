@@ -84,11 +84,10 @@ class DatabaseConnection
      */
     public static function executeQuery(string $sql, array $params = [], string $type = 'fetchAll')
     {
-
         try {
             // Préparation de la requête SQL
             $stmt = self::$pdo->prepare($sql);
-
+    
             // Liaison des paramètres à la requête préparée
             foreach ($params as $key => $value) {
                 if (is_array($value) && count($value) === 2) {
@@ -102,31 +101,31 @@ class DatabaseConnection
                     $stmt->bindValue($key, $value);
                 }
             }
-
+    
             // Exécution de la requête préparée
             $stmt->execute();
-
+    
             // Vérification du type de requête
             $queryType = strtolower(strtok($sql, " "));
-
+    
             if ($queryType === 'select' || $queryType === 'with') {
                 // Gestion des résultats pour SELECT ou CTE (WITH)
                 if ($type == 'fetchAll') {
-                    $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                    $result = $stmt->fetchAll(PDO::FETCH_ASSOC); // Renvoie un tableau
                 } elseif ($type == 'fetch') {
-                    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+                    $result = $stmt->fetch(PDO::FETCH_ASSOC); // Renvoie un seul enregistrement
                 } elseif ($type == 'count' || $type == 'rowCount') {
-                    $result = $stmt->rowCount();
+                    $result = $stmt->rowCount(); // Nombre de lignes affectées
                 } elseif ($type == 'first') {
                     $result = $stmt->fetch(PDO::FETCH_ASSOC);
                 }
-
+    
                 return $result;
             } elseif (in_array($queryType, ['insert', 'update', 'delete'])) {
                 // Retourner un booléen pour les opérations de modification
                 return $stmt->rowCount() > 0;
             }
-
+    
             // Pour d'autres types de requêtes (par exemple, DESCRIBE, SHOW)
             return $stmt;
         } catch (PDOException $e) {
@@ -135,6 +134,7 @@ class DatabaseConnection
             return false;
         }
     }
+    
 
 
     /**

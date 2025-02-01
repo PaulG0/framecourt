@@ -136,7 +136,7 @@ if ($isAjaxRequest) {
         <body>
 
             <div class="text-gray-800">
-                <main class="bg-royalblue-dark min-h-screen text-white">
+                <main class="bodyGlobal min-h-screen text-white">
 
                     <?php
                     if ($isAuthenticated) {

@@ -82,4 +82,26 @@ class Business_Controller
 
     return $result;
   }
+  public static function AddAddressCustomerDetail_pro($dataJson)
+  {
+    // Décoder les données JSON en tableau associatif
+    $jsondata = json_decode($dataJson, true);
+    
+    $existingAddress = Business_Request::checkExistingCustomerAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address'], $jsondata['id_customer']);
+    
+    $existingAddress;
+    $result = [];
+    if($existingAddress == 0){
+      
+      $id_newAddress = Business_Request::createAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
+      $result = Business_Request::linkAddressToCustomer($id_newAddress, $jsondata['id_customer']);
+
+    }elseif($existingAddress == 1){
+      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
+      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer']);
+
+    }
+    return $result;
+  }
+
 }
