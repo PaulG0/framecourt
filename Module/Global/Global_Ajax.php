@@ -40,7 +40,7 @@ class Global_Ajax extends ConfigAjax
                 ], // Aucun argument requis
                 'Perm' => 1,
                 'Receive' => 'POST'
-            ],
+            ]
         ];
     }
 
@@ -113,4 +113,5 @@ class Global_Ajax extends ConfigAjax
         Global_Controller::CompagnyChoiceNewData($compagny);
         return new Standard_statusCode(200);
     }
+
 }

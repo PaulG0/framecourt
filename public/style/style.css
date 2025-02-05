@@ -1792,6 +1792,11 @@ input:checked + .toggle-bg {
   color: rgb(224 36 36 / var(--tw-text-opacity, 1));
 }
 
+.text-royalgreen {
+  --tw-text-opacity: 1;
+  color: rgb(19 98 7 / var(--tw-text-opacity, 1));
+}
+
 .text-white {
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity, 1));
@@ -2243,10 +2248,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:60px;
-  border-top-right-radius:70px;
-  border-bottom-right-radius:50px;
-  border-bottom-left-radius:30px;
+  border-top-left-radius:50px;
+  border-top-right-radius:80px;
+  border-bottom-right-radius:110px;
+  border-bottom-left-radius:40px;
   background-color:#1A3F94
 }
 
@@ -3062,8 +3067,8 @@ button:hover+.popover {
 }
 
 .popup-warning{
-  border:2px solid #FFD700;
-  background-color:#FFE34B
+  border:2px solid #FFD700 !important;
+  background-color:#FFE34B !important
 }
 
 .popup-warning .popup-header{

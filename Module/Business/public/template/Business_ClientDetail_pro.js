@@ -12,8 +12,9 @@ export class Business_ClientDetail_pro{
     initialize() {
         this.html = this.getHtml();
         this.container.html(this.html);
-        this.bindEvents();
+
         this.loadData();
+        this.bindEvents();
     }
 
     // Génération du HTML pour le composant
@@ -106,7 +107,43 @@ getHtml() {
 
         });
 
+        
+        $('#table-address-body').on('click', '.delete-address', (e) => {
+            let self2 = this;
+            let id_address = $(e.currentTarget).attr("attr-address");
 
+            let windowsremove = new Module_popup_warning("Dissocier l'adresse","<p>Êtes-vous sûr de vouloir dissocier et supprimer cette adresse de l'entreprise ? Cette action est irréversible.</p>"
+            );
+            windowsremove.width('width8');
+            
+            // Ajouter des boutons au footer
+            windowsremove.addFooterButtons([
+                {
+                    label: 'Annuler',
+                    classes: ['btn', 'cancel'],
+                    onClick: () => {
+                        windowsremove.remove(); // Fermer la popup
+                    }
+                },
+                {
+                    label: 'Confirmer',
+                    classes: ['btn', 'success'],
+                    onClick: () => {
+
+                        self.removeAddressSend(self.id_customer,id_address,(data)=>{})
+                            self.loadData();
+                            windowsremove.remove(); // Fermer la popup
+                        
+                    }
+                }
+            ]);
+            
+            windowsremove.show();
+        });
+        
+
+
+        
      }
 
     // Charger les données si nécessaire
@@ -137,13 +174,14 @@ getHtml() {
             <button class="btn circle" id="AddAddress"><i class="fa-solid fa-map-plus  black"></i>ajouter adresse</button>\
             <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
                 <thead>
-                    <tr class=" text-white">
+                    <tr class="text-white">
                         <th class="p-3 border border-gray-300">Pays</th>
                         <th class="p-3 border border-gray-300">Ville</th>
                         <th class="p-3 border border-gray-300">Code Postal</th>
                         <th class="p-3 border border-gray-300">Adresse</th>
                         <th class="p-3 border border-gray-300">Adresse complémentaire</th>
                         <th class="p-3 border border-gray-300">Adresse par défaut</th>
+                        <th class="p-3 border border-gray-300">Actions</th> <!-- Nouvelle colonne pour les actions -->
                     </tr>
                 </thead>
                 <tbody id="table-address-body">
@@ -171,15 +209,22 @@ getHtml() {
                         <td class="p-3 border border-gray-300">${item.address}</td>
                         <td class="p-3 border border-gray-300">${item.additional_address || '-'}</td>
                         <td class="p-3 border border-gray-300 text-center">
-                            ${item.is_default ? '<span class=" text-white px-2 py-1 rounded">✔</span>' : ''}
+                        
+                            ${item.is_default ? '<span class="px-2 py-1 rounded"><i class="fa-solid fa-check text-royalgreen"></i></span>' : ''}
+                        </td>
+                        <td class="p-3 border border-gray-300 text-center">
+                        ${item.is_default ? '' : '<button class="btn btn-danger delete-address" attr-address="${item.address_id}" ><i class="fa-solid fa-trash"></i></button>'}
+                            
                         </td>
                     </tr>
                 `);
             });
+    
         });
     
         return tablelist;
     }
+    
     
     formAddAdresse() {
         return `\
@@ -214,8 +259,8 @@ getHtml() {
                     class=" additional_address mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">\
             </div>\
             <div class="flex items-center">\
-                <input type="checkbox" id="is_default" name="is_default" class="h-4 w-4 text-blue-600 border-gray-300 rounded">\
-                <label for="is_default" class="is_default ml-2 block text-sm text-gray-900">Définir comme adresse par défaut</label>\
+                <input type="checkbox" id="is_default" name="is_default" class=" is_default h-4 w-4 text-blue-600 border-gray-300 rounded">\
+                <label for="" class=" ml-2 block text-sm text-gray-900">Définir comme adresse par défaut</label>\
             </div>\
         </form>\
         `;
@@ -223,6 +268,7 @@ getHtml() {
     
 
     validFormAddress(formData) {
+        let self = this;
         let form = $('.customer-form-add-adresse');
         let isValid = true;
         let errorMessages = [];
@@ -248,9 +294,6 @@ getHtml() {
         if (!cp) {
             isValid = false;
             errorMessages.push("Le champ 'Code Postal' est obligatoire.");
-        } else if (!/^\d{5}$/.test(cp)) { // Vérification si CP est un code postal valide (5 chiffres)
-            isValid = false;
-            errorMessages.push("Le 'Code Postal' doit être un nombre à 5 chiffres.");
         }
     
         if (!address) {
@@ -275,10 +318,8 @@ getHtml() {
                     formDataToJson['id_customer'] = this.id_customer;
                         
                         formDataToJson = JSON.stringify(formDataToJson);
-                        console.log(formDataToJson);
                         this.AddAddressCustomerDetail_pro(formDataToJson, (data) => {
                             
-                            self.loadData();
                          });
     
         return true;
@@ -291,7 +332,7 @@ getHtml() {
             {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
              (error, data) => {
                 if (error) {
-                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    console.error("Erreur lors de la récupération des informations d'entreprise :", error);
                     callback(null); // Passe `null` comme donnée en cas d'erreur
                 } else {
                     callback(data); // Passe les données en cas de succès
@@ -300,7 +341,23 @@ getHtml() {
         );
     }
 
-
+    removeAddressSend(id_customer,id_address,callback){
+        this.ajax.post(
+            "Business",
+            "removeAddressSend",
+            {
+                id_customer : id_customer,
+                id_address : id_address}, // Passer null ou omettre complètement l'argument
+             (error, data) => {
+                if (error) {
+                    console.error("Erreur lors de la suppression d'addresse d'entreprise :", error);
+                    callback(null); // Passe `null` comme donnée en cas d'erreur
+                } else {
+                    callback(data); // Passe les données en cas de succès
+                }
+            }
+        );
+    }
     getAdresseListCustomerDetail_pro(id_customer, callback) {
         this.ajax.post(
             "Business",
@@ -308,7 +365,7 @@ getHtml() {
             {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
              (error, data) => {
                 if (error) {
-                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    console.error("Erreur lors de l'ajout d'addresse d'entreprise :", error);
                     callback(null); // Passe `null` comme donnée en cas d'erreur
                 } else {
                     callback(data); // Passe les données en cas de succès

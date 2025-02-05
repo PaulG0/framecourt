@@ -107,7 +107,6 @@ class DatabaseConnection
     
             // Vérification du type de requête
             $queryType = strtolower(strtok($sql, " "));
-    
             if ($queryType === 'select' || $queryType === 'with') {
                 // Gestion des résultats pour SELECT ou CTE (WITH)
                 if ($type == 'fetchAll') {

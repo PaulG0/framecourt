@@ -84,24 +84,44 @@ class Business_Controller
   }
   public static function AddAddressCustomerDetail_pro($dataJson)
   {
+
     // Décoder les données JSON en tableau associatif
     $jsondata = json_decode($dataJson, true);
-    
-    $existingAddress = Business_Request::checkExistingCustomerAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address'], $jsondata['id_customer']);
-    
-    $existingAddress;
+     if (!isset($jsondata['is_default'])){
+      $jsondata['is_default'] = false;
+     }
+
+    $existingAddress = Business_Request::checkExistingCustomerAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'],  $jsondata['additional_address'], $jsondata['id_customer']);
     $result = [];
     if($existingAddress == 0){
-      
+
       $id_newAddress = Business_Request::createAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
-      $result = Business_Request::linkAddressToCustomer($id_newAddress, $jsondata['id_customer']);
+
+      $result = Business_Request::linkAddressToCustomer($id_newAddress, $jsondata['id_customer'],$jsondata['is_default']);
 
     }elseif($existingAddress == 1){
       $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
-      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer']);
+      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'],$jsondata['is_default']);
+    }elseif($existingAddress == 2 && $jsondata['is_default'] == true){
 
+      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
+
+      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'],true);
     }
     return $result;
   }
 
+  public static function removeAddressSend(Int $id_customer, Int $id_address){
+
+    $nbCustomerAddress = Business_Request::checkAddressLinkedClients($id_address, $id_customer);
+
+    
+      Business_Request::unlinkCustomerAddress($id_customer,$id_address);
+      if($nbCustomerAddress == 0)
+    {
+      Business_Request::removeAddress($id_address);
+    }
+     // Business_Request::removeAddressSend($id_customer, $id_address);
+    }
 }
+

@@ -736,8 +736,8 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 }
 
 .popup-warning {
-  border: 2px solid theme("colors.royalgold.DEFAULT"); // royalgold (DEFAULT)
-  background-color: theme("colors.royalgold.light"); // royalgold (light)
+  border: 2px solid theme("colors.royalgold.DEFAULT") !important; // royalgold (DEFAULT)
+  background-color: theme("colors.royalgold.light") !important; // royalgold (light)
 
   .popup-header {
     background-color: theme("colors.royalgold.dark"); // royalgold (DEFAULT)

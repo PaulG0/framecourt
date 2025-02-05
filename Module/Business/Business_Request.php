@@ -349,11 +349,11 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
                   FROM Business__address_customers bac
                   INNER JOIN Business__address ba 
                       ON bac.Id_Business__address = ba.Id_Business__address
-                  WHERE ba.country = :country
-                    AND ba.city = :city
-                    AND ba.address = :address
-                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address IS NULL OR :additional_address = '') OR ba.additional_address = :additional_address)
-                    AND ba.cp = :cp
+                  WHERE ba.country = :country1
+                    AND ba.city = :city1
+                    AND ba.address = :address1
+                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address IS NULL OR :additional_address1 = '') OR ba.additional_address = :additional_address2)
+                    AND ba.cp = :cp1
                     AND bac.Id_Business__customers = :Id_Business__customers
               ) THEN 2
               
@@ -366,7 +366,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
                   WHERE ba.country = :country
                     AND ba.city = :city
                     AND ba.address = :address
-                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address IS NULL OR :additional_address = '') OR ba.additional_address = :additional_address)
+                    AND ((ba.additional_address IS NULL OR ba.additional_address = '') AND (:additional_address3 IS NULL OR :additional_address4 = '') OR ba.additional_address = :additional_address5)
                     AND ba.cp = :cp
               ) THEN 1
   
@@ -380,7 +380,18 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
           ':city' => [$city, PDO::PARAM_STR],
           ':address' => [$address, PDO::PARAM_STR],
           ':additional_address' => [$additional_address, PDO::PARAM_STR],
+          ':additional_address1' => [$additional_address, PDO::PARAM_STR],
+          ':additional_address2' => [$additional_address, PDO::PARAM_STR],
+          ':additional_address3' => [$additional_address, PDO::PARAM_STR],
+          ':additional_address4' => [$additional_address, PDO::PARAM_STR],
+          ':additional_address5' => [$additional_address, PDO::PARAM_STR],
           ':cp' => [$cp, PDO::PARAM_INT],
+
+
+          ':country1' => [$country, PDO::PARAM_STR],
+          ':city1' => [$city, PDO::PARAM_STR],
+          ':address1' => [$address, PDO::PARAM_STR],
+          ':cp1' => [$cp, PDO::PARAM_INT],
           ':Id_Business__customers' => [$id_customers, PDO::PARAM_INT]
       ];
   
@@ -399,8 +410,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
   
   public static function createAddress(String $country, String $city, Int $cp, String $address, String $additional_address="") {
     // SQL pour insérer une nouvelle adresse
-    $sql = "
-    INSERT INTO Business__address (country, city, cp, address, additional_address)
+    $sql = "INSERT INTO Business__address (country, city, cp, address, additional_address)
     VALUES (:country, :city, :cp, :address, :additional_address);
     ";
 
@@ -428,13 +438,11 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
 public static function linkAddressToCustomer(Int $addressId, Int $customerId, Bool $is_default = false)
 {
     // Si l'adresse doit être par défaut, d'abord mettre à jour toutes les autres adresses pour ce client
-    if ($is_default) {
+    if ($is_default == true) {
         // SQL pour réinitialiser toutes les autres adresses du client à non par défaut
-        $sqlUpdateDefault = "
-        UPDATE Business__address_customers
+        $sqlUpdateDefault = "UPDATE Business__address_customers
         SET default_address = 0
-        WHERE Id_Business__customers = :customerId
-          AND default_address = 1;
+        WHERE Id_Business__customers = :customerId;
         ";
 
         // Paramètres pour mettre à jour le champ default_address
@@ -444,24 +452,29 @@ public static function linkAddressToCustomer(Int $addressId, Int $customerId, Bo
 
         // Exécution de la mise à jour
         $resultUpdate = DatabaseConnection::executeQuery($sqlUpdateDefault, $paramsUpdateDefault);
-        
-        // Si la mise à jour échoue, retourner false
-        if (!$resultUpdate) {
-            return false;
-        }
+        $is_default = 1;
+    }else{
+      $is_default = 0;
     }
 
+
+    $slqRemoveOldLink ="DELETE FROM `Business__address_customers` WHERE `Id_Business__customers`= :customerId AND `Id_Business__address` = :addressId";
+    $paramsRemoveOldLink= [
+      ':addressId' => [$addressId, PDO::PARAM_INT],
+      ':customerId' => [$customerId, PDO::PARAM_INT]
+  ];
+   DatabaseConnection::executeQuery($slqRemoveOldLink, $paramsRemoveOldLink);
     // SQL pour lier l'adresse au client dans la table de liaison avec le champ default_address
-    $sqlInsertLink = "
-    INSERT INTO Business__address_customers (Id_Business__address, Id_Business__customers, default_address)
+    $sqlInsertLink = "INSERT INTO Business__address_customers (Id_Business__address, Id_Business__customers, default_address)
     VALUES (:addressId, :customerId, :defaultAddress);
     ";
+
 
     // Paramètres pour l'insertion
     $paramsInsertLink = [
         ':addressId' => [$addressId, PDO::PARAM_INT],
         ':customerId' => [$customerId, PDO::PARAM_INT],
-        ':defaultAddress' => [$is_default ? 1 : 0, PDO::PARAM_INT]
+        ':defaultAddress' => [$is_default , PDO::PARAM_INT]
     ];
 
     // Exécution de la requête d'insertion
@@ -470,43 +483,90 @@ public static function linkAddressToCustomer(Int $addressId, Int $customerId, Bo
     // Retourner true si la liaison a réussi, sinon false
     return $resultInsert ? true : false;
 }
-
-
-public static function getAddressId(String $country, String $city, Int $cp, String $address, String $additional_address)
+public static function getAddressId(String $country, String $city, Int $cp, String $address, String $additional_address): ?int
 {
-    // SQL pour récupérer l'ID de l'adresse en fonction des critères donnés
-    $sql = "
-    SELECT Id_Business__address
+    $sql = "SELECT Id_Business__address
     FROM Business__address
     WHERE country = :country
       AND city = :city
       AND cp = :cp
       AND address = :address
-      AND additional_address = :additional_address;
+      AND (((additional_address IS NULL OR additional_address = '') AND (:additional_address IS NULL OR :additional_address1 = '')) OR additional_address = :additional_address2);
     ";
 
-    // Paramètres pour la requête de sélection
     $params = [
         ':country' => [$country, PDO::PARAM_STR],
         ':city' => [$city, PDO::PARAM_STR],
         ':cp' => [$cp, PDO::PARAM_INT],
         ':address' => [$address, PDO::PARAM_STR],
-        ':additional_address' => [$additional_address, PDO::PARAM_STR]
+        ':additional_address' => [$additional_address, PDO::PARAM_STR],
+        ':additional_address1' => [$additional_address, PDO::PARAM_STR],
+        ':additional_address2' => [$additional_address, PDO::PARAM_STR]
     ];
 
-    // Exécution de la requête
-    $result = DatabaseConnection::executeQuery($sql, $params);
+    $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
 
-    // Vérifier si un résultat a été retourné
-    if ($result && count($result) > 0) {
-        // Retourner l'ID de l'adresse
-        return $result[0]['Id_Business__address'];
+    if ($result === false) {
+        // Aucun résultat trouvé, retourner null
+        return null;
+    }
+    // Vérifie si le champ Id_Business__address existe dans le résultat et le retourne
+    if (isset($result['Id_Business__address'])) {
+        return $result['Id_Business__address'];
     }
 
-    // Retourner false si aucune adresse n'a été trouvée
-    return false;
+    // Si aucun résultat valide, retourne null
+    return null;
 }
 
+
+
+public static function checkAddressLinkedClients(Int $addressId, Int $id_customer) {
+  // SQL pour compter le nombre de clients liés à cette adresse
+  $sql = "SELECT COUNT(*) AS client_count FROM Business__address_customers WHERE Id_Business__address = :address_id AND Id_Business__customers != :id_customer ";
+
+  $params = [
+    ':address_id' => [$addressId, PDO::PARAM_INT],
+    ':id_customer' => [$id_customer, PDO::PARAM_INT],
+  ];
+
+  // Exécution de la requête
+  $result = DatabaseConnection::executeQuery($sql, $params,'fetch');
+
+  // Vérification du résultat
+  if ($result && isset($result['client_count'])) {
+      return $result['client_count'] ;
+  }
+
+  // En cas d'erreur, on retourne 0 par défaut
+  return 0;
+}
+
+
+public static function unlinkCustomerAddress(Int $id_customer,Int $id_address) {
+  // SQL pour compter le nombre de clients liés à cette adresse
+  $sql = "DELETE FROM Business__address_customers WHERE Id_Business__address = :address_id AND Id_Business__customers = :id_customer ";
+
+  $params = [
+    ':address_id' => [$id_address, PDO::PARAM_INT],
+    ':id_customer' => [$id_customer, PDO::PARAM_INT],
+  ];
+    // Exécution de la requête
+    $result = DatabaseConnection::executeQuery($sql, $params,);
+
+}
+
+public static function removeAddress(Int $id_address) {
+  // SQL pour compter le nombre de clients liés à cette adresse
+  $sql = "DELETE FROM Business__address WHERE Id_Business__address = :address_id ";
+
+  $params = [
+    ':address_id' => [$id_address, PDO::PARAM_INT],
+  ];
+    // Exécution de la requête
+    $result = DatabaseConnection::executeQuery($sql, $params,);
+
+}
 }
 
 
