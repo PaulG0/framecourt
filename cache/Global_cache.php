@@ -13,6 +13,7 @@ return [
         'public/components/toast/Module_toast_warning.js',
         'public/components/loader/Module_loader.js',
         'public/components/tab/Module_Tab.js',
+        'public/components/form/Module_DataSelect .js'
 
     ],
     'css' => [],

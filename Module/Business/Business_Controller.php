@@ -33,7 +33,7 @@ class Business_Controller
     // Vérifier si 'typeCustomer' existe dans le tableau
     if (isset($jsondata['client_type_form'])) {
       if ($jsondata['client_type_form'] === 'pro') {
-        Business_Request::CustomerSavePro($jsondata['name'], $jsondata['vat_number'],  $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type'], ConfigUser::getUserCompagnyChoice());
+        Business_Request::CustomerSavePro($jsondata['name'], $jsondata['vat_number'], $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type'], ConfigUser::getUserCompagnyChoice());
       } else {
         // Appeler une méthode pour enregistrer un client particulier (non encore définie)
         Business_Request::CustomerSavePrivate($jsondata['firstname'], $jsondata['lastname'], $jsondata['birthday'], $jsondata['mail'], $jsondata['phone'], ConfigUser::getUserCompagnyChoice());
@@ -57,7 +57,7 @@ class Business_Controller
     // Vérifier si 'typeCustomer' existe dans le tableau
     if (isset($jsondata['client_type_form'])) {
       if ($jsondata['client_type_form'] == 'pro') {
-        Business_Request::CustomerEditPro($jsondata['id_customer'], $jsondata['name'], $jsondata['vat_number'],  $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type']);
+        Business_Request::CustomerEditPro($jsondata['id_customer'], $jsondata['name'], $jsondata['vat_number'], $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type']);
       } else {
         // Appeler une méthode pour enregistrer un client particulier (non encore définie)
         Business_Request::CustomerEditPrivate($jsondata['id_customer'], $jsondata['firstname'], $jsondata['lastname'], $jsondata['birthday'], $jsondata['mail'], $jsondata['phone']);
@@ -66,7 +66,7 @@ class Business_Controller
       throw new \InvalidArgumentException("'typeCustomer' key is missing in the data.");
     }
   }
-  public static function getDataCustomers_pro(Int $id_customers): array
+  public static function getDataCustomers_pro(int $id_customers): array
   {
 
     $id_user = ConfigUser::getUserId();
@@ -74,7 +74,7 @@ class Business_Controller
 
     return $result;
   }
-  public static function getAdresseListCustomerDetail_pro(Int $id_customers): array
+  public static function getAdresseListCustomerDetail_pro(int $id_customers): array
   {
 
     $id_user = ConfigUser::getUserId();
@@ -87,41 +87,52 @@ class Business_Controller
 
     // Décoder les données JSON en tableau associatif
     $jsondata = json_decode($dataJson, true);
-     if (!isset($jsondata['is_default'])){
+    if (!isset($jsondata['is_default'])) {
       $jsondata['is_default'] = false;
-     }
+    }
 
-    $existingAddress = Business_Request::checkExistingCustomerAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'],  $jsondata['additional_address'], $jsondata['id_customer']);
+    $existingAddress = Business_Request::checkExistingCustomerAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'], $jsondata['address'], $jsondata['additional_address'], $jsondata['id_customer']);
     $result = [];
-    if($existingAddress == 0){
+    if ($existingAddress == 0) {
 
-      $id_newAddress = Business_Request::createAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
+      $id_newAddress = Business_Request::createAddress($jsondata["country"], $jsondata['city'], $jsondata['cp'], $jsondata['address'], $jsondata['additional_address']);
 
-      $result = Business_Request::linkAddressToCustomer($id_newAddress, $jsondata['id_customer'],$jsondata['is_default']);
+      $result = Business_Request::linkAddressToCustomer($id_newAddress, $jsondata['id_customer'], $jsondata['is_default']);
+    } elseif ($existingAddress == 1) {
+      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'], $jsondata['address'], $jsondata['additional_address']);
+      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'], $jsondata['is_default']);
+    } elseif ($existingAddress == 2 && $jsondata['is_default'] == true) {
 
-    }elseif($existingAddress == 1){
-      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
-      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'],$jsondata['is_default']);
-    }elseif($existingAddress == 2 && $jsondata['is_default'] == true){
+      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'], $jsondata['address'], $jsondata['additional_address']);
 
-      $id_Address = Business_Request::getAddressId($jsondata["country"], $jsondata['city'], $jsondata['cp'],$jsondata['address'], $jsondata['additional_address']);
-
-      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'],true);
+      $result = Business_Request::linkAddressToCustomer($id_Address, $jsondata['id_customer'], true);
     }
     return $result;
   }
 
-  public static function removeAddressSend(Int $id_customer, Int $id_address){
+  public static function removeAddressSend(int $id_customer, int $id_address)
+  {
 
     $nbCustomerAddress = Business_Request::checkAddressLinkedClients($id_address, $id_customer);
 
-    
-      Business_Request::unlinkCustomerAddress($id_customer,$id_address);
-      if($nbCustomerAddress == 0)
-    {
+
+    Business_Request::unlinkCustomerAddress($id_customer, $id_address);
+    if ($nbCustomerAddress == 0) {
       Business_Request::removeAddress($id_address);
     }
-     // Business_Request::removeAddressSend($id_customer, $id_address);
-    }
-}
+  }
 
+
+
+  public static function getMemberListCustomerDetail_pro(int $id_customer): array
+  {
+    $result = Business_Request::getMemberListCustomerDetail_pro($id_customer);
+    return $result;
+  }
+
+  public static function AddMemberCustomerDetail_pro($dataJson): array
+  {
+    $result = Business_Request::AddMemberCustomerDetail_pro($dataJson);
+    return $result;
+  }
+}
