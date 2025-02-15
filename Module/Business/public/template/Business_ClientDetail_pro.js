@@ -1,24 +1,24 @@
 /* Use Strict */
 
-export class Business_ClientDetail_pro{
-    constructor(container, cookie, ajax , id_customer) {
-        this.container = container;
-        this.cookie = cookie;
-        this.ajax = ajax;
-        this.id_customer = id_customer;
-    }
+export class Business_ClientDetail_pro {
+  constructor(container, cookie, ajax, id_customer) {
+    this.container = container;
+    this.cookie = cookie;
+    this.ajax = ajax;
+    this.id_customer = id_customer;
+  }
 
-    // Initialisation de la classe
-    initialize() {
-        this.html = this.getHtml();
-        this.container.html(this.html);
+  // Initialisation de la classe
+  initialize() {
+    this.html = this.getHtml();
+    this.container.html(this.html);
 
-        this.loadData();
-        this.bindEvents();
-    }
+    this.loadData();
+    this.bindEvents();
+  }
 
-    // Génération du HTML pour le composant
-getHtml() {
+  // Génération du HTML pour le composant
+  getHtml() {
     return `
     <div class="client-detail-container bg-white shadow-md rounded-lg p-6 m-4">
         <div class="header-section flex items-center justify-between pb-4 border-b border-gray-200 mb-4">
@@ -60,185 +60,205 @@ getHtml() {
         </div>
     </div>
     `;
-}
+  }
 
+  // Liaison des événements
+  bindEvents() {
+    let self = this;
+    let myTabs = new Module_Tab($(".tabTest"));
+    //let tableAdresseCustomer = tableAdresseCustomer();
+    myTabs.addTab(
+      "AdressCustomer",
+      '<i class="fa-solid fa-map"></i>&nbsp;Adresse ',
+      this.tableAdresseCustomer()
+    );
+    myTabs.addTab(
+      "ContactList",
+      ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre',
+      this.tablelistMember()
+    );
 
-    // Liaison des événements
-    bindEvents() {
-        let self = this;
-        let myTabs = new Module_Tab($('.tabTest'));
-        //let tableAdresseCustomer = tableAdresseCustomer();
-        myTabs.addTab('AdressCustomer', '<i class="fa-solid fa-map"></i>&nbsp;Adresse ', this.tableAdresseCustomer());
-        myTabs.addTab('ContactList', ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre', this.tablelistMember());
-        myTabs.show();
+    
+    myTabs.addTab(
+        "ProjectList",
+        ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
+        this.tablelistMember()
+      );
+    myTabs.show();
 
+    $("#AddAddress").click((e) => {
+      let form = self.formAddAdresse();
+      let windowAdded = new Module_popup("Ajouter une adresse ", form);
+      windowAdded.width("width10");
 
-        $('#AddAddress').click((e)=>{
-            let form = self.formAddAdresse();
-            let windowAdded = new Module_popup("Ajouter une adresse ", form);
-            windowAdded.width('width10');
-            
-            // Ajouter des boutons au footer
-            windowAdded.addFooterButtons([
-                {
-                    label: 'Annuler',
-                    classes: ['btn', 'cancel'],
-                    onClick: () => {
-                        windowAdded.remove(); // Fermer la popup
-                    }
-                },
-                {
-                    label: 'Confirmer',
-                    classes: ['btn', 'success'],
-                    onClick: () => {
-                       let form = $("#customer-form-add-adresse");
-                        let result = self.validFormAddress(form);
-                        if (result != false)
-                        {
-                            self.loadData();
-                            windowAdded.remove(); // Fermer la popup
-                        }
-                    }
-                }
-            ]);
-            
-            windowAdded.show();
+      // Ajouter des boutons au footer
+      windowAdded.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowAdded.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            let form = $("#customer-form-add-adresse");
+            let result = self.validFormAddress(form);
+            if (result != false) {
+              self.loadData();
+              windowAdded.remove(); // Fermer la popup
+            }
+          },
+        },
+      ]);
 
-        });
+      windowAdded.show();
+    });
 
-        
-        $('#table-address-body').on('click', '.delete-address', (e) => {
-            let id_address = $(e.currentTarget).attr("attr-address");
+    $("#table-address-body").on("click", ".delete-address", (e) => {
+      let id_address = $(e.currentTarget).attr("attr-address");
 
-            let windowsremove = new Module_popup_warning("Dissocier l'adresse","<p>Êtes-vous sûr de vouloir dissocier et supprimer cette adresse de l'entreprise ? Cette action est irréversible.</p>"
-            );
-            windowsremove.width('width8');
-            
-            // Ajouter des boutons au footer
-            windowsremove.addFooterButtons([
-                {
-                    label: 'Annuler',
-                    classes: ['btn', 'cancel'],
-                    onClick: () => {
-                        windowsremove.remove(); // Fermer la popup
-                    }
-                },
-                {
-                    label: 'Confirmer',
-                    classes: ['btn', 'success'],
-                    onClick: () => {
+      let windowsremove = new Module_popup_warning(
+        "Dissocier l'adresse",
+        "<p>Êtes-vous sûr de vouloir dissocier et supprimer cette adresse de l'entreprise ? Cette action est irréversible.</p>"
+      );
+      windowsremove.width("width8");
 
-                        self.removeAddressSend(self.id_customer,id_address,(data)=>{})
-                            self.loadData();
-                            windowsremove.remove(); // Fermer la popup
-                        
-                    }
-                }
-            ]);
-            
-            windowsremove.show();
-        });
-        
+      // Ajouter des boutons au footer
+      windowsremove.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            self.removeAddressSend(self.id_customer, id_address, (data) => {});
+            self.loadData();
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+      ]);
+
+      windowsremove.show();
+    });
 
     // Recherche de contacts existants
-    $('#search_contact').on('input', function() {
-        let searchQuery = $(this).val().trim();
-        if (searchQuery.length > 2) {
-            self.searchContacts(searchQuery);
-        } else {
-            $('#contact_search_results').empty();
-        }
+    $("#searchMemberCustomer").on("input", function () {
+      let searchQuery = $(this).val().trim();
+        self.searchMemberCustomer(searchQuery, self.id_customer,function (data) {
+            let tbody = $('#table-member-body');
+            tbody.empty();
+            data.forEach(item => {
+                tbody.append(`
+                    <tr class="bg-white hover:bg-gray-100">
+                        <td class="p-3 border border-gray-300">${item.nom} ${item.prenom}</td>
+                        <td class="p-3 border border-gray-300"><a href="mailto:${item.email}">${item.email}</a></td>
+                        <td class="p-3 border border-gray-300">${item.telephone ? `<a href="tel:${item.telephone}">${item.telephone}</a>` : '-'}</td>
+                        <td class="p-3 border border-gray-300 text-center">
+                            <button class="btn btn-danger delete-member" attr-member="${item.member_id}"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `);
+            });
+        });
+
     });
 
     // Ajouter un membre
-    $('#AddMember').click((e) => {
-        let form = self.formAddMember();
-        let windowAdded = new Module_popup("Ajouter un membre", form);
-        windowAdded.width('width10');
+    $("#AddMember").click((e) => {
+      let form = self.formAddMember();
+      let windowAdded = new Module_popup("Ajouter un membre", form);
+      windowAdded.width("width10");
 
-        // Ajouter des boutons au footer de la popup
-        windowAdded.addFooterButtons([
-            {
-                label: 'Annuler',
-                classes: ['btn', 'cancel'],
-                onClick: () => {
-                    windowAdded.remove(); // Fermer la popup
-                }
-            },
-            {
-                label: 'Confirmer',
-                classes: ['btn', 'success'],
-                onClick: () => {
-                    let form = $("#customer-form-add-member");
-                    let result = self.validFormMember(form);
-                    if (result !== false) {
-                        self.loadData(); // Recharger les données après l'ajout
-                        windowAdded.remove(); // Fermer la popup
-                    }
-                }
+      // Ajouter des boutons au footer de la popup
+      windowAdded.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowAdded.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            let form = $("#customer-form-add-member");
+            let result = self.validFormMember(form);
+            if (result !== false) {
+              self.loadData(); // Recharger les données après l'ajout
+              windowAdded.remove(); // Fermer la popup
             }
-        ]);
+          },
+        },
+      ]);
 
-        windowAdded.show();
+      windowAdded.show();
     });
 
     // Supprimer un membre
-    $('#table-member-body').on('click', '.delete-member', (e) => {
-        let id_member = $(e.currentTarget).attr("attr-member");
+    $("#table-member-body").on("click", ".delete-member", (e) => {
+      let id_member = $(e.currentTarget).attr("attr-member");
 
-        let windowsremove = new Module_popup_warning("Supprimer le membre", "<p>Êtes-vous sûr de vouloir supprimer ce membre ? Cette action est irréversible.</p>");
-        windowsremove.width('width8');
+      let windowsremove = new Module_popup_warning(
+        "Supprimer le membre",
+        "<p>Êtes-vous sûr de vouloir supprimer ce membre ? Cette action est irréversible.</p>"
+      );
+      windowsremove.width("width8");
 
-        // Ajouter des boutons au footer
-        windowsremove.addFooterButtons([
-            {
-                label: 'Annuler',
-                classes: ['btn', 'cancel'],
-                onClick: () => {
-                    windowsremove.remove(); // Fermer la popup
-                }
-            },
-            {
-                label: 'Confirmer',
-                classes: ['btn', 'success'],
-                onClick: () => {
-                    self.removeMemberSend(self.id_customer, id_member, (data) => {});
-                    self.loadData(); // Recharger les données après la suppression
-                    windowsremove.remove(); // Fermer la popup
-                }
-            }
-        ]);
+      // Ajouter des boutons au footer
+      windowsremove.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            self.removeMemberSend(self.id_customer, id_member, (data) => {});
+            self.loadData(); // Recharger les données après la suppression
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+      ]);
 
-        windowsremove.show();
+      windowsremove.show();
     });
-        
-     }
+  }
 
-    // Charger les données si nécessaire
-    loadData() {
-        // Implémenter la méthode pour charger des données
- let self = this;
-        this.getDataCustomers_pro(this.id_customer, function (data) {
-            $('.nameCustomers').html(data.pro_name);
-            $('#SiretNumber').html(data.siret);
-            $('#SirenNumber').html(data.siren);
-            $('#VATNumber').html(data.vat_number);
-            $('#Creation_date').html(data.creation_date);
-            
+  // Charger les données si nécessaire
+  loadData() {
+    // Implémenter la méthode pour charger des données
+    let self = this;
+    this.getDataCustomers_pro(this.id_customer, function (data) {
+      $(".nameCustomers").html(data.pro_name);
+      $("#SiretNumber").html(data.siret);
+      $("#SirenNumber").html(data.siren);
+      $("#VATNumber").html(data.vat_number);
+      $("#Creation_date").html(data.creation_date);
 
-            $('#default_country').html(data.default_country);
-            $('#default_city').html(data.default_city);
-            $('#default_cp').html(data.default_cp);
-            $('#default_address').html(data.default_address);
-            $('#default_additional_address').html(data.default_additional_address);
-            self.tableAdresseCustomer();
-
-            
-        });
-    }
-    tableAdresseCustomer() {
-        let self = this;
-        let tablelist = `
+      $("#default_country").html(data.default_country);
+      $("#default_city").html(data.default_city);
+      $("#default_cp").html(data.default_cp);
+      $("#default_address").html(data.default_address);
+      $("#default_additional_address").html(data.default_additional_address);
+      self.tableAdresseCustomer();
+    });
+  }
+  tableAdresseCustomer() {
+    let self = this;
+    let tablelist = `
             <button class="btn circle" id="AddAddress">Ajouter une adresse</button>\
             <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
                 <thead>
@@ -257,45 +277,60 @@ getHtml() {
                 </tbody>
             </table>
         `;
-    
-        // Insérer le tableau dans le conteneur avant d'ajouter les données
-        $('.tableAddressListCustomer').html(tablelist);
-    
-        // Récupérer les données et les insérer dans le tableau
-        this.getAdresseListCustomerDetail_pro(this.id_customer, function (data) {
-            if (!data) return;
-    
-            let tbody = $('#table-address-body');
-            tbody.empty(); // Vider le tbody pour éviter les doublons
-    
-            data.forEach(item => {
-                tbody.append(`
+
+    // Insérer le tableau dans le conteneur avant d'ajouter les données
+    $(".tableAddressListCustomer").html(tablelist);
+
+    // Récupérer les données et les insérer dans le tableau
+    this.getAdresseListCustomerDetail_pro(this.id_customer, function (data) {
+      if (!data) return;
+
+      let tbody = $("#table-address-body");
+      tbody.empty(); // Vider le tbody pour éviter les doublons
+
+      data.forEach((item) => {
+        tbody.append(`
                     <tr class="bg-white hover:bg-gray-100">
-                        <td class="p-3 border border-gray-300">${item.country}</td>
+                        <td class="p-3 border border-gray-300">${
+                          item.country
+                        }</td>
                         <td class="p-3 border border-gray-300">${item.city}</td>
                         <td class="p-3 border border-gray-300">${item.cp}</td>
-                        <td class="p-3 border border-gray-300">${item.address}</td>
-                        <td class="p-3 border border-gray-300">${item.additional_address || '-'}</td>
+                        <td class="p-3 border border-gray-300">${
+                          item.address
+                        }</td>
+                        <td class="p-3 border border-gray-300">${
+                          item.additional_address || "-"
+                        }</td>
                         <td class="p-3 border border-gray-300 text-center">
                         
-                            ${item.is_default ? '<span class="px-2 py-1 rounded"><i class="fa-solid fa-check text-royalgreen"></i></span>' : ''}
+                            ${
+                              item.is_default
+                                ? '<span class="px-2 py-1 rounded"><i class="fa-solid fa-check text-royalgreen"></i></span>'
+                                : ""
+                            }
                         </td>
                         <td class="p-3 border border-gray-300 text-center">
-                        ${item.is_default ? '' : '<button class="btn btn-danger delete-address" attr-address="${item.address_id}" ><i class="fa-solid fa-trash"></i></button>'}
+                        ${
+                          item.is_default
+                            ? ""
+                            : '<button class="btn btn-danger delete-address" attr-address="${item.address_id}" ><i class="fa-solid fa-trash"></i></button>'
+                        }
                             
                         </td>
                     </tr>
                 `);
-            });
-    
-        });
-    
-        return tablelist;
-    }
-    tablelistMember() {
-        let self = this;
-        let tablelist = `
+      });
+    });
+
+    return tablelist;
+  }
+  tablelistMember() {
+    let self = this;
+    let tablelist = `
             <button class="btn circle" id="AddMember"> Ajouter un membre</button>
+            <input type="text" class=" mt-1 width5  px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 " id="searchMemberCustomer">
+
             <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
                 <thead>
                     <tr class="text-white">
@@ -310,43 +345,53 @@ getHtml() {
                 </tbody>
             </table>
         `;
-    
-         $('.tableMemberListCustomer').html(tablelist);
-   
-        this.getMemberListCustomerDetail_pro(this.id_customer, function (data) {
-            if (!data) return;
-    
-            let tbody = $('#table-member-body');
-            tbody.empty();
-    
-            data.forEach(item => {
-                tbody.append(`
+
+    $(".tableMemberListCustomer").html(tablelist);
+
+    this.getMemberListCustomerDetail_pro(this.id_customer, function (data) {
+      if (!data) return;
+
+      let tbody = $("#table-member-body");
+      tbody.empty();
+
+      data.forEach((item) => {
+        tbody.append(`
                     <tr class="bg-white hover:bg-gray-100">
-                        <td class="p-3 border border-gray-300">${item.nom} ${item.prenom}</td>
-                        <td class="p-3 border border-gray-300"><a href="mailto:${item.email}">${item.email}</a></td>
-                        <td class="p-3 border border-gray-300">${item.telephone ? `<a href="tel:${item.telephone}">${item.telephone}</a>` : '-'}</td>
+                        <td class="p-3 border border-gray-300">${item.nom} ${
+          item.prenom
+        }</td>
+                        <td class="p-3 border border-gray-300"><a href="mailto:${
+                          item.email
+                        }">${item.email}</a></td>
+                        <td class="p-3 border border-gray-300">${
+                          item.telephone
+                            ? `<a href="tel:${item.telephone}">${item.telephone}</a>`
+                            : "-"
+                        }</td>
                         <td class="p-3 border border-gray-300 text-center">
-                            <button class="btn btn-danger delete-member" attr-member="${item.member_id}"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn btn-danger delete-member" attr-member="${
+                              item.member_id
+                            }"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `);
-            });
-        });
-    
-        return tablelist;
-    }
-    formAddMember() {
-        // Créer un champ de recherche pour les contacts existants
-        let searchContactsHTML = `
+      });
+    });
+
+    return tablelist;
+  }
+  formAddMember() {
+    // Créer un champ de recherche pour les contacts existants
+    let searchContactsHTML = `
             <div>
                 <label for="search_contact" class="block text-sm font-medium text-gray-700">Rechercher un Contact</label>
                 <input type="text" id="search_contact" name="search_contact" class="search_contact mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" placeholder="Rechercher un contact...">
                 <ul id="contact_search_results" class="mt-2"></ul>
             </div>
         `;
-    
-        // Créer un select pour les services existants
-        let serviceSelectHTML = `
+
+    // Créer un select pour les services existants
+    let serviceSelectHTML = `
             <div>
                 <label for="service" class="block text-sm font-medium text-gray-700">Services liés</label>
                 <select id="service" name="service" class="service mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
@@ -354,8 +399,8 @@ getHtml() {
                 </select>
             </div>
         `;
-    
-        return `
+
+    return `
             <form id="customer-form-add-member" class="customer-form-add-member space-y-4">
                 <div class="grid grid-cols-1 gap-4">
                     ${searchContactsHTML} <!-- Ajout du champ de recherche de contact -->
@@ -379,77 +424,80 @@ getHtml() {
                 </div>
             </form>
         `;
+  }
+
+  validFormMember(formData) {
+    let isValid = true;
+    let errorMessages = [];
+
+    let first_name = formData.find(".first_name").val().trim();
+    let last_name = formData.find(".last_name").val().trim();
+    let email = formData.find(".email").val().trim();
+    let phone = formData.find(".phone").val().trim();
+    let contactId = formData.find(".search_contact").val().trim(); // ID du contact sélectionné
+    let serviceId = formData.find(".service").val().trim(); // ID du service sélectionné
+
+    // Vérification des champs obligatoires
+    if (!first_name) {
+      isValid = false;
+      errorMessages.push("Le champ 'Nom' est obligatoire.");
     }
-    
-    validFormMember(formData) {
-        let isValid = true;
-        let errorMessages = [];
-    
-        let first_name = formData.find('.first_name').val().trim();
-        let last_name = formData.find('.last_name').val().trim();
-        let email = formData.find('.email').val().trim();
-        let phone = formData.find('.phone').val().trim();
-        let contactId = formData.find('.search_contact').val().trim(); // ID du contact sélectionné
-        let serviceId = formData.find('.service').val().trim(); // ID du service sélectionné
-    
-        // Vérification des champs obligatoires
-        if (!first_name) {
-            isValid = false;
-            errorMessages.push("Le champ 'Nom' est obligatoire.");
-        }
-    
-        if (!last_name) {
-            isValid = false;
-            errorMessages.push("Le champ 'Prénom' est obligatoire.");
-        }
-    
-        if (!email) {
-            isValid = false;
-            errorMessages.push("Le champ 'Email' est obligatoire.");
-        }
-    
-        if (!phone) {
-            isValid = false;
-            errorMessages.push("Le champ 'Téléphone' est obligatoire.");
-        }
-    
-        if (!contactId && !first_name && !last_name) {
-            isValid = false;
-            errorMessages.push("Il faut soit sélectionner un contact existant, soit créer un nouveau contact.");
-        }
-    
-        if (!serviceId) {
-            isValid = false;
-            errorMessages.push("Le champ 'Service' est obligatoire.");
-        }
-    
-        // Affichage des erreurs si le formulaire est invalide
-        if (!isValid) {
-            let errorPopup = new Module_popup_error("Validation échouée", errorMessages.join("<br>"));
-            errorPopup.show();
-            console.warn("Validation échouée:", errorMessages);
-            return false;
-        }
-    
-        // Si le formulaire est valide, envoyer les données
-        let formDataToJson = {};
-        formData.serializeArray().forEach(({ name, value }) => {
-            formDataToJson[name] = value;
-        });
-        formDataToJson['id_customer'] = this.id_customer;
-    
-        formDataToJson = JSON.stringify(formDataToJson);
-        this.AddMemberCustomerDetail_pro(formDataToJson, (data) => {
-            // Peut-être ajouter des actions après l'ajout
-        });
-    
-        return true;
+
+    if (!last_name) {
+      isValid = false;
+      errorMessages.push("Le champ 'Prénom' est obligatoire.");
     }
-    
-        
-    
-    formAddAdresse() {
-        return `\
+
+    if (!email) {
+      isValid = false;
+      errorMessages.push("Le champ 'Email' est obligatoire.");
+    }
+
+    if (!phone) {
+      isValid = false;
+      errorMessages.push("Le champ 'Téléphone' est obligatoire.");
+    }
+
+    if (!contactId && !first_name && !last_name) {
+      isValid = false;
+      errorMessages.push(
+        "Il faut soit sélectionner un contact existant, soit créer un nouveau contact."
+      );
+    }
+
+    if (!serviceId) {
+      isValid = false;
+      errorMessages.push("Le champ 'Service' est obligatoire.");
+    }
+
+    // Affichage des erreurs si le formulaire est invalide
+    if (!isValid) {
+      let errorPopup = new Module_popup_error(
+        "Validation échouée",
+        errorMessages.join("<br>")
+      );
+      errorPopup.show();
+      console.warn("Validation échouée:", errorMessages);
+      return false;
+    }
+
+    // Si le formulaire est valide, envoyer les données
+    let formDataToJson = {};
+    formData.serializeArray().forEach(({ name, value }) => {
+      formDataToJson[name] = value;
+    });
+    formDataToJson["id_customer"] = this.id_customer;
+
+    formDataToJson = JSON.stringify(formDataToJson);
+    this.AddMemberCustomerDetail_pro(formDataToJson, (data) => {
+      // Peut-être ajouter des actions après l'ajout
+    });
+
+    return true;
+  }
+
+  formAddAdresse() {
+    return `\
         <form id="customer-form-add-adresse" class=" customer-form-add-adresse space-y-4">\
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">\
                 <div>\
@@ -486,216 +534,194 @@ getHtml() {
             </div>\
         </form>\
         `;
-    }
-    
+  }
 
-    validFormAddress(formData) {
-        let self = this;
-        let form = $('.customer-form-add-adresse');
-        let isValid = true;
-        let errorMessages = [];
-    
-        let country = form.find('.country').val().trim();
-        let city = form.find('.city').val().trim();
-        let cp = form.find('.cp').val().trim();
-        let address = form.find('.address').val().trim();
-        let additional_address = form.find('.additional_address').val().trim();
-        let is_default = form.find('.is_default').is(':checked');
-    
-        // Vérification des champs obligatoires
-        if (!country) {
-            isValid = false;
-            errorMessages.push("Le champ 'Pays' est obligatoire.");
-        }
-    
-        if (!city) {
-            isValid = false;
-            errorMessages.push("Le champ 'Ville' est obligatoire.");
-        }
-    
-        if (!cp) {
-            isValid = false;
-            errorMessages.push("Le champ 'Code Postal' est obligatoire.");
-        }
-    
-        if (!address) {
-            isValid = false;
-            errorMessages.push("Le champ 'Adresse' est obligatoire.");
-        }
-    
-        // Affichage des erreurs si le formulaire est invalide
-        if (!isValid) {
-            let errorPopup = new Module_popup_error("Validation échouée", errorMessages.join("<br>"));
-            errorPopup.show();
-            console.warn("Validation échouée:", errorMessages);
-            return false;
-        }
+  validFormAddress(formData) {
+    let self = this;
+    let form = $(".customer-form-add-adresse");
+    let isValid = true;
+    let errorMessages = [];
 
-                    let formDataToJson = {};
-                    // Parcourir tous les champs du formulaire
-                    formData.serializeArray().forEach(({ name, value }) => {
-                        // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
-                        formDataToJson[name] = value;
-                    });
-                    formDataToJson['id_customer'] = this.id_customer;
-                        
-                        formDataToJson = JSON.stringify(formDataToJson);
-                        this.AddAddressCustomerDetail_pro(formDataToJson, (data) => {
-                            
-                         });
-    
-        return true;
-    }
-    
-   getDataCustomers_pro(id_customer, callback) {
-        this.ajax.post(
-            "Business",
-            "getDataCustomers_pro",
-            {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
-             (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de la récupération des informations d'entreprise :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
+    let country = form.find(".country").val().trim();
+    let city = form.find(".city").val().trim();
+    let cp = form.find(".cp").val().trim();
+    let address = form.find(".address").val().trim();
+    let additional_address = form.find(".additional_address").val().trim();
+    let is_default = form.find(".is_default").is(":checked");
+
+    // Vérification des champs obligatoires
+    if (!country) {
+      isValid = false;
+      errorMessages.push("Le champ 'Pays' est obligatoire.");
     }
 
+    if (!city) {
+      isValid = false;
+      errorMessages.push("Le champ 'Ville' est obligatoire.");
+    }
 
+    if (!cp) {
+      isValid = false;
+      errorMessages.push("Le champ 'Code Postal' est obligatoire.");
+    }
 
-// Fonction de recherche des contacts
-searchContacts(searchQuery) {
+    if (!address) {
+      isValid = false;
+      errorMessages.push("Le champ 'Adresse' est obligatoire.");
+    }
+
+    // Affichage des erreurs si le formulaire est invalide
+    if (!isValid) {
+      let errorPopup = new Module_popup_error(
+        "Validation échouée",
+        errorMessages.join("<br>")
+      );
+      errorPopup.show();
+      console.warn("Validation échouée:", errorMessages);
+      return false;
+    }
+
+    let formDataToJson = {};
+    // Parcourir tous les champs du formulaire
+    formData.serializeArray().forEach(({ name, value }) => {
+      // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
+      formDataToJson[name] = value;
+    });
+    formDataToJson["id_customer"] = this.id_customer;
+
+    formDataToJson = JSON.stringify(formDataToJson);
+    this.AddAddressCustomerDetail_pro(formDataToJson, (data) => {});
+
+    return true;
+  }
+
+  getDataCustomers_pro(id_customer, callback) {
     this.ajax.post(
-        "Business",
-        "SearchContacts",
-        { query: searchQuery, id_customer: this.id_customer },
-        (error, data) => {
-            if (error) {
-                console.error("Erreur lors de la recherche des contacts :", error);
-                return;
-            }
-
-            let results = data.contacts || [];
-            let resultsHTML = results.map(contact => {
-                return `<li data-contact-id="${contact.id}" class="contact-result-item">${contact.first_name} ${contact.last_name} - ${contact.email}</li>`;
-            }).join('');
-
-            $('#contact_search_results').html(resultsHTML);
-
-            // Ajouter un événement de sélection de contact
-            $('.contact-result-item').click((e) => {
-                let contactId = $(e.currentTarget).data('contact-id');
-                $('#search_contact').val($(e.currentTarget).text()); // Remplir le champ de recherche avec le contact sélectionné
-                // Ici, vous pouvez ajouter la logique pour lier ce contact au membre
-            });
+      "Business",
+      "getDataCustomers_pro",
+      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la récupération des informations d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
         }
+      }
     );
-}
+  }
 
-// Charger la liste des services
-loadServicesForCustomer() {
+  searchMemberCustomer(DataSearch, id_customer, callback) {
     this.ajax.post(
-        "Business",
-        "GetServicesForCustomer",
-        { id_customer: this.id_customer },
-        (error, data) => {
-            if (error) {
-                console.error("Erreur lors du chargement des services :", error);
-                return;
-            }
-
-            let services = data.services || [];
-            let serviceOptionsHTML = services.map(service => {
-                return `<option value="${service.id}">${service.name}</option>`;
-            }).join('');
-
-            $('#service').html('<option value="">Sélectionner un service</option>' + serviceOptionsHTML);
+      "Business",
+      "searchMemberCustomer",
+      { DataSearch: DataSearch, id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error("Erreur lors de la recherche du contact:", error);
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
         }
+      }
     );
-}
-    removeAddressSend(id_customer,id_address,callback){
-        this.ajax.post(
-            "Business",
-            "removeAddressSend",
-            {
-                id_customer : id_customer,
-                id_address : id_address}, // Passer null ou omettre complètement l'argument
-             (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de la suppression d'addresse d'entreprise :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
-    }
-    getAdresseListCustomerDetail_pro(id_customer, callback) {
-        this.ajax.post(
-            "Business",
-            "getAdresseListCustomerDetail_pro",
-            {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
-             (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de l'ajout d'addresse d'entreprise :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
-    }
+  }
 
-    getMemberListCustomerDetail_pro(id_customer, callback){
-        this.ajax.post(
-            "Business",
-            "getMemberListCustomerDetail_pro",
-            {id_customer : id_customer}, // Passer null ou omettre complètement l'argument
-             (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de l'ajout d'addresse d'entreprise :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
-    }
-    AddMemberCustomerDetail_pro(dataJson, callback) {
-        this.ajax.post(
-            "Business",
-            "AddMemberCustomerDetail_pro",
-            { dataJson: dataJson },
-            (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de l'ajout du membre :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
-    }
-    
-    
-    AddAddressCustomerDetail_pro(dataJson, callback) {
-        this.ajax.post(
-            "Business",
-            "AddAddressCustomerDetail_pro",
-            {dataJson : dataJson}, // Passer null ou omettre complètement l'argument
-             (error, data) => {
-                if (error) {
-                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
-                    callback(null); // Passe `null` comme donnée en cas d'erreur
-                } else {
-                    callback(data); // Passe les données en cas de succès
-                }
-            }
-        );
-    }
+  removeAddressSend(id_customer, id_address, callback) {
+    this.ajax.post(
+      "Business",
+      "removeAddressSend",
+      {
+        id_customer: id_customer,
+        id_address: id_address,
+      }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la suppression d'addresse d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+  getAdresseListCustomerDetail_pro(id_customer, callback) {
+    this.ajax.post(
+      "Business",
+      "getAdresseListCustomerDetail_pro",
+      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de l'ajout d'addresse d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
 
+  getMemberListCustomerDetail_pro(id_customer, callback) {
+    this.ajax.post(
+      "Business",
+      "getMemberListCustomerDetail_pro",
+      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de l'ajout d'addresse d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+  AddMemberCustomerDetail_pro(dataJson, callback) {
+    this.ajax.post(
+      "Business",
+      "AddMemberCustomerDetail_pro",
+      { dataJson: dataJson },
+      (error, data) => {
+        if (error) {
+          console.error("Erreur lors de l'ajout du membre :", error);
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+
+  AddAddressCustomerDetail_pro(dataJson, callback) {
+    this.ajax.post(
+      "Business",
+      "AddAddressCustomerDetail_pro",
+      { dataJson: dataJson }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la récupération des type legaux d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
 }
 // Export de la classe pour utilisation dans d'autres modules
 export default Business_ClientDetail_pro;

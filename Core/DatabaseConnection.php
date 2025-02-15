@@ -97,7 +97,6 @@ class DatabaseConnection
                     // Paramètres avec type, valeur et taille (pour les BLOB par exemple)
                     $stmt->bindValue($key, $value[0], $value[1], $value[2]);
                 } else {
-                    // Valeur simple
                     $stmt->bindValue($key, $value);
                 }
             }
@@ -128,7 +127,6 @@ class DatabaseConnection
             // Pour d'autres types de requêtes (par exemple, DESCRIBE, SHOW)
             return $stmt;
         } catch (PDOException $e) {
-            // Journalisation de l'erreur
             error_log("Query failed: " . $e->getMessage());
             return false;
         }

@@ -71,6 +71,17 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'searchMemberCustomer' => [
+                'argument' => [
+                    ['DataSearch', ['type' => 'String']],
+                    ['id_customer', ['type' => 'Int']]
+                    
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
+            
 
         ];
     }
@@ -127,4 +138,11 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::AddMemberCustomerDetail_pro($dataJson);
         return new Standard_statusCode(200,[$result]);
     }
+
+    public function searchMemberCustomer(String $DataSearch, Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::searchMemberCustomer($DataSearch,$id_customer);
+        return new Standard_statusCode(200,$result);
+    }
+
 }

@@ -594,6 +594,36 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
   }
 
 
+  public static function searchMemberCustomer(String $dataSearch, Int $id_customer)
+  {
+    $intDataSearch = intval($dataSearch);
+    $sql = "SELECT 
+    bcc.Id_Business__customers_pro_contact AS id_contact,
+    bcc.firstname AS prenom,
+    bcc.lastname AS nom,
+    bcc.mail AS email,
+    bcc.phone AS telephone
+  FROM Business__customers_pro_contact AS bcc
+  INNER JOIN Business__customers_pro_contact_info AS bcpc 
+    ON bcc.Id_Business__customers_pro_contact = bcpc.Id_Business__customers_pro_contact
+  INNER JOIN Business__customers_pro AS bcp 
+    ON bcpc.Id_Business__customers_pro = bcp.Id_Business__customers_pro
+  WHERE bcp.Id_Business__customers = :Id_Business__customers AND
+  ( bcc.firstname like :dataSearch or  bcc.lastname like :dataSearch1 or bcc.mail like :dataSearch2 or bcc.phone = :dataSearch3)
+  ;";
+
+$params = [
+  ':dataSearch' => ["%$dataSearch%", PDO::PARAM_STR],
+  ':dataSearch1' => ["%$dataSearch%", PDO::PARAM_STR],
+  ':dataSearch2' => ["%$dataSearch%", PDO::PARAM_STR],
+  ':dataSearch3' => [$intDataSearch, PDO::PARAM_INT],
+  ':Id_Business__customers' => [$id_customer, PDO::PARAM_INT]
+];
+$result = DatabaseConnection::executeQuery($sql, $params);
+
+return $result;
+  }
+
   public static function createMember(array $memberData)
 {
     // SQL pour insérer un nouveau membre

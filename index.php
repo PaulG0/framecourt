@@ -22,6 +22,7 @@ if ($_ENV['DEBUG'] == 1) {
     error_reporting(E_ALL);
 }
 
+
 use Core\Router;
 use Core\ConfigUser;
 use Core\GlobalCore;
@@ -117,7 +118,7 @@ if ($isAjaxRequest) {
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
         $importNode = GlobalCore::importNodeLibraries();
 
-?>
+        ?>
         <!DOCTYPE html>
         <html lang='fr'>
 
@@ -125,7 +126,7 @@ if ($isAjaxRequest) {
             <meta charset='UTF-8'>
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
-            <script src="./node_modules/flowbite/dist/flowbite.min.js"></script>
+            <script src="node_modules/flowbite/dist/flowbite.min.js"></script>
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
             <?php echo $scriptHtml["header"]; ?>
@@ -138,9 +139,62 @@ if ($isAjaxRequest) {
             <div class="text-gray-800">
                 <main class="bodyGlobal min-h-screen text-white">
 
+
                     <?php
+                    if ($_ENV['DEBUG'] != 1) {
+                        ?>
+                        <script>
+                            (function () {
+                                function detectDevTools() {
+                                    const threshold = 160;
+                                    let widthThreshold = window.outerWidth - window.innerWidth > threshold;
+                                    let heightThreshold = window.outerHeight - window.innerHeight > threshold;
+                                    if (widthThreshold || heightThreshold) {
+                                        windows.close();
+                                        document.body.innerHTML = "";
+                                        document.head.innerHTML = "";
+
+                                        location.reload();
+                                    }
+
+                                    console.log = console.warn = console.error = console.info = () => { };
+                                    console.clear();
+
+                                    let startTime = new Date().getTime();
+                                    debugger;
+                                    let endTime = new Date().getTime();
+                                    if (endTime - startTime > 100) {
+                                        document.body.innerHTML = "";
+                                        document.head.innerHTML = "";
+                                    }
+
+                                    if(window.__REACT_DEVTOLLS_GLOBAL_HOOK__ || window.__VUE_DEVTOOLS_GLOBAL_HOOK__){
+                                        document.body.innerHTML ="accés interdit.";
+                                    }
+                                    console.profile();
+                                    console.profileEnd();
+                                   
+                                }
+                                setInterval(detectDevTools, 500);
+
+                                document.addEventListener("keydown",function(e){
+                                    if((e.ctrlKey && e.shiftKey) || (e.ctrlKey && e.key === "U") || (e.ctrlKey && e.key === "u") || (e.key === "F12") ){
+                                        e.preventDefault();
+                                    }
+                                });
+
+                                /*document.addEventListener("contextmenu",function(e){
+                                        e.preventDefault();
+                                });*/   
+                                
+})();
+                   
+
+                        </script>
+                        <?php
+                    }
                     if ($isAuthenticated) {
-                    ?>
+                        ?>
 
                         <div class="pl-64">
                             <header class="bg-gray-200 p-4 shadow-md">
@@ -175,18 +229,18 @@ if ($isAjaxRequest) {
 
 
 
-                        <?php
+                            <?php
                     }
-                        ?>
+                    ?>
 
                         <div id='body'></div>
                         <?php
                         if ($isAuthenticated) {
-                        ?>
+                            ?>
                         </div>
-                    <?php
+                        <?php
                         }
-                    ?>
+                        ?>
                 </main>
             </div>
             <script type='module'>
@@ -199,7 +253,7 @@ if ($isAjaxRequest) {
                     const ajax = new Core_Ajax(cookie['AJAX_URL']);
 
                     // Définir la fonction Logout dans le contexte global
-                    window.Logout = function() {
+                    window.Logout = function () {
                         ajax.get('Global', 'Logout', {}, (data) => {
                             location.reload(); // Rechargez la page après la déconnexion réussie
                         });
@@ -210,7 +264,7 @@ if ($isAjaxRequest) {
                     Core_Display.display();
                     <?php
                     if ($isAuthenticated) {
-                    ?>
+                        ?>
                         // Fonction asynchrone pour récupérer les données
                         function MenuListData() {
                             return new Promise((resolve, reject) => {
@@ -239,22 +293,22 @@ if ($isAjaxRequest) {
                                         subMenuHtml = `<ul class="hidden space-y-2 mt-2 sub-menu">`; // Utilisation de "hidden" pour cacher le sous-menu par défaut
                                         module['sub_level'].forEach(subMenu => {
                                             subMenuHtml += `<div  attr-Name="${module['name_public']}" attr-Page="${subMenu.name}" class="pl-4 flex items-center text-gray-600 cursor-pointer  hover:bg-gray-300  rounded"">
-                                        <i class="fa ${subMenu.icon} mr-2"></i>${subMenu.name_public}
-                                    </div>`;
+                                                    <i class="fa ${subMenu.icon} mr-2"></i>${subMenu.name_public}
+                                                </div>`;
                                         });
                                         subMenuHtml += `</ul>`;
                                     }
 
                                     // Ajouter le module principal avec une flèche indiquant la présence d'un sous-menu
                                     result_menu += `
-                <li class="relative group">
-                    <div attr-Name="${module['name_public']}" attr-Page="${module['name']}_Default" class="flex items-center justify-between cursor-pointer text-gray-600 hover:bg-gray-300 p-2 rounded">
-                        <span>${module['name_public']}</span>
-                        ${subMenuHtml ? '<i class="fas fa-chevron-right"></i>' : ''}
-                    </div>
-                    ${subMenuHtml}
-                </li>
-            `;
+                            <li class="relative group">
+                                <div attr-Name="${module['name_public']}" attr-Page="${module['name']}_Default" class="flex items-center justify-between cursor-pointer text-gray-600 hover:bg-gray-300 p-2 rounded">
+                                    <span>${module['name_public']}</span>
+                                    ${subMenuHtml ? '<i class="fas fa-chevron-right"></i>' : ''}
+                                </div>
+                                ${subMenuHtml}
+                            </li>
+                        `;
                                 }
 
                                 // Insérer le résultat dans le DOM
@@ -265,14 +319,14 @@ if ($isAjaxRequest) {
 
                                 // Ajouter un événement pour afficher le sous-menu lors du survol
                                 document.querySelectorAll('#MenuLeftGeneral li').forEach(item => {
-                                    item.addEventListener('mouseenter', function() {
+                                    item.addEventListener('mouseenter', function () {
                                         let subMenu = this.querySelector('.sub-menu');
                                         if (subMenu) {
                                             subMenu.classList.remove('hidden');
                                             subMenu.classList.add('animate-slide-in-right');
                                         }
                                     });
-                                    item.addEventListener('mouseleave', function() {
+                                    item.addEventListener('mouseleave', function () {
                                         let subMenu = this.querySelector('.sub-menu');
                                         if (subMenu) {
                                             subMenu.classList.add('hidden');
@@ -290,7 +344,7 @@ if ($isAjaxRequest) {
                         loadMenuList();
 
                         // Gérer les clics sur les éléments principaux pour afficher le contenu correspondant
-                        $('#MenuLeftGeneral').on('click', ' div', function() {
+                        $('#MenuLeftGeneral').on('click', ' div', function () {
                             let moduleName = $(this).attr('attr-Page');
                             $('#headerTitle').html($(this).attr('attr-Name'));
                             let bodyClass = new window[moduleName](container, cookie, ajax);
@@ -313,29 +367,39 @@ if ($isAjaxRequest) {
                         });
 
 
-                        $("#compagnyChoice").change(function() {
+                        $("#compagnyChoice").change(function () {
                             let value = $("#compagnyChoice option:selected").val(); // Récupère la valeur sélectionnée
                             ajax.post("Global", "CompagnyChoiceNewData", {
                                 compagny: value
-                            }, () => {});
+                            }, () => { });
                         });
 
 
 
-                    <?php
+                        <?php
                     }
                     ?>
                 });
             </script>
 
             <?php echo $scriptHtml["footer"]; ?>
+            <script>
+
+            </script>
         </body>
 
         </html>
-<?php
+        <?php
     } else {
         // Logique pour une page publique (à personnaliser selon votre cas)
         echo "Page publique non traitée.";
         exit;
     }
 }
+
+
+
+
+
+
+

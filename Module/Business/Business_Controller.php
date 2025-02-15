@@ -132,7 +132,13 @@ class Business_Controller
 
   public static function AddMemberCustomerDetail_pro($dataJson): array
   {
-    $result = Business_Request::AddMemberCustomerDetail_pro($dataJson);
+   // $result = Business_Request::AddMemberCustomerDetail_pro($dataJson);
+    //return $result;
+    return [];
+  }
+
+  public static function searchMemberCustomer(String $dataSearch, Int $id_customer):array{
+    $result = Business_Request::searchMemberCustomer($dataSearch, $id_customer);
     return $result;
   }
 }
