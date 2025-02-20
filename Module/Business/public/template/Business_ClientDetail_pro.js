@@ -82,7 +82,7 @@ export class Business_ClientDetail_pro {
     myTabs.addTab(
         "ProjectList",
         ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
-        this.tablelistMember()
+        this.tablelistProject()
       );
     myTabs.show();
 
@@ -372,6 +372,52 @@ export class Business_ClientDetail_pro {
                             <button class="btn btn-danger delete-member" attr-member="${
                               item.member_id
                             }"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `);
+      });
+    });
+
+    return tablelist;
+  }
+
+  tablelistProject(){
+    let self = this;
+    let tablelist = `
+            <button class="btn circle" id="AddMember"> Ajouter un projet</button>
+            <input type="text" class=" mt-1 width5  px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 " id="searchMemberCustomer">
+
+            <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
+                <thead>
+                    <tr class="text-white">
+                        <th class="p-3 border border-gray-300">Date creation</th>
+                        <th class="p-3 border border-gray-300">Suivi</th>
+                        <th class="p-3 border border-gray-300">Estimation</th>
+                        <th class="p-3 border border-gray-300">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="table-project-body">
+                    <!-- Les lignes seront insérées ici dynamiquement -->
+                </tbody>
+            </table>
+        `;
+
+    $(".tableprojectListCustomer").html(tablelist);
+
+    this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
+      if (!data) return;
+
+      let tbody = $("#table-member-body");
+      tbody.empty();
+
+      data.forEach((item) => {
+        tbody.append(`
+                    <tr class="bg-white hover:bg-gray-100">
+                    <td class="p-3 border border-gray-300">${item.date_creation}</td>
+                        <td class="p-3 border border-gray-300"${item.status}</td>
+                        <td class="p-3 border border-gray-300"></td>
+                        <td class="p-3 border border-gray-300 text-center">
+                            <button class="btn btn-danger delete-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `);
@@ -713,6 +759,26 @@ export class Business_ClientDetail_pro {
         if (error) {
           console.error(
             "Erreur lors de la récupération des type legaux d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+
+
+  getProjectListCustomerDetail_pro(id_customer,callback){
+    this.ajax.post(
+      "Business",
+      "getProjectListCustomerDetail_pro",
+      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de l'ajout d'addresse d'entreprise :",
             error
           );
           callback(null); // Passe `null` comme donnée en cas d'erreur

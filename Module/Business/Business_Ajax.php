@@ -5,6 +5,7 @@ namespace Module_Business;
 use Core\ConfigAjax;
 use Core\ConfigUser;
 use Standard\Standard_statusCode;
+use Standard\Standard_time;
 
 class Business_Ajax extends ConfigAjax
 {
@@ -80,7 +81,13 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-
+            'getProjectListCustomerDetail_pro' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
             
 
         ];
@@ -145,4 +152,10 @@ class Business_Ajax extends ConfigAjax
         return new Standard_statusCode(200,$result);
     }
 
+
+    public function getProjectListCustomerDetail_pro(Int $id_customer) : Standard_statusCode 
+    {
+        $result = Business_Controller::getProjectListCustomerDetail_pro($id_customer);
+        return new Standard_statusCode(200,$result);    
+    }
 }

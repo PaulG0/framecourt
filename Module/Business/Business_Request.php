@@ -915,6 +915,24 @@ public static function removeAllServicesForContact(int $contactId)
 }
 
 
+public static function getProjectListCustomerDetail_pro(Int $id_customer):array
+{
+  $sql = "SELECT 	
+  Id_Business__project,
+  date_creation,
+  status,
+  Id_Business_project_final,
+  Id_Business__customers
+FROM Business__project
+WHERE Id_Business__customers = :id_customer;";
+  $params =[
+    ':id_customers' => [$id_customer, PDO::PARAM_INT],
+  ];
+  $result = DatabaseConnection::executeQuery($sql,$params);
+  return $result;
+}
+
+
 }
 
 

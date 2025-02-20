@@ -141,4 +141,10 @@ class Business_Controller
     $result = Business_Request::searchMemberCustomer($dataSearch, $id_customer);
     return $result;
   }
+
+  public static function getProjectListCustomerDetail_pro(Int $id_customer): array
+  {
+    $result = Business_Request::getProjectListCustomerDetail_pro($id_customer);
+    return $result;
+  }
 }
