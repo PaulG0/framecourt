@@ -145,6 +145,7 @@ class Business_Controller
   public static function getProjectListCustomerDetail_pro(Int $id_customer): array
   {
     $result = Business_Request::getProjectListCustomerDetail_pro($id_customer);
+    //var_dump($result);
     return $result;
   }
 }

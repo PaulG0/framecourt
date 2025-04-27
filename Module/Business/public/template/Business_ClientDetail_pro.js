@@ -403,19 +403,19 @@ export class Business_ClientDetail_pro {
         `;
 
     $(".tableprojectListCustomer").html(tablelist);
+this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
 
-    this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
       if (!data) return;
 
-      let tbody = $("#table-member-body");
+      let tbody = $("#table-project-body");
       tbody.empty();
 
       data.forEach((item) => {
         tbody.append(`
                     <tr class="bg-white hover:bg-gray-100">
-                    <td class="p-3 border border-gray-300">${item.date_creation}</td>
-                        <td class="p-3 border border-gray-300"${item.status}</td>
-                        <td class="p-3 border border-gray-300"></td>
+                        <td class="p-3 border border-gray-300">${item.date_creation}</td>
+                        <td class="p-3 border border-gray-300">${item.status}</td>
+                        <td class="p-3 border border-gray-300">${Standard_money.format(item.estimate)}</td>
                         <td class="p-3 border border-gray-300 text-center">
                             <button class="btn btn-danger delete-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-trash"></i></button>
                         </td>
@@ -423,7 +423,6 @@ export class Business_ClientDetail_pro {
                 `);
       });
     });
-
     return tablelist;
   }
   formAddMember() {
@@ -778,7 +777,7 @@ export class Business_ClientDetail_pro {
       (error, data) => {
         if (error) {
           console.error(
-            "Erreur lors de l'ajout d'addresse d'entreprise :",
+            "Erreur lors de l'acces au projet d'entreprise :",
             error
           );
           callback(null); // Passe `null` comme donnée en cas d'erreur

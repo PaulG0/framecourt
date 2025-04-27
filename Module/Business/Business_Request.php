@@ -917,16 +917,20 @@ public static function removeAllServicesForContact(int $contactId)
 
 public static function getProjectListCustomerDetail_pro(Int $id_customer):array
 {
-  $sql = "SELECT 	
-  Id_Business__project,
-  date_creation,
-  status,
-  Id_Business_project_final,
-  Id_Business__customers
-FROM Business__project
-WHERE Id_Business__customers = :id_customer;";
+  $sql = "SELECT 
+  p.Id_Business__project,
+  p.date_creation,
+  p.status,
+  p.Id_Business_project_final,
+  p.Id_Business__customers,
+  COALESCE(SUM(bt.price * pp.quantity), 0) AS estimate
+FROM Business__project p
+LEFT JOIN Business__project_product pp ON p.Id_Business__project = pp.Id_Business__project
+LEFT JOIN Business__product_tier bt ON pp.Id_Business__product_tier = bt.Id_Business__product_tier
+WHERE p.Id_Business__customers = :id_customer
+";
   $params =[
-    ':id_customers' => [$id_customer, PDO::PARAM_INT],
+    ':id_customer' => [$id_customer, PDO::PARAM_INT],
   ];
   $result = DatabaseConnection::executeQuery($sql,$params);
   return $result;

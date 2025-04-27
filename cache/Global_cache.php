@@ -22,7 +22,8 @@ return [
         'Script/Core_Ajax.js',
         'Script/Core_Data.js',
         'Script/Core_Form.js',
-        'Script/Standard/Standard_time.js'
+        'Script/Standard/Standard_time.js',
+        'Script/Standard/Standard_money.js'
     ],
     'document' => [],
     'body' => [
