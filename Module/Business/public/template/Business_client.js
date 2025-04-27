@@ -57,6 +57,8 @@ export class Business_client {
             self.loadData(value);
         });
 
+        
+
         $('#addCustomerClient').click(function () {
             // Crée le formulaire de base
             let form = self.formAddCustomer($("#typeCustomer").val());
@@ -133,8 +135,9 @@ export class Business_client {
         });
 
         $('#CustomerList').on("click", '.viewDetailCustomersPro',function () {
+            let id_customer_pro = $(this).attr("attr-data_pro")
             let idCustomer = $(this).attr("attr-data");
-            let newbodyClass = new Business_ClientDetail_pro(self.container,self.cookie, self.ajax,idCustomer);
+            let newbodyClass = new Business_ClientDetail_pro(self.container,self.cookie, self.ajax,idCustomer,id_customer_pro);
             Core_Display.initialize(newbodyClass);
             Core_Display.display();
         })
@@ -519,13 +522,13 @@ export class Business_client {
             data.forEach((client) => {
                 if (client.pro_name && (type == "all" || type == "pro")) {
 
-                    //console.log(client);
+                    console.log(client);
                     finalContent += `<tr>
                     <td>${client.pro_name}</td>
                     <td>pro</td>
                     <td>
                         <button class="btn circle editCustomerClient" attr-data='${JSON.stringify(client)}'  attr-type="pro"><i class="fa-solid fa-user-pen black"></i></button>\
-                        <button class="btn circle viewDetailCustomersPro" attr-data='${client.Id_Business__customers}'  attr-type="pro"><i class="fa-solid fa-magnifying-glass "></i></button>\
+                        <button class="btn circle viewDetailCustomersPro" attr-data_pro='${client.id_customer_pro}' attr-data='${client.Id_Business__customers}'  attr-type="pro"><i class="fa-solid fa-magnifying-glass "></i></button>\
                     
                         </td>
                 </tr>`;

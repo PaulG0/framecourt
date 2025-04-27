@@ -1,11 +1,12 @@
 /* Use Strict */
 
 export class Business_ClientDetail_pro {
-  constructor(container, cookie, ajax, id_customer) {
+  constructor(container, cookie, ajax, id_customer, id_customer_pro) {
     this.container = container;
     this.cookie = cookie;
     this.ajax = ajax;
     this.id_customer = id_customer;
+    this.id_customer_pro = id_customer_pro;
   }
 
   // Initialisation de la classe
@@ -201,6 +202,15 @@ export class Business_ClientDetail_pro {
       ]);
 
       windowAdded.show();
+      self.getListServiceProCustomers_pro(self.id_customer_pro,(data)=>{
+        let content =""
+        data.forEach((item) => {
+          content+=`<option value='${item.Id_service_pro}'>${item.name}</option>`;
+
+        });
+        $(".service").html(content);
+
+      })
     });
 
     // Supprimer un membre
@@ -532,6 +542,7 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
       formDataToJson[name] = value;
     });
     formDataToJson["id_customer"] = this.id_customer;
+    formDataToJson["id_customer_pro"] = this.id_customer_pro;
 
     formDataToJson = JSON.stringify(formDataToJson);
     this.AddMemberCustomerDetail_pro(formDataToJson, (data) => {
@@ -778,6 +789,26 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
         if (error) {
           console.error(
             "Erreur lors de l'acces au projet d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+
+
+  getListServiceProCustomers_pro(id_customer,callback){
+    this.ajax.post(
+      "Business",
+      "getListServiceProCustomers_pro",
+      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de l'acces au service d'entreprise :",
             error
           );
           callback(null); // Passe `null` comme donnée en cas d'erreur

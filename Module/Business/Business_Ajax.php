@@ -50,6 +50,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'AddMemberCustomerDetail_pro' => [
+                'argument' => [
+                    ['dataJson', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            
             'AddAddressCustomerDetail_pro' => [
                 'argument' => [
                     ['dataJson', ['type' => 'String']]
@@ -88,6 +96,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'getListServiceProCustomers_pro' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            
             
 
         ];
@@ -157,5 +173,10 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::getProjectListCustomerDetail_pro($id_customer);
         return new Standard_statusCode(200,$result);    
+    }
+    public function getListServiceProCustomers_pro(Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::getListServiceProCustomers_pro($id_customer);
+        return new Standard_statusCode(200,$result);
     }
 }

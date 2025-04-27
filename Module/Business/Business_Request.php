@@ -20,6 +20,7 @@ class Business_Request
     bcp.phone,
     bcp.birthday,
     bccp.name AS pro_name,
+    bccp.Id_Business__customers_pro AS id_customer_pro,
     bccp.vat_number,
     bccp.siret,
     bccp.siren,
@@ -934,6 +935,101 @@ WHERE p.Id_Business__customers = :id_customer
   ];
   $result = DatabaseConnection::executeQuery($sql,$params);
   return $result;
+}
+
+public static function getListServiceProCustomers_pro(Int $id_customer){
+  $sql = "SELECT 
+  Id_service_pro,
+  name
+  FROM Business__service_pro
+  WHERE
+  Id_Business__customers_pro = :id_customer
+  ";
+  $params =[
+    ':id_customer' => [$id_customer, PDO::PARAM_INT],
+  ];
+  $result = DatabaseConnection::executeQuery($sql,$params);
+
+  return $result;
+}
+public static function AddMemberCustomerDetail_pro($dataJson)
+{
+  $contactId=0;
+    // 1. Vérifier si un contact existe déjà par l'email
+    $sqlCheck = "SELECT Id_Business__customers_pro_contact 
+                 FROM Business__customers_pro_contact 
+                 WHERE mail = :mail
+                 LIMIT 1";
+
+    $paramsCheck = [
+        ':mail' => [$dataJson['email'], PDO::PARAM_STR],
+    ];
+
+    $existingContact = DatabaseConnection::executeQuery($sqlCheck, $paramsCheck);
+    if ($existingContact[0]['Id_Business__customers_pro_contact']) {
+        // Le contact existe déjà, on récupère son ID
+        $contactId = $existingContact[0]['Id_Business__customers_pro_contact'];
+
+    } else {
+        // 2. Insérer le nouveau contact
+        $sqlInsertContact = "INSERT INTO Business__customers_pro_contact (
+                                firstname,
+                                lastname,
+                                mail,
+                                phone
+                             ) VALUES (
+                                :firstname,
+                                :lastname,
+                                :mail,
+                                :phone
+                             )";
+
+        $paramsInsert = [
+            ':firstname' => [$dataJson['first_name'], PDO::PARAM_STR],
+            ':lastname'  => [$dataJson['last_name'], PDO::PARAM_STR],
+            ':mail'      => [$dataJson['email'], PDO::PARAM_STR],
+            ':phone'     => [$dataJson['phone'], PDO::PARAM_INT],
+        ];
+
+        $insertResult = DatabaseConnection::executeQuery($sqlInsertContact, $paramsInsert);
+        // Récupérer l'ID du dernier insert
+        $contactId = DatabaseConnection::getLastInsertId();
+   
+    }
+    // 3. Lier le contact au service pro
+    $sqlLinkService = "INSERT INTO Business__service_customers_pro (
+                          Id_Business__customers_pro_contact,
+                          Id_service_pro
+                       ) VALUES (
+                          :contact_id,
+                          :service_pro_id
+                       )";
+
+    $paramsService = [
+        ':contact_id'     => [$contactId, PDO::PARAM_INT],
+        ':service_pro_id' => [$dataJson['service'], PDO::PARAM_INT],
+    ];
+
+    $linkServiceResult = DatabaseConnection::executeQuery($sqlLinkService, $paramsService);
+
+    // 4. Lier le contact au customer pro
+    $sqlLinkCustomerPro = "INSERT INTO Business__customers_pro_contact_info (
+                              Id_Business__customers_pro,
+                              Id_Business__customers_pro_contact
+                           ) VALUES (
+                              :customer_pro_id,
+                              :contact_id
+                           )";
+
+    $paramsCustomerPro = [
+        ':customer_pro_id' => [$dataJson['id_customer_pro'], PDO::PARAM_INT],
+        ':contact_id'      => [$contactId, PDO::PARAM_INT],
+    ];
+
+    $linkCustomerProResult = DatabaseConnection::executeQuery($sqlLinkCustomerPro, $paramsCustomerPro);
+
+    // Retourner le succès global
+    return $linkServiceResult && $linkCustomerProResult;
 }
 
 
