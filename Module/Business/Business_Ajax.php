@@ -73,6 +73,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'removeMemberSend' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']],
+                    ['id_member', ['type' => 'Int']]
+                ], // Aucun argument requis
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
             'getMemberListCustomerDetail_pro' => [
                 'argument' => [
                     ['id_customer', ['type' => 'Int']]
@@ -146,11 +154,17 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::AddAddressCustomerDetail_pro($dataJson);
         return new Standard_statusCode(200,[$result]);
     }
-    public function removeAddressSend(Int $id_customer, Int $id_address){
+    public function removeAddressSend(Int $id_customer, Int $id_address): Standard_statuscode
+    {
         Business_Controller::removeAddressSend($id_customer,$id_address);
         return new Standard_statusCode(200);
     }
-
+    public function removeMemberSend(Int $id_customer, Int $id_member): Standard_statusCode
+    {
+        Business_Controller::removeMemberSend($id_customer,$id_member);
+        return new Standard_statusCode(200);
+    }
+    
     public function getMemberListCustomerDetail_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getMemberListCustomerDetail_pro($id_customer);

@@ -110,17 +110,8 @@ class Business_Controller
     return $result;
   }
 
-  public static function removeAddressSend(int $id_customer, int $id_address)
-  {
 
-    $nbCustomerAddress = Business_Request::checkAddressLinkedClients($id_address, $id_customer);
-
-
-    Business_Request::unlinkCustomerAddress($id_customer, $id_address);
-    if ($nbCustomerAddress == 0) {
-      Business_Request::removeAddress($id_address);
-    }
-  }
+  
 
 
 
@@ -154,5 +145,40 @@ class Business_Controller
     $result = Business_Request::getListServiceProCustomers_pro($id_customer);
     return $result;
 
+  }
+
+
+  public static function removeMemberSend(int $id_customer, int $id_member)
+  {
+      // 1. Supprimer le lien
+      $deleteLinkResult = Business_Request::unlinkCustomerProContact($id_customer, $id_member);
+  
+      // 2. Vérifier s'il reste d'autres liens
+      $linkCountResult = Business_Request::countLinksForContact($id_member);
+      if ($linkCountResult && $linkCountResult[0]['link_count'] == 0) {
+          // 3. S'il n'y a plus de liens, supprimer complètement le contact
+          $deleteContactResult = Business_Request::deleteCustomerProContact($id_member);
+          return $deleteLinkResult && $deleteContactResult;
+      }
+  
+      return $deleteLinkResult;
+  }
+  
+
+  public static function removeAddressSend(int $id_customer, int $id_address)
+  {
+      // 1. Supprimer le lien entre l'adresse et le customer pro
+      $deleteLinkResult = Business_Request::unlinkCustomerProAddress($id_customer, $id_address);
+  
+      // 2. Vérifier s'il reste d'autres liens
+      $linkCountResult = Business_Request::countLinksForAddress($id_address);
+  
+      if ($linkCountResult && $linkCountResult['link_count'] == 0) {
+          // 3. S'il n'y a plus de liens, supprimer complètement l'adresse
+          $deleteAddressResult = Business_Request::deleteCustomerProAddress($id_address);
+          return $deleteLinkResult && $deleteAddressResult;
+      }
+  
+      return $deleteLinkResult;
   }
 }

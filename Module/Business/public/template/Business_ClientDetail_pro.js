@@ -216,7 +216,6 @@ export class Business_ClientDetail_pro {
     // Supprimer un membre
     $("#table-member-body").on("click", ".delete-member", (e) => {
       let id_member = $(e.currentTarget).attr("attr-member");
-
       let windowsremove = new Module_popup_warning(
         "Supprimer le membre",
         "<p>Êtes-vous sûr de vouloir supprimer ce membre ? Cette action est irréversible.</p>"
@@ -236,7 +235,7 @@ export class Business_ClientDetail_pro {
           label: "Confirmer",
           classes: ["btn", "success"],
           onClick: () => {
-            self.removeMemberSend(self.id_customer, id_member, (data) => {});
+            self.removeMemberSend(self.id_customer_pro, id_member, (data) => {});
             self.loadData(); // Recharger les données après la suppression
             windowsremove.remove(); // Fermer la popup
           },
@@ -264,6 +263,9 @@ export class Business_ClientDetail_pro {
       $("#default_address").html(data.default_address);
       $("#default_additional_address").html(data.default_additional_address);
       self.tableAdresseCustomer();
+      self.tablelistMember();
+      self.tablelistProject();
+
     });
   }
   tableAdresseCustomer() {
@@ -324,7 +326,7 @@ export class Business_ClientDetail_pro {
                         ${
                           item.is_default
                             ? ""
-                            : '<button class="btn btn-danger delete-address" attr-address="${item.address_id}" ><i class="fa-solid fa-trash"></i></button>'
+                            : `<button class="btn btn-danger delete-address" attr-address="`+item.address_id+`" ><i class="fa-solid fa-trash"></i></button>`
                         }
                             
                         </td>
@@ -380,7 +382,7 @@ export class Business_ClientDetail_pro {
                         }</td>
                         <td class="p-3 border border-gray-300 text-center">
                             <button class="btn btn-danger delete-member" attr-member="${
-                              item.member_id
+                              item.id_contact
                             }"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
@@ -693,6 +695,28 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
       {
         id_customer: id_customer,
         id_address: id_address,
+      }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la suppression d'addresse d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+
+  removeMemberSend(id_customer, id_member, callback) {
+    this.ajax.post(
+      "Business",
+      "removeMemberSend",
+      {
+        id_customer: id_customer,
+        id_member: id_member,
       }, // Passer null ou omettre complètement l'argument
       (error, data) => {
         if (error) {
