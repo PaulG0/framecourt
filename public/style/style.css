@@ -2248,10 +2248,10 @@ input:checked + .toggle-bg {
 }
 
 .btn.random{
-  border-top-left-radius:60px;
-  border-top-right-radius:70px;
-  border-bottom-right-radius:100px;
-  border-bottom-left-radius:100px;
+  border-top-left-radius:20px;
+  border-top-right-radius:100px;
+  border-bottom-right-radius:40px;
+  border-bottom-left-radius:60px;
   background-color:#1A3F94
 }
 

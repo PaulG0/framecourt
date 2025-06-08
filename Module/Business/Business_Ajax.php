@@ -57,8 +57,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            
             'AddAddressCustomerDetail_pro' => [
+                'argument' => [
+                    ['dataJson', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'AddProjectCustomer' => [
                 'argument' => [
                     ['dataJson', ['type' => 'String']]
                 ],
@@ -81,6 +87,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'removeProjectSend' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']]
+                ], // Aucun argument requis
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            
             'getMemberListCustomerDetail_pro' => [
                 'argument' => [
                     ['id_customer', ['type' => 'Int']]
@@ -154,6 +168,13 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::AddAddressCustomerDetail_pro($dataJson);
         return new Standard_statusCode(200,[$result]);
     }
+
+    public function AddProjectCustomer($dataJson): Standard_statusCode
+    {
+        $result = Business_Controller::AddProjectCustomer($dataJson);
+        return new Standard_statusCode(200,[$result]);
+    }
+    
     public function removeAddressSend(Int $id_customer, Int $id_address): Standard_statuscode
     {
         Business_Controller::removeAddressSend($id_customer,$id_address);
@@ -164,6 +185,12 @@ class Business_Ajax extends ConfigAjax
         Business_Controller::removeMemberSend($id_customer,$id_member);
         return new Standard_statusCode(200);
     }
+    public function removeProjectSend(Int $id_project): Standard_statusCode
+    {
+        Business_Controller::removeProjectSend($id_project);
+        return new Standard_statusCode(200);
+    }
+
     
     public function getMemberListCustomerDetail_pro(Int $id_customer): Standard_statusCode
     {

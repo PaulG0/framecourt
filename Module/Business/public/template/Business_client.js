@@ -522,7 +522,6 @@ export class Business_client {
             data.forEach((client) => {
                 if (client.pro_name && (type == "all" || type == "pro")) {
 
-                    console.log(client);
                     finalContent += `<tr>
                     <td>${client.pro_name}</td>
                     <td>pro</td>

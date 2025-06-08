@@ -918,6 +918,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
   public static function getProjectListCustomerDetail_pro(Int $id_customer): array
   {
     $sql = "SELECT 
+  p.name,
   p.Id_Business__project,
   p.date_creation,
   p.status,
@@ -1116,6 +1117,187 @@ public static function deleteCustomerProAddress(int $addressId)
 
     return DatabaseConnection::executeQuery($sql, $params);
 }
+
+public static function unlinkProjectFromCustomer(int $projectId)
+{
+    $sql = "UPDATE Business__project 
+            SET Id_Business__customers = NULL 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+ 
+    $result = DatabaseConnection::executeQuery($sql, $params);
+    return true;
+}
+
+
+public static function countProjectsForCustomerByProjectId(int $projectId): int
+{
+    $sql = "SELECT Id_Business__customers FROM Business__project 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+
+    $project = DatabaseConnection::executeQuery($sql, $params, 'fetch');
+    if (!$project || empty($project['Id_Business__customers'])) {
+        return 0;
+    }
+
+    $sqlCount = "SELECT COUNT(*) AS project_count 
+                 FROM Business__project 
+                 WHERE Id_Business__customers = :customer_id";
+
+    $paramsCount = [
+        ':customer_id' => [$project['Id_Business__customers'], PDO::PARAM_INT],
+    ];
+
+    $result = DatabaseConnection::executeQuery($sqlCount, $paramsCount, 'fetch');
+    return (int)($result['project_count'] ?? 0);
+}
+
+
+public static function deleteOffersByProject(int $projectId)
+{
+    $sql = "DELETE FROM Business__offer 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params);
+}
+
+
+
+public static function getProductTiersByProject(int $projectId): array
+{
+    $sql = "SELECT Id_Business__product_tier 
+            FROM Business__project_product 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params, 'fetchAll') ?? [];
+}
+
+
+public static function deleteProjectProducts(int $projectId)
+{
+    $sql = "DELETE FROM Business__project_product 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params);
+}
+
+
+public static function isProductTierStillUsed(int $productTierId): bool
+{
+    // Vérification dans Business__project_product
+    $sql1 = "SELECT COUNT(*) AS count_project 
+             FROM Business__project_product 
+             WHERE Id_Business__product_tier = :tier_id";
+
+    $params = [
+        ':tier_id' => [$productTierId, PDO::PARAM_INT],
+    ];
+
+    $count1 = DatabaseConnection::executeQuery($sql1, $params, 'fetch');
+
+    // Vérification dans Business__product_offer
+    $sql2 = "SELECT COUNT(*) AS count_offer 
+             FROM Business__product_offer 
+             WHERE Id_Business__product_tier = :tier_id";
+
+    $count2 = DatabaseConnection::executeQuery($sql2, $params, 'fetch');
+
+    return ($count1['count_project'] ?? 0) > 0 || ($count2['count_offer'] ?? 0) > 0;
+}
+
+
+public static function deleteProductTier(int $productTierId)
+{
+    $sql = "DELETE FROM Business__product_tier 
+            WHERE Id_Business__product_tier = :tier_id";
+
+    $params = [
+        ':tier_id' => [$productTierId, PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params);
+}
+
+
+
+
+public static function deleteProject(int $projectId)
+{
+    $sql = "DELETE FROM Business__project 
+            WHERE Id_Business__project = :project_id";
+
+    $params = [
+        ':project_id' => [$projectId, PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params);
+}
+
+
+
+
+
+public static function checkExistingCustomerProject($customerId, $dateCreation, $name)
+{
+    $sql = "SELECT Id_Business__project 
+            FROM Business__project 
+            WHERE Id_Business__customers = :customer_id 
+              AND date_creation = :date_creation 
+              AND name = :name 
+            LIMIT 1";
+
+    $params = [
+        ':customer_id'    => [$customerId, PDO::PARAM_INT],
+        ':date_creation'  => [$dateCreation, PDO::PARAM_STR],
+        ':name'         => [$name, PDO::PARAM_STR],
+    ];
+
+    $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
+
+    return $result['Id_Business__project'] ?? null;
+}
+
+public static function createProject($customerId, $dateCreation, $name)
+{
+    $sql = "INSERT INTO Business__project (Id_Business__customers, date_creation, name, status)
+            VALUES (:customer_id, :date_creation, :name, 1)";
+
+    $params = [
+        ':customer_id'    => [$customerId, PDO::PARAM_INT],
+        ':date_creation'  => [$dateCreation, PDO::PARAM_STR],
+        ':name'         => [$name, PDO::PARAM_STR],
+    ];
+
+    $success = DatabaseConnection::executeQuery($sql, $params);
+    return $success ? DatabaseConnection::getLastInsertId() : null;
+}
+
+
+
+
+
+
+
+
 
 
 

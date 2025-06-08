@@ -13,9 +13,9 @@
     "build:dev": "npm run build:scss:dev & npm run build:css:watch",
     "build:prod": "npm run build:scss && npm run build:css",
     "db:export:dev": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/dev.sql",
-  "db:export:prod": "mysqldump -h 127.0.0.1 -uadmin -padmin --no-data framecourt > ./database/prod.sql",
-  "db:save": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/save.sql",
-  "export:global": "npm run db:export:prod && npm run db:export:dev"
+    "db:export:prod": "mysqldump -h 127.0.0.1 -uadmin -padmin --no-data framecourt > ./database/prod.sql",
+    "db:save": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/save.sql",
+    "export:global": "npm run db:export:prod && npm run db:export:dev"
   },
   "keywords": [],
   "author": "",

@@ -181,4 +181,72 @@ class Business_Controller
   
       return $deleteLinkResult;
   }
+
+
+  public static function removeProjectSend(int $idProject)
+{
+    // 1. Supprimer les offres liées au projet
+    $deleteOffers = Business_Request::deleteOffersByProject($idProject);
+
+    // 2. Récupérer les product_tier liés au projet
+    $productTiers = Business_Request::getProductTiersByProject($idProject);
+
+    // 3. Supprimer les liaisons project ↔ produits
+    $deleteProjectProducts = Business_Request::deleteProjectProducts($idProject);
+
+    // 4. Pour chaque product_tier, vérifier s’il est encore utilisé ailleurs et le supprimer s’il est orphelin
+    $deletedTiers = true;
+    foreach ($productTiers as $tier) {
+        $tierId = $tier['Id_Business__product_tier'];
+        $stillUsed = Business_Request::isProductTierStillUsed($tierId);
+        if (!$stillUsed) {
+            $deletedTiers = $deletedTiers && Business_Request::deleteProductTier($tierId);
+        }
+    }
+
+    // 5. Supprimer enfin le projet
+    $deleteProject = Business_Request::deleteProject($idProject);
+
+    return $deleteOffers && $deleteProjectProducts && $deletedTiers && $deleteProject;
+}
+
+  
+public static function AddProjectCustomer($dataJson)
+{
+    $jsondata = json_decode($dataJson, true);
+
+    if (!isset($jsondata['id_customer']) || !isset($jsondata['date_creation_project']) || !isset($jsondata['Name_project'])) {
+        return ['success' => false, 'message' => 'Données incomplètes.'];
+    }
+
+    // Vérifier si un projet similaire existe déjà pour ce client
+    $existingProjectId = Business_Request::checkExistingCustomerProject(
+        $jsondata['id_customer'],
+        $jsondata['date_creation_project'],
+        $jsondata['Name_project']
+    );
+
+    if ($existingProjectId) {
+        return ['success' => true, 'project_id' => $existingProjectId, 'message' => 'Projet déjà existant.'];
+    }
+
+    // Création du projet
+    $projectId = Business_Request::createProject(
+        $jsondata['id_customer'],
+        $jsondata['date_creation_project'],
+        $jsondata['Name_project']
+    );
+
+    return [
+        'success' => (bool)$projectId,
+        'project_id' => $projectId,
+        'message' => $projectId ? 'Projet créé.' : 'Erreur lors de la création.'
+    ];
+}
+
+  
+
+  
+
+
 }

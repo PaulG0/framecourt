@@ -77,9 +77,7 @@ export class Business_ClientDetail_pro {
       "ContactList",
       ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre',
       this.tablelistMember()
-    );
-
-    
+    );    
     myTabs.addTab(
         "ProjectList",
         ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
@@ -118,6 +116,39 @@ export class Business_ClientDetail_pro {
       windowAdded.show();
     });
 
+
+    $("#AddProject").click((e) => {
+      let form = self.formAddProject();
+      let windowAdded = new Module_popup("Ajouter un projet ", form);
+      windowAdded.width("width10");
+
+      // Ajouter des boutons au footer
+      windowAdded.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowAdded.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            let form = $("#customer-form-add-project");
+            let result = self.validFormProject(form);
+            if (result != false) {
+              self.loadData();
+              windowAdded.remove(); // Fermer la popup
+            }
+          },
+        },
+      ]);
+
+      windowAdded.show();
+    });
+
+    
     $("#table-address-body").on("click", ".delete-address", (e) => {
       let id_address = $(e.currentTarget).attr("attr-address");
 
@@ -244,6 +275,38 @@ export class Business_ClientDetail_pro {
 
       windowsremove.show();
     });
+    $("#table-project-body").on("click", ".delete-project", (e) => {
+      let id_project = $(e.currentTarget).attr("attr-project");
+      let windowsremove = new Module_popup_warning(
+        "Supprimer le projet",
+        "<p>Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.</p>"
+      );
+      windowsremove.width("width8");
+
+      // Ajouter des boutons au footer
+      windowsremove.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            self.removeProjectSend(id_project, (data) => {});
+            self.loadData(); // Recharger les données après la suppression
+            windowsremove.remove(); // Fermer la popup
+          },
+        },
+      ]);
+
+      windowsremove.show();
+    });
+
+    
   }
 
   // Charger les données si nécessaire
@@ -396,12 +459,11 @@ export class Business_ClientDetail_pro {
   tablelistProject(){
     let self = this;
     let tablelist = `
-            <button class="btn circle" id="AddMember"> Ajouter un projet</button>
-            <input type="text" class=" mt-1 width5  px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 " id="searchMemberCustomer">
-
+            <button class="btn circle" id="AddProject"> Ajouter un projet</button>
             <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
                 <thead>
                     <tr class="text-white">
+                        <th class="p-3 border border-gray-300">Nom / Référence</th>
                         <th class="p-3 border border-gray-300">Date creation</th>
                         <th class="p-3 border border-gray-300">Suivi</th>
                         <th class="p-3 border border-gray-300">Estimation</th>
@@ -425,6 +487,7 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
       data.forEach((item) => {
         tbody.append(`
                     <tr class="bg-white hover:bg-gray-100">
+                        <td class="p-3 border border-gray-300">${item.name}</td>
                         <td class="p-3 border border-gray-300">${item.date_creation}</td>
                         <td class="p-3 border border-gray-300">${item.status}</td>
                         <td class="p-3 border border-gray-300">${Standard_money.format(item.estimate)}</td>
@@ -553,6 +616,66 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
 
     return true;
   }
+  formAddProject() {
+    return `
+      <form id="customer-form-add-project" class="customer-form-add-project space-y-4">
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label for="date_creation_project" class="block text-sm font-medium text-gray-700">Date de création</label>
+            <input type="date" id="date_creation_project" name="date_creation_project" class="date_creation_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <label for="Name_project" class="block text-sm font-medium text-gray-700">Statut</label>
+            <input type="text" id="Name_project" name="Name_project" placeholder="EX: NEW" class="Name_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+          </div>
+        </div>
+      </form>
+    `;
+  }
+  validFormProject(formData) {
+    let isValid = true;
+    let errorMessages = [];
+    let date_creation = formData.find(".date_creation_project").val().trim();
+    let name = formData.find(".Name_project").val().trim();
+  
+    if (!date_creation) {
+      isValid = false;
+      errorMessages.push("La date de création est obligatoire.");
+    }
+  
+    if (!name) {
+      isValid = false;
+      errorMessages.push("Le statut est obligatoire.");
+    } else if (name.length < 1) {
+      isValid = false;
+      errorMessages.push("Le nom doit contenir minimum 2 caractères.");
+    }
+  
+    if (!isValid) {
+      let errorPopup = new Module_popup_error(
+        "Validation échouée",
+        errorMessages.join("<br>")
+      );
+      errorPopup.show();
+      console.warn("Validation échouée:", errorMessages);
+      return false;
+    }
+  
+    // Construction du JSON à envoyer
+    let formDataToJson = {};
+    formData.serializeArray().forEach(({ name, value }) => {
+      formDataToJson[name] = value;
+    });
+  
+    formDataToJson["id_customer"] = this.id_customer;
+  
+    this.AddProjectCustomer(JSON.stringify(formDataToJson), (data) => {
+      // Action post-soumission (rafraîchissement, message, etc.)
+    });
+  
+    return true;
+  }
+  
 
   formAddAdresse() {
     return `\
@@ -731,6 +854,27 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
       }
     );
   }
+
+  removeProjectSend(id_project, callback){
+    this.ajax.post(
+      "Business",
+      "removeProjectSend",
+      {
+        id_project: id_project,
+      }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la suppression du projet :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
   getAdresseListCustomerDetail_pro(id_customer, callback) {
     this.ajax.post(
       "Business",
@@ -803,6 +947,25 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
     );
   }
 
+  AddProjectCustomer(dataJson, callback) {
+    this.ajax.post(
+      "Business",
+      "AddProjectCustomer",
+      { dataJson: dataJson }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la récupération des type legaux d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+  
 
   getProjectListCustomerDetail_pro(id_customer,callback){
     this.ajax.post(
