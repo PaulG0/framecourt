@@ -27,7 +27,7 @@ export class Business_Default {
     bindEvents() {
         let myTabs = new Module_Tab($('.tabTest'));
         myTabs.addTab('tab1', ' <i class="fa-solid fa-person"></i> Tab 1', '<p>Contenu du premier onglet</p>');
-        myTabs.addTab('tab2', ' <i class="fa-solid fa-person"></i> Tab 2', '<p>Contenu du second onglet</p>');
+        myTabs.addTabClass('tab2', ' <i class="fa-solid fa-person"></i> Tab 2', new Global_Default(null,this.cookie ,this.ajax));
         myTabs.show();
 
 
