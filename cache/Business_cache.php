@@ -10,7 +10,10 @@ return [
 
         'Module/Business/public/template/Business_Default.js',
         'Module/Business/public/template/Business_client.js',
-        'Module/Business/public/template/Business_ClientDetail_pro.js'
+        'Module/Business/public/template/Business_ClientDetail_pro.js',
+        'Module/Business/public/template/Business_ClientDetail_pro_project.js',
+        'Module/Business/public/template/Business_ClientDetail_pro_MemberList.js',
+        'Module/Business/public/template/Business_ClientDetail_pro_Address.js',
     ],
     'widget' => [],
 ];
