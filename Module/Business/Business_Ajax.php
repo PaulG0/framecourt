@@ -125,9 +125,40 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            
-            
+            'getProjectDetailById' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'createProductAndLinkToProject' => [
+                'argument' => [
+                    ['productData', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'createProductTierAndLinkToProject' => [
+                'argument' => [
+                    ['productData', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
+            'getProductListByProject' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            
+            
+            
+            
+            
         ];
     }
 
@@ -220,4 +251,27 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::getListServiceProCustomers_pro($id_customer);
         return new Standard_statusCode(200,$result);
     }
+    public function getProjectDetailById(Int $id_project): Standard_statusCode
+    {
+        $result = Business_Controller::getProjectDetailById($id_project);
+        return new Standard_statusCode(200,$result);
+    }
+
+    public function createProductAndLinkToProject($productData): Standard_statusCode
+    {
+        $result = Business_Controller::createProductAndLinkToProject($productData);
+        return new Standard_statusCode(200, $result);
+    }
+    public function createProductTierAndLinkToProject($productData): Standard_statusCode
+    {
+        $result = Business_Controller::createProductTierOnlyAndLinkToProject($productData);
+        return new Standard_statusCode(200, $result);
+    }
+    
+    public function getProductListByProject(Int $id_project): Standard_statusCode
+    {
+        $result = Business_Controller::getProductListByProject($id_project);
+        return new Standard_statusCode(200,$result);
+    }
+
 }

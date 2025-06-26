@@ -28,9 +28,9 @@
     "flowbite": "^2.5.2",
     "jquery": "^3.7.1",
     "postcss-scss": "^4.0.9",
-    "tailwindcss": "^3.4.14"
+    "tailwindcss": "^3.4.17"
   },
   "devDependencies": {
-    "sass": "^1.80.4"
+    "sass": "^1.89.2"
   }
 }

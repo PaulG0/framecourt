@@ -110,11 +110,6 @@ class Business_Controller
     return $result;
   }
 
-
-  
-
-
-
   public static function getMemberListCustomerDetail_pro(int $id_customer): array
   {
     $result = Business_Request::getMemberListCustomerDetail_pro($id_customer);
@@ -125,7 +120,6 @@ class Business_Controller
   {
     $dataJson = json_decode($dataJson,true);
   $result = Business_Request::AddMemberCustomerDetail_pro($dataJson);
-    //return $result;
     return [];
   }
 
@@ -137,7 +131,6 @@ class Business_Controller
   public static function getProjectListCustomerDetail_pro(Int $id_customer): array
   {
     $result = Business_Request::getProjectListCustomerDetail_pro($id_customer);
-    //var_dump($result);
     return $result;
   }
   public static function getListServiceProCustomers_pro (Int $id_customer) : array
@@ -245,8 +238,141 @@ public static function AddProjectCustomer($dataJson)
 }
 
   
+public static function getProjectDetailById(int $id_project): array
+{
+  $result = Business_Request::getProjectDetailById($id_project);
+  return $result;
+}
 
-  
 
+public static function createProductAndLinkToProject(String $productData): array
+{
+  $productData = json_decode($productData, true);
+  var_dump($productData);
+    // Vérification des clés requises
+    $requiredKeys = [
+        'name', 'reference', 'price_ht', 'quantity',
+        'Id_Business__product_type_quantity', 'Id_Business__vat', 'Id_Business__project'
+    ];
+
+    foreach ($requiredKeys as $key) {
+        if (!isset($productData[$key])) {
+            return ['success' => false, 'message' => "Clé manquante : $key"];
+        }
+    }
+
+    // Création du produit (table Business__product)
+    $productId = Business_Request::createProduct(
+        $productData['name'],
+        $productData['reference'],
+        floatval($productData['price_ht']),
+        $productData['description'] ?? 'No Desc',
+        intval($productData['Id_Business__vat']),
+        intval($productData['Id_Business__product_type_quantity'])
+    );
+
+    if (!$productId) {
+        return ['success' => false, 'message' => 'Erreur lors de la création du produit.'];
+    }
+
+    // Création du tier (table Business__product_tier)
+    $tierId = Business_Request::createProductTier(
+        $productId,
+        floatval($productData['price_ht']),
+        $productData['product_date_construction'] ?? date('Y-m-d'), // fallback à aujourd'hui
+        intval($productData['Id_Business__vat']),
+        intval($productData['Id_Business__constructor'] ?? 1), // valeur par défaut si absente
+        intval($productData['Id_Business__type_property'] ?? 1),
+        intval($productData['Id_Business__type'] ?? 1)
+    );
+
+    if (!$tierId) {
+        return ['success' => false, 'message' => 'Erreur lors de la création du niveau de produit.'];
+    }
+
+    // Liaison du produit au projet (table Business__project_product)
+    $linked = Business_Request::linkProductTierToProject(
+        intval($productData['Id_Business__project']),
+        $tierId,
+        intval($productData['quantity'])
+    );
+
+    return [
+        'success' => $linked,
+        'product_id' => $productId,
+        'product_tier_id' => $tierId,
+        'message' => $linked ? 'Produit lié avec succès.' : 'Erreur lors du lien projet/produit.'
+    ];
+}
+
+
+public static function createProductTierOnlyAndLinkToProject(String $productData): array
+{
+    $productData = json_decode($productData, true);
+
+    // Vérification des clés requises
+    $requiredKeys = [
+        'name', 'price', 'date_construction',
+        'Id_Business__vat', 'Id_Business__constructor',
+        'Id_Business__type_property', 'Id_Business__type',
+        'quantity', 'Id_Business__project'
+    ];
+
+    foreach ($requiredKeys as $key) {
+        if (!isset($productData[$key])) {
+            return ['success' => false, 'message' => "Clé manquante : $key"];
+        }
+    }
+
+    // Création du produit dans Business__product (produit "virtuel" sans stock direct)
+    $productId = Business_Request::createProduct(
+        $productData['name'],
+        $productData['reference'] ?? '',
+        0, // prix stocké dans tier uniquement
+        $productData['description'] ?? '',
+        intval($productData['Id_Business__vat']),
+        1 // Id_Business__product_type_quantity par défaut
+    );
+
+    if (!$productId) {
+        return ['success' => false, 'message' => 'Erreur lors de la création du produit.'];
+    }
+
+    // Création du product_tier
+    $tierId = Business_Request::createProductTier(
+      $productData['name'],
+        floatval($productData['price']),
+        $productData['date_construction'],
+        intval($productData['Id_Business__vat']),
+        intval($productData['Id_Business__constructor']),
+        intval($productData['Id_Business__type_property']),
+        intval($productData['Id_Business__type'])
+    );
+
+    if (!$tierId) {
+        return ['success' => false, 'message' => 'Erreur lors de la création du niveau de produit.'];
+    }
+
+    // Liaison au projet
+    $linked = Business_Request::linkProductTierToProject(
+        intval($productData['Id_Business__project']),
+        $tierId,
+        intval($productData['quantity'])
+    );
+
+    return [
+        'success' => $linked,
+        'product_id' => $productId,
+        'product_tier_id' => $tierId,
+        'message' => $linked ? 'Produit tier lié avec succès.' : 'Erreur lors du lien projet/produit tier.'
+    ];
+}
+
+
+public static function getProductListByProject(Int $id_project) : array
+{
+$result = Business_Request::getProductListByProject($id_project);
+return $result;
+}
 
 }

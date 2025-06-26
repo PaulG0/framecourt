@@ -45,7 +45,7 @@ export class Business_ClientDetail_pro_project {
           label: "Confirmer",
           classes: ["btn", "success"],
           onClick: () => {
-            let form = $("#customer-form-add-project");
+            let form = $(".customer-form-add-project");
             let result = self.validFormProject(form);
             if (result != false) {
               self.loadData();
@@ -92,6 +92,15 @@ export class Business_ClientDetail_pro_project {
       windowsremove.show();
     });
 
+    $("#table-project-body").on("click", ".spec-info-project", (e) => {
+      let id_project = $(e.currentTarget).attr("attr-project");
+      let oldContainer=Core_Display.getContainer();
+      let newbodyClass = new Business_ClientDetail_pro_projectDetail(oldContainer,self.cookie, self.ajax,id_project,self.id_customer,self.id_customer_pro);
+    
+            Core_Display.initialize(newbodyClass);
+            Core_Display.display();
+    });
+    
     
   }
 
@@ -130,10 +139,10 @@ export class Business_ClientDetail_pro_project {
 this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
 
       if (!data) return;
-
       let tbody = $("#table-project-body");
       tbody.empty();
 
+   
       data.forEach((item) => {
         tbody.append(`
                     <tr class="bg-white hover:bg-gray-100">
@@ -142,7 +151,8 @@ this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
                         <td class="p-3 border border-gray-300">${item.status}</td>
                         <td class="p-3 border border-gray-300">${Standard_money.format(item.estimate)}</td>
                         <td class="p-3 border border-gray-300 text-center">
-                            <button class="btn btn-danger delete-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn circle btn-danger delete-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-trash"></i></button>
+                            <button class="btn circle spec-info-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-magnifying-glass"></i></button>
                         </td>
                     </tr>
                 `);
