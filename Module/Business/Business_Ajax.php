@@ -162,6 +162,12 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'getDataAddProductProject' => [
+                'argument' => [
+                ],
+                'Perm' => 1,
+                'Receive' => 'GET'
+            ],
             
             
             
@@ -284,5 +290,9 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::removeProductProjectSend($idProject,$id_produit);
         return new Standard_statusCode(200, $result);
+    }
+    public function getDataAddProductProject(){
+        $result = Business_Controller::getDataAddProductProject();
+        return new Standard_statusCode(200,$result);
     }
 }

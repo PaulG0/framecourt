@@ -1482,6 +1482,28 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
       return $result;
       }
   
+public static function GetVATFullListForm(){
+  $sql="SELECT Id_Business__vat, name FROM `Business__vat`;";
+  $result = DatabaseConnection::executeQuery($sql);
+  return $result;
+}
+public static function GetConstrutorList(){
+  $sql="SELECT Id_Business__constructor, name,country FROM `Business__constructor`;";
+  $result = DatabaseConnection::executeQuery($sql);
+  return $result;
+}
+public static function GetTypeList(){
+  $sql="SELECT Id_Business__type,name FROM `Business__type`";
+  $result = DatabaseConnection::executeQuery($sql);
+  return $result;
+}
+
+public static function GetTypePropertyList(){
+  $sql="SELECT Id_Business_type_property,name FROM `Business__type_property` ";
+  $result = DatabaseConnection::executeQuery($sql);
+  return $result;
+}
+
 
 
 }

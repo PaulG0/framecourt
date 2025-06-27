@@ -383,4 +383,17 @@ public static function removeProductProjectSend(int $idProject,Int $id_produit):
   return [] ;
 }
 
+public static function getDataAddProductProject(): array
+{
+  $result = [];
+
+  $result['VAT'] = Business_Request::GetVATFullListForm();
+
+  $result['constructor'] = Business_Request::GetConstrutorList();
+
+  $result['type'] = Business_Request::GetTypeList();
+  $result['property'] = Business_Request::GetTypePropertyList();
+  return $result;
+}
+
 }

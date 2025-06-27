@@ -1,24 +1,30 @@
 /* Use Strict */
 
-export class Business_ClientDetail_pro_projectDetail  {
-  constructor(container, cookie, ajax, idProject, id_customer, id_customer_pro) {
-      this.container = container;
-      this.cookie = cookie;
-      this.ajax = ajax;
-      this.idProject = idProject;
-      this.id_customer = id_customer;
-      this.id_customer_pro = id_customer_pro;
+export class Business_ClientDetail_pro_projectDetail {
+  constructor(
+    container,
+    cookie,
+    ajax,
+    idProject,
+    id_customer,
+    id_customer_pro
+  ) {
+    this.container = container;
+    this.cookie = cookie;
+    this.ajax = ajax;
+    this.idProject = idProject;
+    this.id_customer = id_customer;
+    this.id_customer_pro = id_customer_pro;
   }
   initialize() {
-      this.html = this.getHtml();
-      this.container.html(this.html);
-      this.loadData();
-      this.bindEvents();
+    this.html = this.getHtml();
+    this.container.html(this.html);
+    this.loadData();
+    this.bindEvents();
   }
 
-   // Génération HTML principale
-   getHtml() {
-    
+  // Génération HTML principale
+  getHtml() {
     return `
     <div class="bg-white shadow rounded-lg p-6 space-y-6">
 
@@ -60,93 +66,105 @@ export class Business_ClientDetail_pro_projectDetail  {
         <!-- Module_Tab s'injectera ici -->
     </div>
 </div>`;
-}
+  }
 
-// Association des événements et affichage des tabs
-bindEvents() {
-    
+  // Association des événements et affichage des tabs
+  bindEvents() {
     let self = this;
-   
-    
-    let  myTabsProject = new Module_Tab_Style01($(".tab-projectDetail"));
 
-        myTabsProject.addTab('product1', '<i class="fa-solid fa-tags"></i> Produits', self.tablelistProjectProducts());
-        myTabsProject.addTab('documents11', '<i class="fa-regular fa-file"></i> Documents', '<p>Liste des documents liés au projet.</p>');
-        myTabsProject.show();
+    let myTabsProject = new Module_Tab_Style01($(".tab-projectDetail"));
 
+    myTabsProject.addTab(
+      "product1",
+      '<i class="fa-solid fa-tags"></i> Produits',
+      self.tablelistProjectProducts()
+    );
+    myTabsProject.addTab(
+      "documents11",
+      '<i class="fa-regular fa-file"></i> Documents',
+      "<p>Liste des documents liés au projet.</p>"
+    );
+    myTabsProject.show();
 
-        $("#AddProductToProject").click((e) => {
-            let form = self.formAddProductTier();
-            let windowAdded = new Module_popup("Ajouter un produit ", form);
-            windowAdded.width("width10");
+    $("#AddProductToProject").click((e) => {
+        self.formAddProductTier(function (form) {
+          let windowAdded = new Module_popup("Ajouter un produit ", form);
+          windowAdded.width("width10");
       
-            // Ajouter des boutons au footer
-            windowAdded.addFooterButtons([
-              {
-                label: "Annuler",
-                classes: ["btn", "cancel"],
-                onClick: () => {
-                  windowAdded.remove(); // Fermer la popup
-                },
+          // Ajouter des boutons au footer
+          windowAdded.addFooterButtons([
+            {
+              label: "Annuler",
+              classes: ["btn", "cancel"],
+              onClick: () => {
+                windowAdded.remove(); // Fermer la popup
               },
-              {
-                label: "Confirmer",
-                classes: ["btn", "success"],
-                onClick: () => {
-                  let form = $(".form-add-product-tier");
-                  let result = self.validFormProductTier(form);
-                  if (result != false) {
-                    self.loadData();
-                    windowAdded.remove(); // Fermer la popup
-                  }
-                },
-              },
-            ]);
-      
-            windowAdded.show();
-          });
-
-
-          $("#table-product-project-body").on("click", ".delete-product-project", (e) => {
-            let id_produit = $(e.currentTarget).attr("data-product");
-      
-            let windowsremove = new Module_popup_warning(
-              "Retirer le produit",
-              "<p>Êtes-vous sûr de vouloir retirer ce projet du projet l'entreprise ? Cette action est irréversible.</p>"
-            );
-            windowsremove.width("width8");
-      
-            // Ajouter des boutons au footer
-            windowsremove.addFooterButtons([
-              {
-                label: "Annuler",
-                classes: ["btn", "cancel"],
-                onClick: () => {
-                  windowsremove.remove(); // Fermer la popup
-                },
-              },
-              {
-                label: "Confirmer",
-                classes: ["btn", "success"],
-                onClick: () => {
-                  self.removeProductProjectSend(self.idProject, id_produit, (data) => {});
+            },
+            {
+              label: "Confirmer",
+              classes: ["btn", "success"],
+              onClick: () => {
+                let form = $(".form-add-product-tier");
+                let result = self.validFormProductTier(form);
+                if (result !== false) {
                   self.loadData();
-                  windowsremove.remove(); // Fermer la popup
-                },
+                  windowAdded.remove(); // Fermer la popup
+                }
               },
-            ]);
+            },
+          ]);
       
-            windowsremove.show();
-          });
-}
+          windowAdded.show();
+        });
+      });
+      
+
+    $("#table-product-project-body").on(
+      "click",
+      ".delete-product-project",
+      (e) => {
+        let id_produit = $(e.currentTarget).attr("data-product");
+
+        let windowsremove = new Module_popup_warning(
+          "Retirer le produit",
+          "<p>Êtes-vous sûr de vouloir retirer ce projet du projet l'entreprise ? Cette action est irréversible.</p>"
+        );
+        windowsremove.width("width8");
+
+        // Ajouter des boutons au footer
+        windowsremove.addFooterButtons([
+          {
+            label: "Annuler",
+            classes: ["btn", "cancel"],
+            onClick: () => {
+              windowsremove.remove(); // Fermer la popup
+            },
+          },
+          {
+            label: "Confirmer",
+            classes: ["btn", "success"],
+            onClick: () => {
+              self.removeProductProjectSend(
+                self.idProject,
+                id_produit,
+                (data) => {}
+              );
+              self.loadData();
+              windowsremove.remove(); // Fermer la popup
+            },
+          },
+        ]);
+
+        windowsremove.show();
+      }
+    );
+  }
 
   loadData() {
     // Implémenter la méthode pour charger des données
     let self = this;
     this.contentTableProduct();
   }
-
-
 
   tablelistProjectProducts() {
     let self = this;
@@ -197,60 +215,64 @@ bindEvents() {
 
     $(".tableProjectProductList").html(tableHtml);
 
-
     this.contentTableProduct();
     return tableHtml;
-}
-contentTableProduct(){
+  }
+  contentTableProduct() {
     let self = this;
     this.getProductListByProject(self.idProject, function (data) {
+      let tbody = $("#table-product-project-body");
+      tbody.empty();
 
-        let tbody = $("#table-product-project-body");
-        tbody.empty();
+      let totalHT = 0;
+      let totalTTC = 0;
+      let totalTVA = 0;
+      let totalCount = 0;
+      data.forEach((prod) => {
+        let priceHT = parseFloat(prod.price);
+        let quantity = parseInt(prod.quantity);
+        let tva = parseFloat(prod.vat_value || 0);
+        let priceTTC = priceHT * (1 + tva / 100);
+        let totalLine = priceTTC * quantity;
+        let totalLineHT = priceHT * quantity;
+        let totalLineTVA = totalLine - totalLineHT;
 
-        let totalHT = 0;
-        let totalTTC = 0;
-        let totalTVA = 0;
-        let totalCount = 0;
-        data.forEach(prod => {
-            let priceHT = parseFloat(prod.price);
-            let quantity = parseInt(prod.quantity);
-            let tva = parseFloat(prod.vat_value || 0);
-            let priceTTC = priceHT * (1 + tva / 100);
-            let totalLine = priceTTC * quantity;
-            let totalLineHT = priceHT * quantity;
-            let totalLineTVA = totalLine - totalLineHT;
+        totalHT += totalLineHT;
+        totalTVA += totalLineTVA;
+        totalTTC += totalLine;
+        totalCount += quantity;
 
-            totalHT += totalLineHT;
-            totalTVA += totalLineTVA;
-            totalTTC += totalLine;
-            totalCount += quantity;
-
-            tbody.append(`
+        tbody.append(`
                 <tr class="bg-white hover:bg-gray-50 text-sm">
-                    <td class="p-3 border border-gray-300">${prod.product_tier_name}</td>
+                    <td class="p-3 border border-gray-300">${
+                      prod.product_tier_name
+                    }</td>
                     <td class="p-3 border border-gray-300 text-center">${quantity}</td>
-                    <td class="p-3 border border-gray-300 text-right">${priceHT.toFixed(2)}</td>
-                    <td class="p-3 border border-gray-300 text-right">${tva.toFixed(2)}</td>
-                    <td class="p-3 border border-gray-300 text-right">${priceTTC.toFixed(2)}</td>
-                    <td class="p-3 border border-gray-300 text-right font-semibold">${totalLine.toFixed(2)}</td>
+                    <td class="p-3 border border-gray-300 text-right">${Standard_money.format(priceHT)}</td>
+                    <td class="p-3 border border-gray-300 text-right">${tva.toFixed(
+                      2
+                    )}%</td>
+                    <td class="p-3 border border-gray-300 text-right">${Standard_money.format(priceTTC)}</td>
+                    <td class="p-3 border border-gray-300 text-right font-semibold">${Standard_money.format(totalLine)}</td>
                     <td class="p-3 border border-gray-300 text-center">
-                        <button class="btn btn-danger delete-product-project" data-product="${prod.Id_Business__product_tier}">
+                        <button class="btn btn-danger delete-product-project" data-product="${
+                          prod.Id_Business__product_tier
+                        }">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </td>
                 </tr>
             `);
-        });
+      });
 
-        // Mise à jour des résumés
-        $("#summary-product-count").text(totalCount);
-        $("#summary-total-ht").text(totalHT.toFixed(2));
-        $("#summary-total-tva").text(totalTVA.toFixed(2));
-        $("#summary-total-ttc").text(totalTTC.toFixed(2));
+      // Mise à jour des résumés
+      $("#summary-product-count").text(totalCount);
+      $("#summary-total-ht").text(Standard_money.format(totalHT));
+      $("#summary-total-tva").text(Standard_money.format(totalTVA));
+      $("#summary-total-ttc").text(Standard_money.format(totalTTC));
     });
-}
-/*
+  }
+  /*
 formAddProduct() {
     return `
         <form id="form-add-product" class="space-y-4 form-add-product">
@@ -355,8 +377,9 @@ validFormProduct(formData) {
 }
 */
 
-formAddProductTier() {
-    return `
+formAddProductTier(callback) {
+    let self = this;
+    let content = `
         <form id="form-add-product-tier" class="space-y-4 form-add-product-tier">
             <div>
                 <label class="block text-sm font-medium text-gray-700">Nom du produit tier</label>
@@ -370,30 +393,60 @@ formAddProductTier() {
                 <label class="block text-sm font-medium text-gray-700">Date de construction</label>
                 <input type="date" name="date_construction" class="date_construction product_tier_date w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm">
             </div>
+    `;
+
+    this.getDataAddProductProject(function (data) {
+        content += `
             <div>
                 <label class="block text-sm font-medium text-gray-700">TVA</label>
                 <select name="Id_Business__vat" class="Id_Business__vat product_tier_vat w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
                     <option value="">Sélectionner</option>
-                    <option value="1">20%</option>
-                    <option value="2">10%</option>
+        `;
+
+        data["VAT"].forEach(VAT => {
+            content += `<option value="${VAT.Id_Business__vat}">${VAT.name}</option>`;
+        });
+
+        content += `
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Constructeur</label>
                 <select name="Id_Business__constructor" class="Id_Business__constructor product_tier_constructor w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm">
                     <option value="1">Sélectionner</option>
+        `;
+
+        data["constructor"].forEach(constructor => {
+            content += `<option value="${constructor.Id_Business__constructor}">${constructor.name} - ${constructor.country}</option>`;
+        });
+
+        content += `
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Type de propriété</label>
                 <select name="Id_Business__type_property" class="Id_Business__type_property product_tier_type_property w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm">
                     <option value="1">Sélectionner</option>
+        `;
+
+        data["property"].forEach(property => {
+            content += `<option value="${property.Id_Business_type_property}">${property.name}</option>`;
+        });
+
+        content += `
                 </select>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700">Type</label>
                 <select name="Id_Business__type" class="Id_Business__type product_tier_type w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
                     <option value="1">Sélectionner</option>
+        `;
+
+        data["type"].forEach(type => {
+            content += `<option value="${type.Id_Business__type}">${type.name}</option>`;
+        });
+
+        content += `
                 </select>
             </div>
             <div>
@@ -401,10 +454,17 @@ formAddProductTier() {
                 <input type="number" name="quantity" class="quantity product_tier_quantity w-full mt-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm" required>
             </div>
         </form>
-    `;
+        `;
+
+        // 🔁 Appel du callback AVEC le HTML généré
+        if (typeof callback === "function") {
+            callback(content);
+        }
+    });
 }
 
-validFormProductTier(formData) {
+
+  validFormProductTier(formData) {
     let self = this;
     let isValid = true;
     let errorMessages = [];
@@ -419,85 +479,96 @@ validFormProductTier(formData) {
     let quantity = formData.find(".product_tier_quantity").val();
 
     if (!name || name.length < 2) {
-        isValid = false;
-        errorMessages.push("Le nom est requis et doit contenir au moins 2 caractères.");
+      isValid = false;
+      errorMessages.push(
+        "Le nom est requis et doit contenir au moins 2 caractères."
+      );
     }
 
     if (!price || isNaN(price) || parseFloat(price) <= 0) {
-        isValid = false;
-        errorMessages.push("Le prix doit être un nombre valide supérieur à 0.");
+      isValid = false;
+      errorMessages.push("Le prix doit être un nombre valide supérieur à 0.");
     }
 
     if (!vat) {
-        isValid = false;
-        errorMessages.push("La TVA est obligatoire.");
+      isValid = false;
+      errorMessages.push("La TVA est obligatoire.");
     }
 
     if (!type) {
-        isValid = false;
-        errorMessages.push("Le type est obligatoire.");
+      isValid = false;
+      errorMessages.push("Le type est obligatoire.");
     }
 
     if (!quantity || isNaN(quantity) || parseInt(quantity) <= 0) {
-        isValid = false;
-        errorMessages.push("La quantité est obligatoire et doit être supérieure à 0.");
+      isValid = false;
+      errorMessages.push(
+        "La quantité est obligatoire et doit être supérieure à 0."
+      );
     }
 
     if (!isValid) {
-        let errorPopup = new Module_popup_error(
-            "Validation échouée",
-            errorMessages.join("<br>")
-        );
-        errorPopup.show();
-        return false;
+      let errorPopup = new Module_popup_error(
+        "Validation échouée",
+        errorMessages.join("<br>")
+      );
+      errorPopup.show();
+      return false;
     }
 
     let formDataToJson = {};
     formData.serializeArray().forEach(({ name, value }) => {
-        formDataToJson[name] = value;
+      formDataToJson[name] = value;
     });
 
     formDataToJson["Id_Business__project"] = this.idProject;
 
-    self.createProductTierAndLinkToProject(JSON.stringify(formDataToJson), function (data) {
+    self.createProductTierAndLinkToProject(
+      JSON.stringify(formDataToJson),
+      function (data) {
         if (data && data.success) {
-            alert("Produit tier ajouté avec succès.");
-            // Optionnel : rechargement ou autre action
         } else {
-            alert("Erreur lors de la création du produit tier.");
+          alert("Erreur lors de la création du produit tier.");
         }
-    });
+      }
+    );
 
     return true;
-}
+  }
 
-
-// Utilitaire : couleur selon statut
-getStatusColor(status) {
+  // Utilitaire : couleur selon statut
+  getStatusColor(status) {
     switch (status.toUpperCase()) {
-        case 'ACT': return 'bg-blue-600';
-        case 'SUS': return 'bg-yellow-500';
-        case 'DEL': return 'bg-red-500';
-        default: return 'bg-gray-500';
+      case "ACT":
+        return "bg-blue-600";
+      case "SUS":
+        return "bg-yellow-500";
+      case "DEL":
+        return "bg-red-500";
+      default:
+        return "bg-gray-500";
     }
-}
+  }
 
-// Utilitaire : label statut
-getStatusLabel(status) {
+  // Utilitaire : label statut
+  getStatusLabel(status) {
     switch (status.toUpperCase()) {
-        case 'ACT': return 'Actif';
-        case 'SUS': return 'Suspendu';
-        case 'DEL': return 'Supprimé';
-        default: return 'Inconnu';
+      case "ACT":
+        return "Actif";
+      case "SUS":
+        return "Suspendu";
+      case "DEL":
+        return "Supprimé";
+      default:
+        return "Inconnu";
     }
-}
+  }
 
-removeProductProjectSend(idProject,id_produit, callback) {
+  removeProductProjectSend(idProject, id_produit, callback) {
     this.ajax.post(
       "Business",
       "removeProductProjectSend",
-      { idProject: idProject,
-        id_produit: id_produit }, // Passer null ou omettre complètement l'argument
+      { idProject: idProject, id_produit: id_produit }, // Passer null ou omettre complètement l'argument
       (error, data) => {
         if (error) {
           console.error(
@@ -512,7 +583,7 @@ removeProductProjectSend(idProject,id_produit, callback) {
     );
   }
 
-getProjectDetailById(id_project, callback) {
+  getProjectDetailById(id_project, callback) {
     this.ajax.post(
       "Business",
       "getProjectDetailById",
@@ -531,23 +602,41 @@ getProjectDetailById(id_project, callback) {
     );
   }
 
-  
+  getDataAddProductProject(callback) {
+    this.ajax.get(
+      "Business",
+      "getDataAddProductProject",
+      {}, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la récupération des informations :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
+
   getProductListByProject(id_project, callback) {
     this.ajax.post(
-        "Business",
-        "getProductListByProject",
-        { id_project: id_project },
-        (error, data) => {
-            if (error) {
-                console.error("Erreur lors de la création du produit :", error);
-                callback(null);
-            } else {
-                callback(data);
-            }
+      "Business",
+      "getProductListByProject",
+      { id_project: id_project },
+      (error, data) => {
+        if (error) {
+          console.error("Erreur lors de la création du produit :", error);
+          callback(null);
+        } else {
+          callback(data);
         }
+      }
     );
-}
-/*
+  }
+  /*
   createProductAndLinkToProject(productData, callback) {
     this.ajax.post(
         "Business",
@@ -564,23 +653,23 @@ getProjectDetailById(id_project, callback) {
     );
 }
 */
-createProductTierAndLinkToProject(productData, callback) {
+  createProductTierAndLinkToProject(productData, callback) {
     this.ajax.post(
-        "Business",
-        "createProductTierAndLinkToProject",
-        { productData: productData },
-        (error, data) => {
-            if (error) {
-                console.error("Erreur lors de la création du produit :", error);
-                callback(null);
-            } else {
-                callback(data);
-            }
+      "Business",
+      "createProductTierAndLinkToProject",
+      { productData: productData },
+      (error, data) => {
+        if (error) {
+          console.error("Erreur lors de la création du produit :", error);
+          callback(null);
+        } else {
+          callback(data);
         }
+      }
     );
-}
-
+  }
 }
 
 export default Business_ClientDetail_pro_projectDetail;
-window.Business_ClientDetail_pro_projectDetail = Business_ClientDetail_pro_projectDetail;
+window.Business_ClientDetail_pro_projectDetail =
+  Business_ClientDetail_pro_projectDetail;
