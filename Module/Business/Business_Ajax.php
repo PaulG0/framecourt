@@ -154,8 +154,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            
-            
+            'removeProductProjectSend' => [
+                'argument' => [
+                    ['idProject', ['type' => 'Int']],
+                    ['id_produit', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
             
             
             
@@ -274,4 +280,9 @@ class Business_Ajax extends ConfigAjax
         return new Standard_statusCode(200,$result);
     }
 
+    public function removeProductProjectSend(Int $idProject,Int $id_produit) : Standard_statusCode
+    {
+        $result = Business_Controller::removeProductProjectSend($idProject,$id_produit);
+        return new Standard_statusCode(200, $result);
+    }
 }

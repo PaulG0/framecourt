@@ -375,4 +375,12 @@ $result = Business_Request::getProductListByProject($id_project);
 return $result;
 }
 
+public static function removeProductProjectSend(int $idProject,Int $id_produit): array
+{
+  $result = Business_Request::RemoveLinkPoductTierProject($idProject,$id_produit);
+  $result2 = Business_Request::RemoveProductTier($id_produit);
+  
+  return [] ;
+}
+
 }

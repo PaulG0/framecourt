@@ -105,6 +105,39 @@ bindEvents() {
       
             windowAdded.show();
           });
+
+
+          $("#table-product-project-body").on("click", ".delete-product-project", (e) => {
+            let id_produit = $(e.currentTarget).attr("data-product");
+      
+            let windowsremove = new Module_popup_warning(
+              "Retirer le produit",
+              "<p>Êtes-vous sûr de vouloir retirer ce projet du projet l'entreprise ? Cette action est irréversible.</p>"
+            );
+            windowsremove.width("width8");
+      
+            // Ajouter des boutons au footer
+            windowsremove.addFooterButtons([
+              {
+                label: "Annuler",
+                classes: ["btn", "cancel"],
+                onClick: () => {
+                  windowsremove.remove(); // Fermer la popup
+                },
+              },
+              {
+                label: "Confirmer",
+                classes: ["btn", "success"],
+                onClick: () => {
+                  self.removeProductProjectSend(self.idProject, id_produit, (data) => {});
+                  self.loadData();
+                  windowsremove.remove(); // Fermer la popup
+                },
+              },
+            ]);
+      
+            windowsremove.show();
+          });
 }
 
   loadData() {
@@ -202,7 +235,7 @@ contentTableProduct(){
                     <td class="p-3 border border-gray-300 text-right">${priceTTC.toFixed(2)}</td>
                     <td class="p-3 border border-gray-300 text-right font-semibold">${totalLine.toFixed(2)}</td>
                     <td class="p-3 border border-gray-300 text-center">
-                        <button class="btn btn-danger delete-product" data-product="${prod.Id_Business__product_tier}">
+                        <button class="btn btn-danger delete-product-project" data-product="${prod.Id_Business__product_tier}">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </td>
@@ -217,7 +250,7 @@ contentTableProduct(){
         $("#summary-total-ttc").text(totalTTC.toFixed(2));
     });
 }
-
+/*
 formAddProduct() {
     return `
         <form id="form-add-product" class="space-y-4 form-add-product">
@@ -320,7 +353,7 @@ validFormProduct(formData) {
 
     return true;
 }
-
+*/
 
 formAddProductTier() {
     return `
@@ -459,7 +492,25 @@ getStatusLabel(status) {
     }
 }
 
-
+removeProductProjectSend(idProject,id_produit, callback) {
+    this.ajax.post(
+      "Business",
+      "removeProductProjectSend",
+      { idProject: idProject,
+        id_produit: id_produit }, // Passer null ou omettre complètement l'argument
+      (error, data) => {
+        if (error) {
+          console.error(
+            "Erreur lors de la récupération des informations d'entreprise :",
+            error
+          );
+          callback(null); // Passe `null` comme donnée en cas d'erreur
+        } else {
+          callback(data); // Passe les données en cas de succès
+        }
+      }
+    );
+  }
 
 getProjectDetailById(id_project, callback) {
     this.ajax.post(
@@ -496,6 +547,7 @@ getProjectDetailById(id_project, callback) {
         }
     );
 }
+/*
   createProductAndLinkToProject(productData, callback) {
     this.ajax.post(
         "Business",
@@ -511,6 +563,7 @@ getProjectDetailById(id_project, callback) {
         }
     );
 }
+*/
 createProductTierAndLinkToProject(productData, callback) {
     this.ajax.post(
         "Business",

@@ -1343,19 +1343,19 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
         ls.name,
         ls.fullname;
     ";
-      $params = [
-        ':id_project' => [$id_project, PDO::PARAM_INT]
-      ];
+    $params = [
+      ':id_project' => [$id_project, PDO::PARAM_INT]
+    ];
 
     return DatabaseConnection::executeQuery($sql, $params, "fetch");
   }
 
-  
+
 
 
 
   public static function createProduct($name, $reference, $price_ht, $description, $vatId, $typeQtyId)
-{
+  {
     $sql = "INSERT INTO Business__product (
                 name, reference, price_ht, descritption, Id_Business__vat, Id_Business__product_type_quantity
             ) VALUES (
@@ -1363,44 +1363,44 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
             )";
 
     $params = [
-        ':name' => [$name, PDO::PARAM_STR],
-        ':reference' => [$reference, PDO::PARAM_STR],
-        ':price_ht' => [$price_ht, PDO::PARAM_STR],
-        ':description' => [$description, PDO::PARAM_STR],
-        ':vatId' => [$vatId, PDO::PARAM_INT],
-        ':typeQtyId' => [$typeQtyId, PDO::PARAM_INT],
+      ':name' => [$name, PDO::PARAM_STR],
+      ':reference' => [$reference, PDO::PARAM_STR],
+      ':price_ht' => [$price_ht, PDO::PARAM_STR],
+      ':description' => [$description, PDO::PARAM_STR],
+      ':vatId' => [$vatId, PDO::PARAM_INT],
+      ':typeQtyId' => [$typeQtyId, PDO::PARAM_INT],
     ];
 
     $success = DatabaseConnection::executeQuery($sql, $params);
     return $success ? DatabaseConnection::getLastInsertId() : null;
-}
+  }
 
 
 
-public static function createProductTier($productName, $price, $dateConstruction, $vatId, $constructorId, $typePropertyId, $typeId)
-{
+  public static function createProductTier($productName, $price, $dateConstruction, $vatId, $constructorId, $typePropertyId, $typeId)
+  {
     $sql = "INSERT INTO Business__product_tier (
-      name, price, date_construction, Id_Business__vat, Id_Business__constructor, Id_Business_type_property , Id_Business__type 
-  ) VALUES (
-      :name, :price, :date_construction, :vat, :constructor, :type_property, :type
-  )";
+                name, price, date_construction, Id_Business__vat, Id_Business__constructor, Id_Business_type_property , Id_Business__type 
+            ) VALUES (
+                :name, :price, :date_construction, :vat, :constructor, :type_property, :type
+            )";
 
     $params = [
-        ':name' => [$productName, PDO::PARAM_STR],
-        ':price' => [$price, PDO::PARAM_STR],
-        ':date_construction' => [$dateConstruction, PDO::PARAM_STR],
-        ':vat' => [$vatId, PDO::PARAM_INT],
-        ':constructor' => [$constructorId, PDO::PARAM_INT],
-        ':type_property' => [$typePropertyId, PDO::PARAM_INT],
-        ':type' => [$typeId, PDO::PARAM_INT],
+      ':name' => [$productName, PDO::PARAM_STR],
+      ':price' => [$price, PDO::PARAM_STR],
+      ':date_construction' => [$dateConstruction, PDO::PARAM_STR],
+      ':vat' => [$vatId, PDO::PARAM_INT],
+      ':constructor' => [$constructorId, PDO::PARAM_INT],
+      ':type_property' => [$typePropertyId, PDO::PARAM_INT],
+      ':type' => [$typeId, PDO::PARAM_INT],
     ];
 
     $success = DatabaseConnection::executeQuery($sql, $params);
     return $success ? DatabaseConnection::getLastInsertId() : null;
-}
+  }
 
-public static function linkProductTierToProject($projectId, $productTierId, $quantity)
-{
+  public static function linkProductTierToProject($projectId, $productTierId, $quantity)
+  {
     $sql = "INSERT INTO Business__project_product (
                 Id_Business__project, Id_Business__product_tier, quantity
             ) VALUES (
@@ -1408,47 +1408,80 @@ public static function linkProductTierToProject($projectId, $productTierId, $qua
             )";
 
     $params = [
-        ':project' => [$projectId, PDO::PARAM_INT],
-        ':tier' => [$productTierId, PDO::PARAM_INT],
-        ':quantity' => [$quantity, PDO::PARAM_INT],
+      ':project' => [$projectId, PDO::PARAM_INT],
+      ':tier' => [$productTierId, PDO::PARAM_INT],
+      ':quantity' => [$quantity, PDO::PARAM_INT],
     ];
 
     return DatabaseConnection::executeQuery($sql, $params);
-}
+  }
 
-public static function getProductListByProject(int $id_project): array
-{
+  public static function getProductListByProject(int $id_project): array
+  {
     $sql = "SELECT 
-    pt.Id_Business__product_tier,
-    pt.name AS product_tier_name,
-    pt.price,
-    pt.date_construction,
-    vat.vat_value,
-    c.name AS constructor_name,
-    tp.name AS type_property_name,
-    t.name AS type_name,
-    pp.quantity
-FROM Business__project_product pp
-INNER JOIN Business__product_tier pt 
-    ON pp.Id_Business__product_tier = pt.Id_Business__product_tier
-LEFT JOIN Business__vat vat 
-    ON pt.Id_Business__vat = vat.Id_Business__vat
-LEFT JOIN Business__constructor c 
-    ON pt.Id_Business__constructor = c.Id_Business__constructor
-LEFT JOIN Business__type_property tp 
-    ON pt.Id_Business_type_property = tp.Id_Business_type_property
-LEFT JOIN Business__type t 
-    ON pt.Id_Business__type = t.Id_Business__type
-WHERE pp.Id_Business__project = :id_project
-ORDER BY pt.name ASC
+              pt.Id_Business__product_tier,
+              pt.name AS product_tier_name,
+              pt.price,
+              pt.date_construction,
+              vat.vat_value,
+              c.name AS constructor_name,
+              tp.name AS type_property_name,
+              t.name AS type_name,
+              pp.quantity
+          FROM Business__project_product pp
+          INNER JOIN Business__product_tier pt 
+              ON pp.Id_Business__product_tier = pt.Id_Business__product_tier
+          LEFT JOIN Business__vat vat 
+              ON pt.Id_Business__vat = vat.Id_Business__vat
+          LEFT JOIN Business__constructor c 
+              ON pt.Id_Business__constructor = c.Id_Business__constructor
+          LEFT JOIN Business__type_property tp 
+              ON pt.Id_Business_type_property = tp.Id_Business_type_property
+          LEFT JOIN Business__type t 
+              ON pt.Id_Business__type = t.Id_Business__type
+          WHERE pp.Id_Business__project = :id_project
+          ORDER BY pt.name ASC
 
     ";
 
     $params = [
-        ':id_project' => [$id_project, \PDO::PARAM_INT]
+      ':id_project' => [$id_project, \PDO::PARAM_INT]
     ];
-$result = DatabaseConnection::executeQuery($sql, $params, "fetchAll");
+    $result = DatabaseConnection::executeQuery($sql, $params, "fetchAll");
     return $result;
-}
+  }
+
+  public static  function RemoveLinkPoductTierProject($idProject, $id_produit)
+  {
+    $sql = "DELETE 
+              FROM `Business__project_product` 
+              WHERE `Id_Business__project` = :Id_Business__project 
+              AND `Id_Business__product_tier` = :Id_Business__product_tier";
+
+    $params = [
+      ':Id_Business__project' => [$idProject, \PDO::PARAM_INT],
+      ':Id_Business__product_tier' => [$id_produit, \PDO::PARAM_INT]
+    ];
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
+    return $result;
+    }
+
+
+    public static  function RemoveProductTier($id_produit)
+    {
+      $sql = "DELETE 
+                FROM `Business__product_tier` 
+                WHERE `Id_Business__product_tier` = :Id_Business__product_tier 
+      ";
+      $params = [
+        ':Id_Business__product_tier' => [$id_produit, \PDO::PARAM_INT]
+      ];
+  
+      $result = DatabaseConnection::executeQuery($sql, $params);
+      return $result;
+      }
+  
+
 
 }
