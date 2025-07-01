@@ -320,8 +320,7 @@ CREATE TABLE `Business__customers_pro_contact_info` (
 LOCK TABLES `Business__customers_pro_contact_info` WRITE;
 /*!40000 ALTER TABLE `Business__customers_pro_contact_info` DISABLE KEYS */;
 INSERT INTO `Business__customers_pro_contact_info` VALUES
-(1,1),
-(1,2);
+(1,1);
 /*!40000 ALTER TABLE `Business__customers_pro_contact_info` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -684,7 +683,7 @@ CREATE TABLE `Business__product` (
   KEY `Id_Business__product_type_quantity` (`Id_Business__product_type_quantity`),
   CONSTRAINT `Business__product_ibfk_1` FOREIGN KEY (`Id_Business__vat`) REFERENCES `Business__vat` (`Id_Business__vat`),
   CONSTRAINT `Business__product_ibfk_2` FOREIGN KEY (`Id_Business__product_type_quantity`) REFERENCES `Business__product_type_quantity` (`Id_Business__product_type_quantity`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -693,6 +692,12 @@ CREATE TABLE `Business__product` (
 
 LOCK TABLES `Business__product` WRITE;
 /*!40000 ALTER TABLE `Business__product` DISABLE KEYS */;
+INSERT INTO `Business__product` VALUES
+(10,'Gouin Paul','test',100.0000,'No Desc',1,1),
+(11,'Gouin Paul','',0.0000,'',1,1),
+(12,'Gouin Paul','',0.0000,'',1,1),
+(13,'framecourt','',0.0000,'',1,1),
+(14,'Gouin Paul','',0.0000,'',1,1);
 /*!40000 ALTER TABLE `Business__product` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -747,7 +752,7 @@ CREATE TABLE `Business__product_tier` (
   CONSTRAINT `Business__product_tier_ibfk_2` FOREIGN KEY (`Id_Business__constructor`) REFERENCES `Business__constructor` (`Id_Business__constructor`),
   CONSTRAINT `Business__product_tier_ibfk_3` FOREIGN KEY (`Id_Business_type_property`) REFERENCES `Business__type_property` (`Id_Business_type_property`),
   CONSTRAINT `Business__product_tier_ibfk_4` FOREIGN KEY (`Id_Business__type`) REFERENCES `Business__type` (`Id_Business__type`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -757,8 +762,8 @@ CREATE TABLE `Business__product_tier` (
 LOCK TABLES `Business__product_tier` WRITE;
 /*!40000 ALTER TABLE `Business__product_tier` DISABLE KEYS */;
 INSERT INTO `Business__product_tier` VALUES
-(1,'test',100.0000,'2025-04-03',1,1,1,1),
-(2,'test5',2.0000,'2025-04-16',1,1,1,1);
+(8,'framecourt',999.0000,'2022-11-10',1,1,1,1),
+(9,'Gouin Paul',10.0000,'2001-10-10',1,1,1,1);
 /*!40000 ALTER TABLE `Business__product_tier` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -774,7 +779,7 @@ CREATE TABLE `Business__product_type_quantity` (
   `name` varchar(100) DEFAULT NULL,
   `diminutive` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__product_type_quantity`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -783,6 +788,10 @@ CREATE TABLE `Business__product_type_quantity` (
 
 LOCK TABLES `Business__product_type_quantity` WRITE;
 /*!40000 ALTER TABLE `Business__product_type_quantity` DISABLE KEYS */;
+INSERT INTO `Business__product_type_quantity` VALUES
+(1,'unité','unité'),
+(2,'kilogramme','kg'),
+(3,'heure','h');
 /*!40000 ALTER TABLE `Business__product_type_quantity` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -803,7 +812,7 @@ CREATE TABLE `Business__project` (
   PRIMARY KEY (`Id_Business__project`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
   CONSTRAINT `Business__project_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -813,8 +822,9 @@ CREATE TABLE `Business__project` (
 LOCK TABLES `Business__project` WRITE;
 /*!40000 ALTER TABLE `Business__project` DISABLE KEYS */;
 INSERT INTO `Business__project` VALUES
-(1,NULL,'2025-04-16','1',NULL,1),
-(2,NULL,'2025-04-16','1',2,2);
+(1,'dzqdzq','2025-04-16','1',NULL,1),
+(4,'test','2025-06-17','1',NULL,2),
+(8,'testfff','2025-06-04','1',NULL,2);
 /*!40000 ALTER TABLE `Business__project` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -843,8 +853,8 @@ CREATE TABLE `Business__project_product` (
 LOCK TABLES `Business__project_product` WRITE;
 /*!40000 ALTER TABLE `Business__project_product` DISABLE KEYS */;
 INSERT INTO `Business__project_product` VALUES
-(2,1,1),
-(2,2,2);
+(4,8,2),
+(4,9,1);
 /*!40000 ALTER TABLE `Business__project_product` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -994,7 +1004,7 @@ CREATE TABLE `Business__type_property` (
   `Id_Business_type_property` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_Business_type_property`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1004,7 +1014,8 @@ CREATE TABLE `Business__type_property` (
 LOCK TABLES `Business__type_property` WRITE;
 /*!40000 ALTER TABLE `Business__type_property` DISABLE KEYS */;
 INSERT INTO `Business__type_property` VALUES
-(1,'neuf');
+(1,'neuf'),
+(2,'occasion');
 /*!40000 ALTER TABLE `Business__type_property` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1364,4 +1375,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-05-06 17:50:05
+-- Dump completed on 2025-07-01 19:45:20
