@@ -25,47 +25,61 @@ export class Business_ClientDetail_pro_projectDetail {
 
   // Génération HTML principale
   getHtml() {
-    return `
-    <div class="bg-white shadow rounded-lg p-6 space-y-6">
+    return `<div class="bg-white margin shadow rounded-lg p-6 space-y-6">
+    <!-- En-tête du projet avec bouton retour -->
+    <div class="flex flex-col space-y-4">
+        <!-- Bouton Retour -->
+        <div>
+            <button id="btn-back-project" class="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 transition text-sm">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Retour
+            </button>
+        </div>
 
-    <!-- En-tête du projet -->
-    <div>
-        <h2 class="text-xl font-bold text-gray-800 mb-4">Détails du projet</h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700">
-            <div>
-                <span class="block font-medium">Nom</span>
-                <span>efeffeef</span>
-            </div>
-            <div>
-                <span class="block font-medium">Statut</span>
-                <span class="inline-block px-3 py-1 text-sm text-white rounded-full">
-                    411414
-                </span>
-            </div>
-            <div>
-                <span class="block font-medium">Client</span>
-                <span>141414</span>
-            </div>
-            <div>
-                <span class="block font-medium">Projet de référence</span>
-                <span>41414141</span>
-            </div>
-            <div>
-                <span class="block font-medium">Date de création</span>
-                <span>41</span>
-            </div>
-            <div>
-                <span class="block font-medium">Estimation totale</span>
-                <span>111</span>
+        <!-- Détails du projet -->
+        <div>
+            <h2 class="text-xl font-bold text-gray-800">Détails du projet</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm text-gray-700 mt-4">
+                <div>
+                    <span class="block font-medium">Nom</span>
+                    <span class="project-name">-</span>
+                </div>
+                <div>
+                    <span class="block font-medium">Statut</span>
+                    <span class="project-status inline-block px-3 py-1 text-sm text-white rounded-full bg-gray-500">-</span>
+                </div>
+                <div>
+                    <span class="block font-medium">Client</span>
+                    <span class="project-customer">-</span>
+                </div>
+                <div>
+                    <span class="block font-medium">Projet de référence</span>
+                    <span class="project-reference">-</span>
+                </div>
+                <div>
+                    <span class="block font-medium">Date de création</span>
+                    <span class="project-date">-</span>
+                </div>
+                <div>
+                    <span class="block font-medium">Estimation totale</span>
+                    <span class="project-estimate">-</span>
+                </div>
             </div>
         </div>
     </div>
+</div>
+
+<!-- Conteneur des onglets -->
+<div class="bg-white margin shadow rounded-lg p-6 space-y-6">
+    <!-- Titre de la section des onglets -->
+    <h2 class="text-xl font-bold text-gray-800 mb-4">Informations liées au projet</h2>
 
     <!-- Tabs -->
     <div class="tab-projectDetail bg-gray-50 rounded-lg shadow-inner">
         <!-- Module_Tab s'injectera ici -->
     </div>
-</div>`;
+</div>
+
+`;
   }
 
   // Association des événements et affichage des tabs
@@ -86,6 +100,17 @@ export class Business_ClientDetail_pro_projectDetail {
     );
     myTabsProject.show();
 
+
+
+    $("#btn-back-project").click(() => {
+      let oldContainer = Core_Display.getContainer();
+      let newbodyClass = new Business_ClientDetail_pro(oldContainer,self.cookie, self.ajax,self.id_customer,self.id_customer_pro);
+    
+      Core_Display.initialize(newbodyClass);
+      Core_Display.display();
+      //window.history.back(); // ou logique personnalisée
+  });
+  
     $("#AddProductToProject").click((e) => {
         self.formAddProductTier(function (form) {
           let windowAdded = new Module_popup("Ajouter un produit ", form);
@@ -163,7 +188,21 @@ export class Business_ClientDetail_pro_projectDetail {
   loadData() {
     // Implémenter la méthode pour charger des données
     let self = this;
+
+
     this.contentTableProduct();
+
+    this.getDataInfoProjectDetail(self.idProject, function (data) {
+  $(".project-name").text(data.project_name);
+  $(".project-status")
+      .text(self.getStatusLabel(data.status))
+      .removeClass()
+      .addClass("inline-block px-3 py-1 text-sm text-white rounded-full " + self.getStatusColor(data.status));
+  $(".project-customer").text(data.customer_name);
+  $(".project-reference").text(data.parent_project_name ?? "-");
+  $(".project-date").text(data.date_creation);
+  $(".project-estimate").text(Standard_money.format(data.estimate_total));
+  });
   }
 
   tablelistProjectProducts() {
@@ -564,11 +603,11 @@ formAddProductTier(callback) {
     }
   }
 
-  removeProductProjectSend(idProject, id_produit, callback) {
+  getDataInfoProjectDetail(idProject,callback){
     this.ajax.post(
       "Business",
-      "removeProductProjectSend",
-      { idProject: idProject, id_produit: id_produit }, // Passer null ou omettre complètement l'argument
+      "getDataInfoProjectDetail",
+      { idProject: idProject }, // Passer null ou omettre complètement l'argument
       (error, data) => {
         if (error) {
           console.error(
@@ -582,12 +621,11 @@ formAddProductTier(callback) {
       }
     );
   }
-
-  getProjectDetailById(id_project, callback) {
+  removeProductProjectSend(idProject, id_produit, callback) {
     this.ajax.post(
       "Business",
-      "getProjectDetailById",
-      { id_project: id_project }, // Passer null ou omettre complètement l'argument
+      "removeProductProjectSend",
+      { idProject: idProject, id_produit: id_produit }, // Passer null ou omettre complètement l'argument
       (error, data) => {
         if (error) {
           console.error(

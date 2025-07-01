@@ -125,13 +125,6 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            'getProjectDetailById' => [
-                'argument' => [
-                    ['id_project', ['type' => 'Int']]
-                ],
-                'Perm' => 1,
-                'Receive' => 'POST'
-            ],
             'createProductAndLinkToProject' => [
                 'argument' => [
                     ['productData', ['type' => 'String']]
@@ -167,6 +160,14 @@ class Business_Ajax extends ConfigAjax
                 ],
                 'Perm' => 1,
                 'Receive' => 'GET'
+            ],
+            
+            'getDataInfoProjectDetail' => [
+                'argument' => [
+                    ['idProject', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
             ],
             
             
@@ -263,11 +264,6 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::getListServiceProCustomers_pro($id_customer);
         return new Standard_statusCode(200,$result);
     }
-    public function getProjectDetailById(Int $id_project): Standard_statusCode
-    {
-        $result = Business_Controller::getProjectDetailById($id_project);
-        return new Standard_statusCode(200,$result);
-    }
 
     public function createProductAndLinkToProject($productData): Standard_statusCode
     {
@@ -293,6 +289,10 @@ class Business_Ajax extends ConfigAjax
     }
     public function getDataAddProductProject(){
         $result = Business_Controller::getDataAddProductProject();
+        return new Standard_statusCode(200,$result);
+    }
+    public function getDataInfoProjectDetail(Int $idProject): Standard_statusCode{
+        $result = Business_Controller::getDataInfoProjectDetail($idProject);
         return new Standard_statusCode(200,$result);
     }
 }

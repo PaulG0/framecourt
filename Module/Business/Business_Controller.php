@@ -396,4 +396,10 @@ public static function getDataAddProductProject(): array
   return $result;
 }
 
+public static function getDataInfoProjectDetail(Int $idProject): array
+{
+  $result = Business_Request::getDataInfoProjectDetail($idProject);
+  return $result;
+}
+
 }

@@ -1503,7 +1503,51 @@ public static function GetTypePropertyList(){
   $result = DatabaseConnection::executeQuery($sql);
   return $result;
 }
+public static function getDataInfoProjectDetail(int $idProject): array
+{
+    $sql = "SELECT 
+            p.Id_Business__project,
+            p.name AS project_name,
+            p.status,
+            p.date_creation,
+            p.Id_Business_project_final,
+            parent.name AS parent_project_name,
 
+            cp.name AS customer_name,
+            cp.vat_number,
+            cp.siret,
+            cp.siren,
 
+            COALESCE(SUM(bt.price * pp.quantity), 0) AS estimate_total
+
+        FROM Business__project p
+        LEFT JOIN Business__project_product pp 
+            ON p.Id_Business__project = pp.Id_Business__project
+        LEFT JOIN Business__product_tier bt 
+            ON pp.Id_Business__product_tier = bt.Id_Business__product_tier
+        LEFT JOIN Business__project parent 
+            ON p.Id_Business_project_final = parent.Id_Business__project
+        LEFT JOIN Business__customers_pro cp 
+            ON p.Id_Business__customers = cp.Id_Business__customers
+        WHERE p.Id_Business__project = :idProject
+        GROUP BY 
+            p.Id_Business__project,
+            p.name,
+            p.status,
+            p.date_creation,
+            p.Id_Business_project_final,
+            parent.name,
+            cp.name,
+            cp.vat_number,
+            cp.siret,
+            cp.siren
+    ";
+
+    $params = [
+        ':idProject' => [$idProject, \PDO::PARAM_INT],
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params,'fetch');
+}
 
 }
