@@ -45,7 +45,7 @@ export class Business_ClientDetail_pro_projectDetail {
                 </div>
                 <div>
                     <span class="block font-medium">Statut</span>
-                    <span class="project-status inline-block px-3 py-1 text-sm text-white rounded-full bg-gray-500">-</span>
+                    <span class="project-status inline-block px-3 py-1 text-sm text-white rounded-full ">-</span>
                 </div>
                 <div>
                     <span class="block font-medium">Client</span>
@@ -193,11 +193,12 @@ export class Business_ClientDetail_pro_projectDetail {
     this.contentTableProduct();
 
     this.getDataInfoProjectDetail(self.idProject, function (data) {
+      
   $(".project-name").text(data.project_name);
-  $(".project-status")
-      .text(self.getStatusLabel(data.status))
-      .removeClass()
-      .addClass("inline-block px-3 py-1 text-sm text-white rounded-full " + self.getStatusColor(data.status));
+      $(".project-status").text(self.getStatusLabel(data.status));
+      let colorStatus = self.getStatusColor(data.status);
+      $(".project-status").removeClass("bg-blue-500 bg-yellow-500 bg-red-500 bg-gray-500");
+  $(".project-status").addClass("inline-block px-3 py-1 text-sm text-white rounded-full " + colorStatus);
   $(".project-customer").text(data.customer_name);
   $(".project-reference").text(data.parent_project_name ?? "-");
   $(".project-date").text(data.date_creation);
@@ -577,12 +578,13 @@ formAddProductTier(callback) {
 
   // Utilitaire : couleur selon statut
   getStatusColor(status) {
-    switch (status.toUpperCase()) {
-      case "ACT":
-        return "bg-blue-600";
-      case "SUS":
+  
+    switch (status) {
+      case "1":
+        return "bg-englishgreen-light";
+      case "2":
         return "bg-yellow-500";
-      case "DEL":
+      case "3":
         return "bg-red-500";
       default:
         return "bg-gray-500";
@@ -591,12 +593,12 @@ formAddProductTier(callback) {
 
   // Utilitaire : label statut
   getStatusLabel(status) {
-    switch (status.toUpperCase()) {
-      case "ACT":
+    switch (status) {
+      case  "1":
         return "Actif";
-      case "SUS":
+      case "2":
         return "Suspendu";
-      case "DEL":
+      case  "3":
         return "Supprimé";
       default:
         return "Inconnu";
