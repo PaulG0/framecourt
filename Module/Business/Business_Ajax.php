@@ -169,6 +169,22 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'getProjectFolderList' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']],
+                    ['id_parent_folder', ['type' => 'Int']], 
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'createProjectFolder' => [
+                'argument' => [
+                    ['dataJson', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ]
+            
             
             
             
@@ -295,4 +311,15 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::getDataInfoProjectDetail($idProject);
         return new Standard_statusCode(200,$result);
     }
+
+    public function getProjectFolderList(Int $id_project, $id_parent_folder = null): Standard_statusCode {
+        $result = Business_Controller::getProjectFolderList($id_project, $id_parent_folder);
+        return new Standard_statusCode(200, $result);
+    }
+    
+    public function createProjectFolder(String $dataJson): Standard_statusCode {
+        $result = Business_Controller::createProjectFolder($dataJson);
+        return new Standard_statusCode(200, $result);
+    }
+    
 }

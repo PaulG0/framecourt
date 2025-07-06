@@ -15,6 +15,9 @@ return [
         'Module/Business/public/template/Business_ClientDetail_pro_MemberList.js',
         'Module/Business/public/template/Business_ClientDetail_pro_Address.js',
         'Module/Business/public/template/Business_ClientDetail_pro_projectDetail.js',
+        'Module/Business/public/template/Business_ClientDetail_pro_projectDetail_Product.js',
+        'Module/Business/public/template/Business_ClientDetail_pro_projectDetail_Document.js',
+        
     ],
     'widget' => [],
 ];

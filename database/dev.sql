@@ -132,6 +132,36 @@ INSERT INTO `Business__constructor` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `Business__customer_folder`
+--
+
+DROP TABLE IF EXISTS `Business__customer_folder`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business__customer_folder` (
+  `Id_Business__customer_folder` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `description` text DEFAULT NULL,
+  `Id_Business__customers` int(11) NOT NULL,
+  `Id_Business__customer_folder_parent` int(11) DEFAULT NULL,
+  PRIMARY KEY (`Id_Business__customer_folder`),
+  KEY `Id_Business__customers` (`Id_Business__customers`),
+  KEY `Id_Business__customer_folder_parent` (`Id_Business__customer_folder_parent`),
+  CONSTRAINT `Business__customer_folder_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__customer_folder_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder_parent`) REFERENCES `Business__customer_folder` (`Id_Business__customer_folder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business__customer_folder`
+--
+
+LOCK TABLES `Business__customer_folder` WRITE;
+/*!40000 ALTER TABLE `Business__customer_folder` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Business__customer_folder` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `Business__customers`
 --
 
@@ -155,6 +185,37 @@ INSERT INTO `Business__customers` VALUES
 (1,'2025-01-31 20:02:50'),
 (2,'2025-01-31 20:05:42');
 /*!40000 ALTER TABLE `Business__customers` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Business__customers_file`
+--
+
+DROP TABLE IF EXISTS `Business__customers_file`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business__customers_file` (
+  `Id_Business__customers_pro_file` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) DEFAULT NULL,
+  `private_name` text DEFAULT NULL,
+  `date_creation` datetime DEFAULT NULL,
+  `date_validate` date DEFAULT NULL,
+  `file_key` text DEFAULT NULL,
+  `protect_level` tinyint(4) DEFAULT NULL,
+  `Id_Business__customers` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__customers_pro_file`),
+  KEY `Id_Business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__customers_file_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business__customers_file`
+--
+
+LOCK TABLES `Business__customers_file` WRITE;
+/*!40000 ALTER TABLE `Business__customers_file` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Business__customers_file` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -379,37 +440,6 @@ CREATE TABLE `Business__customers_property` (
 LOCK TABLES `Business__customers_property` WRITE;
 /*!40000 ALTER TABLE `Business__customers_property` DISABLE KEYS */;
 /*!40000 ALTER TABLE `Business__customers_property` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `Business__cutomers_file`
---
-
-DROP TABLE IF EXISTS `Business__cutomers_file`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__cutomers_file` (
-  `Id_Business__cutomers_pro_file` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(100) DEFAULT NULL,
-  `private_name` text DEFAULT NULL,
-  `date_creation` datetime DEFAULT NULL,
-  `date_validate` date DEFAULT NULL,
-  `file_key` text DEFAULT NULL,
-  `protect_level` tinyint(4) DEFAULT NULL,
-  `Id_Business__customers` int(11) NOT NULL,
-  PRIMARY KEY (`Id_Business__cutomers_pro_file`),
-  KEY `Id_Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__cutomers_file_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `Business__cutomers_file`
---
-
-LOCK TABLES `Business__cutomers_file` WRITE;
-/*!40000 ALTER TABLE `Business__cutomers_file` DISABLE KEYS */;
-/*!40000 ALTER TABLE `Business__cutomers_file` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -829,6 +859,98 @@ INSERT INTO `Business__project` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `Business__project_file`
+--
+
+DROP TABLE IF EXISTS `Business__project_file`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business__project_file` (
+  `Id_Business__project_file` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `private_name` text DEFAULT NULL,
+  `date_creation` datetime DEFAULT current_timestamp(),
+  `date_validate` date DEFAULT NULL,
+  `file_key` text DEFAULT NULL,
+  `protect_level` tinyint(4) DEFAULT 0,
+  `Id_Business__project_folder` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__project_file`),
+  KEY `Id_Business__project_folder` (`Id_Business__project_folder`),
+  CONSTRAINT `Business__project_file_ibfk_1` FOREIGN KEY (`Id_Business__project_folder`) REFERENCES `Business__project_folder` (`Id_Business__project_folder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business__project_file`
+--
+
+LOCK TABLES `Business__project_file` WRITE;
+/*!40000 ALTER TABLE `Business__project_file` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Business__project_file` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Business__project_file_link`
+--
+
+DROP TABLE IF EXISTS `Business__project_file_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business__project_file_link` (
+  `Id_Business__project` int(11) NOT NULL,
+  `Id_Business__project_file` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__project`,`Id_Business__project_file`),
+  KEY `Id_Business__project_file` (`Id_Business__project_file`),
+  CONSTRAINT `Business__project_file_link_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`),
+  CONSTRAINT `Business__project_file_link_ibfk_2` FOREIGN KEY (`Id_Business__project_file`) REFERENCES `Business__project_file` (`Id_Business__project_file`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business__project_file_link`
+--
+
+LOCK TABLES `Business__project_file_link` WRITE;
+/*!40000 ALTER TABLE `Business__project_file_link` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Business__project_file_link` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Business__project_folder`
+--
+
+DROP TABLE IF EXISTS `Business__project_folder`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business__project_folder` (
+  `Id_Business__project_folder` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `description` text DEFAULT NULL,
+  `Id_Business__project` int(11) NOT NULL,
+  `Id_Business__project_folder_parent` int(11) DEFAULT NULL,
+  PRIMARY KEY (`Id_Business__project_folder`),
+  KEY `Id_Business__project` (`Id_Business__project`),
+  KEY `Id_Business__project_folder_parent` (`Id_Business__project_folder_parent`),
+  CONSTRAINT `Business__project_folder_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`),
+  CONSTRAINT `Business__project_folder_ibfk_2` FOREIGN KEY (`Id_Business__project_folder_parent`) REFERENCES `Business__project_folder` (`Id_Business__project_folder`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business__project_folder`
+--
+
+LOCK TABLES `Business__project_folder` WRITE;
+/*!40000 ALTER TABLE `Business__project_folder` DISABLE KEYS */;
+INSERT INTO `Business__project_folder` VALUES
+(1,'test','testset',4,NULL),
+(2,'qdzdzq','dzzdqqdz',4,NULL),
+(3,'qdz','',4,1),
+(4,'fsfesefsefs','',4,1);
+/*!40000 ALTER TABLE `Business__project_folder` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `Business__project_product`
 --
 
@@ -1043,6 +1165,32 @@ LOCK TABLES `Business__vat` WRITE;
 INSERT INTO `Business__vat` VALUES
 (1,'full',20.0000);
 /*!40000 ALTER TABLE `Business__vat` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Business_customer_file_folder_link`
+--
+
+DROP TABLE IF EXISTS `Business_customer_file_folder_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `Business_customer_file_folder_link` (
+  `Id_Business__customers_pro_file` int(11) NOT NULL,
+  `Id_Business__customer_folder` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__customers_pro_file`,`Id_Business__customer_folder`),
+  KEY `Id_Business__customer_folder` (`Id_Business__customer_folder`),
+  CONSTRAINT `Business_customer_file_folder_link_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_file`) REFERENCES `Business__customers_file` (`Id_Business__customers_pro_file`),
+  CONSTRAINT `Business_customer_file_folder_link_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder`) REFERENCES `Business__customer_folder` (`Id_Business__customer_folder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Business_customer_file_folder_link`
+--
+
+LOCK TABLES `Business_customer_file_folder_link` WRITE;
+/*!40000 ALTER TABLE `Business_customer_file_folder_link` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Business_customer_file_folder_link` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1375,4 +1523,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-07-01 19:45:20
+-- Dump completed on 2025-07-06 17:07:56

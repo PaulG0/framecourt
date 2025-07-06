@@ -402,4 +402,16 @@ public static function getDataInfoProjectDetail(Int $idProject): array
   return $result;
 }
 
+public static function getProjectFolderList(int $id_project, int $id_parent_folder): array {
+  return Business_Request::getProjectFolderList($id_project, $id_parent_folder);
+}
+
+public static function createProjectFolder(string $dataJson): array {
+  $data = json_decode($dataJson, true);
+  return Business_Request::createProjectFolder($data["name"],$data['description'],$data["Id_Business__project"],$data['Id_Business__project_folder_parent']);
+}
+
+
+
+
 }

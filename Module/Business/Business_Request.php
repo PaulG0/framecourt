@@ -1549,5 +1549,49 @@ public static function getDataInfoProjectDetail(int $idProject): array
 
     return DatabaseConnection::executeQuery($sql, $params,'fetch');
 }
+public static function getProjectFolderList(int $idProject, int $idParentFolder = 0): array {
+  $sql = "SELECT 
+              Id_Business__project_folder,
+              name,
+              description
+          FROM Business__project_folder
+          WHERE Id_Business__project = :idProject";
+
+  $params = [
+      ':idProject' => [$idProject, \PDO::PARAM_INT]
+  ];
+
+  if ($idParentFolder!=0) {
+      $sql .= " AND Id_Business__project_folder_parent = :idParent";
+      $params[':idParent'] = [$idParentFolder, \PDO::PARAM_INT];
+  } else {
+      $sql .= " AND Id_Business__project_folder_parent IS NULL";
+  }
+
+  $sql .= " ORDER BY name ASC";
+
+  return DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
+}
+
+
+
+
+public static function createProjectFolder(String $name,String $description,Int $Id_Business__project,Int $Id_Business__project_folder_parent = null ): array {
+
+  $sql = "INSERT INTO Business__project_folder (name, description, Id_Business__project, Id_Business__project_folder_parent)
+  VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent)";
+
+  $params = [
+      ':name' => [$name, \PDO::PARAM_STR],
+      ':description' => [$description ?? null, \PDO::PARAM_STR],
+      ':projectId' => [$Id_Business__project, \PDO::PARAM_INT],
+      ':Id_Business__project_folder_parent' => [$Id_Business__project_folder_parent, \PDO::PARAM_INT],
+  ];
+
+  $success = DatabaseConnection::executeQuery($sql, $params);
+  return ['success' => $success];
+}
+
+
 
 }
