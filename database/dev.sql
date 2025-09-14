@@ -1,9 +1,9 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19  Distrib 10.11.11-MariaDB, for debian-linux-gnu (x86_64)
+-- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64)
 --
 -- Host: 127.0.0.1    Database: framecourt
 -- ------------------------------------------------------
--- Server version	10.11.11-MariaDB-0+deb12u1
+-- Server version	10.11.14-MariaDB-0+deb12u2
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -206,7 +206,7 @@ CREATE TABLE `Business__customers_file` (
   PRIMARY KEY (`Id_Business__customers_pro_file`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
   CONSTRAINT `Business__customers_file_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -215,6 +215,8 @@ CREATE TABLE `Business__customers_file` (
 
 LOCK TABLES `Business__customers_file` WRITE;
 /*!40000 ALTER TABLE `Business__customers_file` DISABLE KEYS */;
+INSERT INTO `Business__customers_file` VALUES
+(1,'testet','testet.pdf','2025-09-04 19:46:32','2025-09-05','/etesttes/zqdqzqz/test.pdf',0,2);
 /*!40000 ALTER TABLE `Business__customers_file` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -853,8 +855,7 @@ LOCK TABLES `Business__project` WRITE;
 /*!40000 ALTER TABLE `Business__project` DISABLE KEYS */;
 INSERT INTO `Business__project` VALUES
 (1,'dzqdzq','2025-04-16','1',NULL,1),
-(4,'test','2025-06-17','1',NULL,2),
-(8,'testfff','2025-06-04','1',NULL,2);
+(4,'test','2025-06-17','1',NULL,2);
 /*!40000 ALTER TABLE `Business__project` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -877,7 +878,7 @@ CREATE TABLE `Business__project_file` (
   PRIMARY KEY (`Id_Business__project_file`),
   KEY `Id_Business__project_folder` (`Id_Business__project_folder`),
   CONSTRAINT `Business__project_file_ibfk_1` FOREIGN KEY (`Id_Business__project_folder`) REFERENCES `Business__project_folder` (`Id_Business__project_folder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -886,6 +887,8 @@ CREATE TABLE `Business__project_file` (
 
 LOCK TABLES `Business__project_file` WRITE;
 /*!40000 ALTER TABLE `Business__project_file` DISABLE KEYS */;
+INSERT INTO `Business__project_file` VALUES
+(1,'testet','testet.pdf','2025-09-05 19:48:17','2025-09-04','/testet/testet.pdf',0,1);
 /*!40000 ALTER TABLE `Business__project_file` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1523,4 +1526,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-07-06 17:07:56
+-- Dump completed on 2025-09-14 18:24:32

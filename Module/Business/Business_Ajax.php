@@ -183,7 +183,16 @@ class Business_Ajax extends ConfigAjax
                 ],
                 'Perm' => 1,
                 'Receive' => 'POST'
-            ]
+            ],
+            'getProjectFilesByFolder' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']],
+                    ['id_folder', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            
             
             
             
@@ -321,5 +330,10 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::createProjectFolder($dataJson);
         return new Standard_statusCode(200, $result);
     }
+    public function getProjectFilesByFolder(Int $id_project, Int $id_folder): Standard_statusCode {
+        $result = Business_Controller::getProjectFilesByFolder($id_project, $id_folder);
+        return new Standard_statusCode(200, $result);
+    }
+    
     
 }

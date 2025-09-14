@@ -22,15 +22,15 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "apexcharts": "5.3.4",
+    "apexcharts":"^5.3.5",
     "boxicons": "^2.1.4",
     "crypto-js": "^4.2.0",
     "flowbite": "^3.1.2",
     "jquery": "^3.7.1",
     "postcss-scss": "^4.0.9",
-    "tailwindcss": "^4.1.12"
+    "tailwindcss": "^4.1.13"
   },
   "devDependencies": {
-    "sass": "^1.90.0"
+    "sass": "^1.92.1"
   }
 }

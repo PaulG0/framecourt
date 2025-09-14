@@ -410,6 +410,9 @@ public static function createProjectFolder(string $dataJson): array {
   $data = json_decode($dataJson, true);
   return Business_Request::createProjectFolder($data["name"],$data['description'],$data["Id_Business__project"],$data['Id_Business__project_folder_parent']);
 }
+public static function getProjectFilesByFolder(int $idProject, int $idFolder): array {
+  return Business_Request::getProjectFilesByFolder($idProject, $idFolder);
+}
 
 
 

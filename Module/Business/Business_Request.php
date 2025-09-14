@@ -1591,6 +1591,31 @@ public static function createProjectFolder(String $name,String $description,Int 
   $success = DatabaseConnection::executeQuery($sql, $params);
   return ['success' => $success];
 }
+public static function getProjectFilesByFolder(int $idProject, int $idFolder): array {
+  $sql = "SELECT 
+            f.Id_Business__project_file,
+            f.name,
+            f.private_name,
+            f.file_key,
+            f.protect_level,
+            DATE_FORMAT(f.date_creation, '%d/%m/%Y %H:%i') AS date_creation,
+            DATE_FORMAT(f.date_validate, '%d/%m/%Y') AS date_validate,
+            f.Id_Business__project_folder
+          FROM Business__project_file AS f
+          INNER JOIN Business__project_file_link AS l
+            ON l.Id_Business__project_file = f.Id_Business__project_file
+          WHERE l.Id_Business__project = :idProject
+          AND (:idFolder = 0 OR f.Id_Business__project_folder = :idFolder)
+          ORDER BY f.date_creation DESC
+  ";
+
+  $params = [
+      ':idProject' => [$idProject, PDO::PARAM_INT],
+      ':idFolder'  => [$idFolder, PDO::PARAM_INT]
+  ];
+
+  return DatabaseConnection::executeQuery($sql, $params);
+}
 
 
 
