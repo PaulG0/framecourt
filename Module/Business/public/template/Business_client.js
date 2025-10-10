@@ -592,6 +592,7 @@ export class Business_client {
                 }
             });
     }
+    
     CustomerEditForm(dataToSave, callback) {
         this.ajax.post('Business', 'CustomerEditForm', {
             dataToSave: dataToSave

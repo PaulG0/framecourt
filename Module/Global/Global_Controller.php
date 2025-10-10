@@ -35,9 +35,7 @@ class Global_Controller
    */
   public static function CompagnyChoiceData(): array
   {
-
-    $result = ConfigUser::getUserCompanies();
-    return $result;
+    return ConfigUser::getUserCompanies();
   }
   public static function CompagnyChoiceNewData(Int $CompagnyChoiceNew): void
   {
