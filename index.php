@@ -118,7 +118,7 @@ if ($isAjaxRequest) {
         $importHTML = GlobalCore::generateJavaScriptImports($moduleName);
         $importNode = GlobalCore::importNodeLibraries();
 
-        ?>
+?>
         <!DOCTYPE html>
         <html lang='fr'>
 
@@ -127,6 +127,7 @@ if ($isAjaxRequest) {
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
             <script src="node_modules/flowbite/dist/flowbite.min.js"></script>
+            <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
             <?php echo $scriptHtml["header"]; ?>
@@ -142,9 +143,9 @@ if ($isAjaxRequest) {
 
                     <?php
                     if ($_ENV['DEBUG'] != 1) {
-                        ?>
+                    ?>
                         <script>
-                            (function () {
+                            (function() {
                                 function detectDevTools() {
                                     const threshold = 160;
                                     let widthThreshold = window.outerWidth - window.innerWidth > threshold;
@@ -157,7 +158,7 @@ if ($isAjaxRequest) {
                                         location.reload();
                                     }
 
-                                    console.log = console.warn = console.error = console.info = () => { };
+                                    console.log = console.warn = console.error = console.info = () => {};
                                     console.clear();
 
                                     let startTime = new Date().getTime();
@@ -168,33 +169,31 @@ if ($isAjaxRequest) {
                                         document.head.innerHTML = "";
                                     }
 
-                                    if(window.__REACT_DEVTOLLS_GLOBAL_HOOK__ || window.__VUE_DEVTOOLS_GLOBAL_HOOK__){
-                                        document.body.innerHTML ="accés interdit.";
+                                    if (window.__REACT_DEVTOLLS_GLOBAL_HOOK__ || window.__VUE_DEVTOOLS_GLOBAL_HOOK__) {
+                                        document.body.innerHTML = "accés interdit.";
                                     }
                                     console.profile();
                                     console.profileEnd();
-                                   
+
                                 }
                                 setInterval(detectDevTools, 500);
 
-                                document.addEventListener("keydown",function(e){
-                                    if((e.ctrlKey && e.shiftKey) || (e.ctrlKey && e.key === "U") || (e.ctrlKey && e.key === "u") || (e.key === "F12") ){
+                                document.addEventListener("keydown", function(e) {
+                                    if ((e.ctrlKey && e.shiftKey) || (e.ctrlKey && e.key === "U") || (e.ctrlKey && e.key === "u") || (e.key === "F12")) {
                                         e.preventDefault();
                                     }
                                 });
 
                                 /*document.addEventListener("contextmenu",function(e){
                                         e.preventDefault();
-                                });*/   
-                                
-})();
-                   
+                                });*/
 
+                            })();
                         </script>
-                        <?php
+                    <?php
                     }
                     if ($isAuthenticated) {
-                        ?>
+                    ?>
 
                         <div class="pl-64">
                             <header class="bg-gray-200 p-4 shadow-md">
@@ -229,18 +228,18 @@ if ($isAjaxRequest) {
 
 
 
-                            <?php
+                        <?php
                     }
-                    ?>
+                        ?>
 
                         <div id='body'></div>
                         <?php
                         if ($isAuthenticated) {
-                            ?>
-                        </div>
-                        <?php
-                        }
                         ?>
+                        </div>
+                    <?php
+                        }
+                    ?>
                 </main>
             </div>
             <script type='module'>
@@ -253,7 +252,7 @@ if ($isAjaxRequest) {
                     const ajax = new Core_Ajax(cookie['AJAX_URL']);
 
                     // Définir la fonction Logout dans le contexte global
-                    window.Logout = function () {
+                    window.Logout = function() {
                         ajax.get('Global', 'Logout', {}, (data) => {
                             location.reload(); // Rechargez la page après la déconnexion réussie
                         });
@@ -264,7 +263,7 @@ if ($isAjaxRequest) {
                     Core_Display.display();
                     <?php
                     if ($isAuthenticated) {
-                        ?>
+                    ?>
                         // Fonction asynchrone pour récupérer les données
                         function MenuListData() {
                             return new Promise((resolve, reject) => {
@@ -319,14 +318,14 @@ if ($isAjaxRequest) {
 
                                 // Ajouter un événement pour afficher le sous-menu lors du survol
                                 document.querySelectorAll('#MenuLeftGeneral li').forEach(item => {
-                                    item.addEventListener('mouseenter', function () {
+                                    item.addEventListener('mouseenter', function() {
                                         let subMenu = this.querySelector('.sub-menu');
                                         if (subMenu) {
                                             subMenu.classList.remove('hidden');
                                             subMenu.classList.add('animate-slide-in-right');
                                         }
                                     });
-                                    item.addEventListener('mouseleave', function () {
+                                    item.addEventListener('mouseleave', function() {
                                         let subMenu = this.querySelector('.sub-menu');
                                         if (subMenu) {
                                             subMenu.classList.add('hidden');
@@ -344,7 +343,7 @@ if ($isAjaxRequest) {
                         loadMenuList();
 
                         // Gérer les clics sur les éléments principaux pour afficher le contenu correspondant
-                        $('#MenuLeftGeneral').on('click', ' div', function () {
+                        $('#MenuLeftGeneral').on('click', ' div', function() {
                             let moduleName = $(this).attr('attr-Page');
                             $('#headerTitle').html($(this).attr('attr-Name'));
                             let bodyClass = new window[moduleName](container, cookie, ajax);
@@ -367,16 +366,16 @@ if ($isAjaxRequest) {
                         });
 
 
-                        $("#compagnyChoice").change(function () {
+                        $("#compagnyChoice").change(function() {
                             let value = $("#compagnyChoice option:selected").val(); // Récupère la valeur sélectionnée
                             ajax.post("Global", "CompagnyChoiceNewData", {
                                 compagny: value
-                            }, () => { });
+                            }, () => {});
                         });
 
 
 
-                        <?php
+                    <?php
                     }
                     ?>
                 });
@@ -389,17 +388,10 @@ if ($isAjaxRequest) {
         </body>
 
         </html>
-        <?php
+<?php
     } else {
         // Logique pour une page publique (à personnaliser selon votre cas)
         echo "Page publique non traitée.";
         exit;
     }
 }
-
-
-
-
-
-
-

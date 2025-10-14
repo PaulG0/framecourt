@@ -6,8 +6,7 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         this.idProject = idProject;
         this.id_customer = id_customer;
         this.id_customer_pro = id_customer_pro;
-
-        this.folderStack = []; // Pour gérer l’historique de navigation
+        this.folderStack = []; // historique de navigation
     }
 
     initialize() {
@@ -21,23 +20,34 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         return `
       <div class="drive-documents space-y-4">
         <div class="flex justify-between items-center">
-          <button class="btn btn-sm back-folder hidden"><i class="fa-solid fa-arrow-left"></i> Retour</button>
-          <button class="btn btn-sm add-folder"><i class="fa-solid fa-folder-plus"></i> Nouveau dossier</button>
+          <div class="flex gap-2">
+            <button class="btn btn-sm back-folder hidden"><i class="fa-solid fa-arrow-left"></i> Retour</button>
+            <button class="btn btn-sm add-folder"><i class="fa-solid fa-folder-plus"></i> Nouveau dossier</button>
+            <button class="btn btn-sm add-file"><i class="fa-solid fa-upload"></i> Ajouter un fichier</button>
+          </div>
         </div>
+
         <div class="folder-path text-sm text-gray-500 mb-2"></div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="folder-list">
+
+        <!-- Zone drag & drop -->
+        <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400">
+          Glissez vos fichiers ici ou cliquez sur “Ajouter un fichier”
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4" id="folder-list">
           <!-- Dossiers et fichiers ici -->
         </div>
       </div>`;
     }
 
     bindEvents() {
-        let self = this;
+        const self = this;
 
+        // Création de dossier
         this.container.on("click", ".add-folder", function () {
+            let formHtml = self.formAddFolder();
+            let popup = new Module_popup("Créer un dossier", formHtml);
 
-            let FormAddFolder =  self.formAddFolder();
-            let popup = new Module_popup("Créer un dossier", FormAddFolder);
             popup.addFooterButtons([
                 {
                     label: "Annuler",
@@ -56,9 +66,11 @@ export class Business_ClientDetail_pro_projectDetail_Document {
                     },
                 },
             ]);
+
             popup.show();
         });
 
+        // Navigation dossiers
         this.container.on("click", ".folder-item", function () {
             const folderId = $(this).data("id");
             const folderName = $(this).data("name");
@@ -66,47 +78,200 @@ export class Business_ClientDetail_pro_projectDetail_Document {
             self.loadData();
         });
 
+        // Retour dossier parent
         this.container.on("click", ".back-folder", function () {
             self.folderStack.pop();
             self.loadData();
         });
+
+        // Téléchargement fichier
+        this.container.on("click", ".file-download", function (e) {
+            e.stopPropagation();
+            const fileKey = $(this).attr("key");
+            self.downloadFile(fileKey);
+        });
+
+        // Suppression fichier
+        this.container.on("click", ".file-delete", function (e) {
+            e.stopPropagation();
+            const fileId = $(this).attr("data-idFile");
+            self.deleteFile(fileId);
+        });
+
+        // Ajout de fichier (input)
+        this.container.on("click", ".add-file", function () {
+            self.openFileDialog();
+        });
+
+        // Gestion du drag & drop
+        const dropZone = this.container.find("#drop-zone");
+
+        dropZone.on("dragover", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).addClass("bg-blue-50 border-blue-400");
+        });
+
+        dropZone.on("dragleave", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass("bg-blue-50 border-blue-400");
+        });
+
+        dropZone.on("drop", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).removeClass("bg-blue-50 border-blue-400");
+            const files = e.originalEvent.dataTransfer.files;
+            if (files.length > 0) self.uploadFiles(files);
+        });
     }
 
+    // Chargement des dossiers + fichiers
     loadData() {
         const self = this;
-        const currentFolderId = this.folderStack.length ? this.folderStack[this.folderStack.length - 1].id : 0;
+        const currentFolderId =
+            this.folderStack.length ? this.folderStack[this.folderStack.length - 1].id : 0;
 
-        // Affichage du chemin
         const pathHtml = this.folderStack.map(f => f.name).join(" / ") || "Racine";
         this.container.find(".folder-path").html(`<strong>Emplacement :</strong> ${pathHtml}`);
         this.container.find(".back-folder").toggleClass("hidden", this.folderStack.length === 0);
 
+        const container = $("#folder-list");
+        container.empty();
+
         this.getProjectFolderList(currentFolderId, function (folders) {
-            const container = $("#folder-list");
-            container.empty();
-
-            if (!folders.length) {
-                container.html(`<div class="text-gray-400 col-span-full">Aucun dossier ici.</div>`);
-                return;
-            }
-
             folders.forEach(folder => {
+                
                 container.append(`
           <div class="folder-item cursor-pointer p-4 border rounded-lg shadow hover:shadow-md bg-white transition"
                data-id="${folder.Id_Business__project_folder}" data-name="${folder.name}">
-            <div class="text-royalblue-dark"><i class="fa-solid fa-folder fa-2x"></i></div>
+            <div class="text-yellow-600"><i class="fa-solid fa-folder fa-2x"></i></div>
             <div class="mt-2 font-semibold text-sm">${folder.name}</div>
             <div class="text-xs text-gray-500">${folder.description || "Sans description"}</div>
           </div>
         `);
             });
+
+            // Charger les fichiers du dossier
+            self.getProjectFilesByFolder(currentFolderId, files => self.displayFiles(files));
         });
     }
 
-    // Formulaire de création d’un dossier
+    // =========================
+    // AFFICHAGE DES FICHIERS
+    // =========================
+    displayFiles(files) {
+        const container = $("#folder-list");
+
+        if (!files || files.length === 0) return;
+
+        files.forEach(file => {
+            const icon = this.getFileIcon(file.name);
+            container.append(`
+        <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition">
+          <div class="flex justify-between items-center">
+            <div class="text-blue-600">${icon}</div>
+            <div class="flex gap-2">
+              <button class="file-download text-green-600" data-key="${file.file_key}" title="Télécharger">
+                <i class="fa-solid fa-download"></i>
+              </button>
+              <button class="file-delete text-red-500" data-idFile="${file.Id_Business__project_file}" title="Supprimer">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mt-2 font-semibold text-sm truncate">${file.name}</div>
+          <div class="text-xs text-gray-500">${file.date_creation}</div>
+        </div>
+      `);
+        });
+    }
+
+    // Icône selon type
+    getFileIcon(filename) {
+        const ext = filename.split(".").pop().toLowerCase();
+        const icons = {
+            pdf: "fa-file-pdf text-red-500",
+            doc: "fa-file-word text-blue-600",
+            docx: "fa-file-word text-blue-600",
+            xls: "fa-file-excel text-green-600",
+            xlsx: "fa-file-excel text-green-600",
+            png: "fa-file-image text-purple-500",
+            jpg: "fa-file-image text-purple-500",
+            jpeg: "fa-file-image text-purple-500",
+            txt: "fa-file-lines text-gray-600",
+            default: "fa-file text-gray-400",
+        };
+        return `<i class="fa-solid ${icons[ext] || icons.default} fa-2x"></i>`;
+    }
+
+    // =========================
+    // UPLOAD / DOWNLOAD / DELETE
+    // =========================
+
+    openFileDialog() {
+        const input = $("<input type='file' multiple style='display:none;'>");
+        $("body").append(input);
+        input.on("change", e => {
+            const files = e.target.files;
+            this.uploadFiles(files);
+            input.remove();
+        });
+        input.click();
+    }
+
+    uploadFiles(files) {
+        const self = this;
+        const currentFolderId =
+            this.folderStack.length ? this.folderStack[this.folderStack.length - 1].id : 0;
+        const formData = new FormData();
+
+        formData.append("id_project", this.idProject);
+        formData.append("id_folder", currentFolderId);
+        for (let i = 0; i < files.length; i++) formData.append("files[]", files[i]);
+
+        this.ajax.upload(
+            "Business",
+            "uploadProjectFiles",
+            formData,
+            (err, data) => {
+                if (err) {
+                    new Module_popup_error("Erreur", "Échec de l’upload.");
+                } else {
+                    self.loadData();
+                }
+            }
+        );
+    }
+
+    downloadFile(fileKey) {
+        window.open(`/download/${fileKey}`, "_blank");
+    }
+
+    deleteFile(fileId) {
+        const self = this;
+        if (!confirm("Supprimer ce fichier ?")) return;
+
+        this.ajax.post(
+            "Business",
+            "deleteProjectFile",
+            { id_file: fileId },
+            (err, data) => {
+                if (err) {
+                    new Module_popup_error("Erreur", "Impossible de supprimer ce fichier.");
+                } else {
+                    self.loadData();
+                }
+            }
+        );
+    }
+
+    // =========================
+    // FORMULAIRE D’AJOUT DE DOSSIER
+    // =========================
     formAddFolder() {
-        const parentId = this.folderStack.length ? this.folderStack[this.folderStack.length - 1].id : null;
-        const html = `
+        return `
       <form class="form-add-folder space-y-4">
         <div>
           <label class="text-sm font-medium">Nom du dossier</label>
@@ -117,10 +282,8 @@ export class Business_ClientDetail_pro_projectDetail_Document {
           <textarea name="description" class="folder_description w-full border rounded p-2" rows="3"></textarea>
         </div>
       </form>`;
-        return(html);
     }
 
-    // Validation et envoi
     validAddFolder(formData) {
         const name = formData.find(".folder_name").val().trim();
         const description = formData.find(".folder_description").val().trim();
@@ -133,38 +296,26 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         let data = {
             name: name,
             description: description,
-            Id_Business__project: this.idProject,
-            Id_Business__project_folder_parent: this.folderStack.length
+            Id_Business_project: this.idProject,
+            Id_Business_project_folder_1: this.folderStack.length
                 ? this.folderStack[this.folderStack.length - 1].id
                 : null,
         };
-        data = JSON.stringify(data)
-        console.log( typeof data)
-        this.createProjectFolder(data,  function(){});
 
+        this.createProjectFolder(JSON.stringify(data), function () {});
         return true;
     }
 
     // =========================
-    // MÉTHODES AJAX
+    // MÉTHODES AJAX EXISTANTES
     // =========================
 
     getProjectFolderList(parentFolderId, callback) {
         this.ajax.post(
             "Business",
             "getProjectFolderList",
-            {
-                id_project: this.idProject,
-                id_parent_folder: parentFolderId,
-            },
-            (err, data) => {
-                if (err) {
-                    console.error("Erreur chargement dossiers", err);
-                    callback([]);
-                } else {
-                    callback(data);
-                }
-            }
+            { id_project: this.idProject, id_parent_folder: parentFolderId },
+            (err, data) => callback(err ? [] : data)
         );
     }
 
@@ -173,14 +324,16 @@ export class Business_ClientDetail_pro_projectDetail_Document {
             "Business",
             "createProjectFolder",
             { dataJson: jsonData },
-            (err, data) => {
-                if (err) {
-                    console.error("Erreur création dossier", err);
-                    callback(null);
-                } else {
-                    callback(data);
-                }
-            }
+            (err, data) => callback(data || null)
+        );
+    }
+
+    getProjectFilesByFolder(folderId, callback) {
+        this.ajax.post(
+            "Business",
+            "getProjectFilesByFolder",
+            { id_project: this.idProject, id_folder: folderId },
+            (err, data) => callback(err ? [] : data)
         );
     }
 }

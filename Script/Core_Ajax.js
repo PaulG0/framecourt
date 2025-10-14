@@ -187,6 +187,59 @@ export class Core_Ajax {
     async trace(moduleName, requestName, data = {}, callback = () => { }) {
         return await this.request(moduleName, requestName, 'TRACE', data, callback);
     }
+
+
+
+
+/**
+ * Upload de fichiers (multipart/form-data)
+ * 
+ * @param {string} moduleName - Nom du module (ex: "Business")
+ * @param {string} requestName - Nom de la requête (ex: "uploadProjectFiles")
+ * @param {FormData} formData - Contenu des fichiers et champs à envoyer
+ * @param {function} callback - Fonction appelée après la réponse (err, data)
+ * @returns {Promise<object|null>}
+ */
+async upload(moduleName, requestName, formData, callback = () => {}) {
+    try {
+        // 🔗 Construction de l’URL (même logique que request())
+        const url = `${this.baseURL}/${encodeURIComponent(moduleName)}/${encodeURIComponent(requestName)}`;
+
+        // ⚙️ Configuration Fetch : pas de Content-Type ici (laisse le navigateur gérer)
+        const options = {
+            method: 'POST',
+            body: formData
+        };
+
+        // 📨 Envoi de la requête
+        const response = await fetch(url, options);
+        const rawResponseText = await response.text();
+        // console.log("Réponse brute upload:", rawResponseText);
+
+        // 🧩 Vérifie si la réponse est JSON
+        if (response.headers.get('Content-Type')?.includes('application/json')) {
+            const result = JSON.parse(rawResponseText);
+
+            // ⚠️ Gère les erreurs HTTP classiques
+            if (!response.ok || (result.code && result.code !== 200)) {
+                throw new Error(result.message || `Erreur serveur (${response.status})`);
+            }
+
+            // ✅ Succès → passe les données au callback
+            callback(null, result.data || result);
+            return result.data || result;
+        } else {
+            throw new Error(`Réponse non-JSON reçue : ${rawResponseText}`);
+        }
+
+    } catch (error) {
+        console.error('Erreur AJAX upload:', error);
+        callback({ code: 403, message: 'Accès interdit' }, null);
+        return { code: 403, message: 'Accès interdit' };
+    }
+}
+
+
 }
 
 export default Core_Ajax;

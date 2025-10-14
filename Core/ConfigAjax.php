@@ -165,17 +165,53 @@ class ConfigAjax
      * @param string $method La méthode HTTP.
      * @return array|false Les données d'entrée ou false en cas d'erreur.
      */
+    /**
+     * Récupère les données d'entrée en fonction de la méthode HTTP.
+     *
+     * @param string $method La méthode HTTP.
+     * @return array|false Les données d'entrée ou false en cas d'erreur.
+     */
     private function getInputData(string $method): array
     {
         if ($method === 'POST') {
+            $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+
+            // 🧩 Cas 1 : Requête JSON standard
+            if (stripos($contentType, 'application/json') !== false) {
+                $data = json_decode(file_get_contents('php://input'), true);
+                return $data ?: [];
+            }
+
+            // 🧩 Cas 2 : Requête multipart/form-data (upload de fichier)
+            if (stripos($contentType, 'multipart/form-data') !== false) {
+                $data = $_POST;
+
+                // On ajoute la référence des fichiers dans la structure de données
+                if (!empty($_FILES)) {
+                    $data['_files'] = $_FILES;
+                }
+
+                return $data;
+            }
+
+            // 🧩 Cas 3 : Autre type (form-urlencoded)
+            if (stripos($contentType, 'application/x-www-form-urlencoded') !== false) {
+                return $_POST;
+            }
+
+            // 🧩 Par défaut, essaie de décoder en JSON
             $data = json_decode(file_get_contents('php://input'), true);
-            return $data ?: []; // Retourne un tableau vide si json_decode échoue
-        } elseif ($method === 'GET') {
-            return $_GET; // Récupérer les paramètres de la requête GET
+            return $data ?: [];
         }
-        // Autres méthodes si nécessaire
+
+        if ($method === 'GET') {
+            return $_GET;
+        }
+
+        // Autres méthodes à étendre (PUT, DELETE, etc.)
         return [];
     }
+
 
 
 

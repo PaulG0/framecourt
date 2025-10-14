@@ -4,8 +4,8 @@ namespace Module_Business;
 
 use Core\ConfigAjax;
 use Core\ConfigUser;
-use Standard\Standard_statusCode;
 use Standard\Standard_time;
+use Standard\Standard_statusCode;
 
 class Business_Ajax extends ConfigAjax
 {
@@ -94,7 +94,7 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            
+
             'getMemberListCustomerDetail_pro' => [
                 'argument' => [
                     ['id_customer', ['type' => 'Int']]
@@ -106,7 +106,7 @@ class Business_Ajax extends ConfigAjax
                 'argument' => [
                     ['DataSearch', ['type' => 'String']],
                     ['id_customer', ['type' => 'Int']]
-                    
+
                 ],
                 'Perm' => 1,
                 'Receive' => 'POST'
@@ -156,12 +156,11 @@ class Business_Ajax extends ConfigAjax
                 'Receive' => 'POST'
             ],
             'getDataAddProductProject' => [
-                'argument' => [
-                ],
+                'argument' => [],
                 'Perm' => 1,
                 'Receive' => 'GET'
             ],
-            
+
             'getDataInfoProjectDetail' => [
                 'argument' => [
                     ['idProject', ['type' => 'Int']]
@@ -172,7 +171,7 @@ class Business_Ajax extends ConfigAjax
             'getProjectFolderList' => [
                 'argument' => [
                     ['id_project', ['type' => 'Int']],
-                    ['id_parent_folder', ['type' => 'Int']], 
+                    ['id_parent_folder', ['type' => 'Int']],
                 ],
                 'Perm' => 1,
                 'Receive' => 'POST'
@@ -192,11 +191,31 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
-            
-            
-            
-            
-            
+
+
+            'uploadProjectFiles' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']],
+                    ['id_folder', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
+
+            'deleteProjectFile' => [
+                'argument' => [
+                    ['id_file', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
+
+
+
+
+
         ];
     }
 
@@ -212,12 +231,12 @@ class Business_Ajax extends ConfigAjax
     }
     public function CustomerSaveForm($dataToSave): Standard_statusCode
     {
-        $result = Business_Controller::CustomerSaveForm($dataToSave);
+        Business_Controller::CustomerSaveForm($dataToSave);
         return new Standard_statusCode(200);
     }
     public function CustomerEditForm($dataToSave): Standard_statusCode
     {
-        $result = Business_Controller::CustomerEditForm($dataToSave);
+        Business_Controller::CustomerEditForm($dataToSave);
         return new Standard_statusCode(200);
     }
 
@@ -235,23 +254,23 @@ class Business_Ajax extends ConfigAjax
     public function AddAddressCustomerDetail_pro($dataJson): Standard_statusCode
     {
         $result = Business_Controller::AddAddressCustomerDetail_pro($dataJson);
-        return new Standard_statusCode(200,[$result]);
+        return new Standard_statusCode(200, [$result]);
     }
 
     public function AddProjectCustomer($dataJson): Standard_statusCode
     {
         $result = Business_Controller::AddProjectCustomer($dataJson);
-        return new Standard_statusCode(200,[$result]);
+        return new Standard_statusCode(200, [$result]);
     }
-    
+
     public function removeAddressSend(Int $id_customer, Int $id_address): Standard_statuscode
     {
-        Business_Controller::removeAddressSend($id_customer,$id_address);
+        Business_Controller::removeAddressSend($id_customer, $id_address);
         return new Standard_statusCode(200);
     }
     public function removeMemberSend(Int $id_customer, Int $id_member): Standard_statusCode
     {
-        Business_Controller::removeMemberSend($id_customer,$id_member);
+        Business_Controller::removeMemberSend($id_customer, $id_member);
         return new Standard_statusCode(200);
     }
     public function removeProjectSend(Int $id_project): Standard_statusCode
@@ -260,7 +279,7 @@ class Business_Ajax extends ConfigAjax
         return new Standard_statusCode(200);
     }
 
-    
+
     public function getMemberListCustomerDetail_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getMemberListCustomerDetail_pro($id_customer);
@@ -269,25 +288,25 @@ class Business_Ajax extends ConfigAjax
     public function AddMemberCustomerDetail_pro($dataJson): Standard_statusCode
     {
         $result = Business_Controller::AddMemberCustomerDetail_pro($dataJson);
-        return new Standard_statusCode(200,[$result]);
+        return new Standard_statusCode(200, [$result]);
     }
 
     public function searchMemberCustomer(String $DataSearch, Int $id_customer): Standard_statusCode
     {
-        $result = Business_Controller::searchMemberCustomer($DataSearch,$id_customer);
-        return new Standard_statusCode(200,$result);
+        $result = Business_Controller::searchMemberCustomer($DataSearch, $id_customer);
+        return new Standard_statusCode(200, $result);
     }
 
 
-    public function getProjectListCustomerDetail_pro(Int $id_customer) : Standard_statusCode 
+    public function getProjectListCustomerDetail_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getProjectListCustomerDetail_pro($id_customer);
-        return new Standard_statusCode(200,$result);    
+        return new Standard_statusCode(200, $result);
     }
     public function getListServiceProCustomers_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getListServiceProCustomers_pro($id_customer);
-        return new Standard_statusCode(200,$result);
+        return new Standard_statusCode(200, $result);
     }
 
     public function createProductAndLinkToProject($productData): Standard_statusCode
@@ -300,40 +319,56 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::createProductTierOnlyAndLinkToProject($productData);
         return new Standard_statusCode(200, $result);
     }
-    
+
     public function getProductListByProject(Int $id_project): Standard_statusCode
     {
         $result = Business_Controller::getProductListByProject($id_project);
-        return new Standard_statusCode(200,$result);
-    }
-
-    public function removeProductProjectSend(Int $idProject,Int $id_produit) : Standard_statusCode
-    {
-        $result = Business_Controller::removeProductProjectSend($idProject,$id_produit);
         return new Standard_statusCode(200, $result);
     }
-    public function getDataAddProductProject(){
-        $result = Business_Controller::getDataAddProductProject();
-        return new Standard_statusCode(200,$result);
+
+    public function removeProductProjectSend(Int $idProject, Int $id_produit): Standard_statusCode
+    {
+        $result = Business_Controller::removeProductProjectSend($idProject, $id_produit);
+        return new Standard_statusCode(200, $result);
     }
-    public function getDataInfoProjectDetail(Int $idProject): Standard_statusCode{
+    public function getDataAddProductProject()
+    {
+        $result = Business_Controller::getDataAddProductProject();
+        return new Standard_statusCode(200, $result);
+    }
+    public function getDataInfoProjectDetail(Int $idProject): Standard_statusCode
+    {
         $result = Business_Controller::getDataInfoProjectDetail($idProject);
-        return new Standard_statusCode(200,$result);
+        return new Standard_statusCode(200, $result);
     }
 
-    public function getProjectFolderList(Int $id_project, $id_parent_folder = null): Standard_statusCode {
+    public function getProjectFolderList(Int $id_project, $id_parent_folder = null): Standard_statusCode
+    {
         $result = Business_Controller::getProjectFolderList($id_project, $id_parent_folder);
         return new Standard_statusCode(200, $result);
     }
-    
-    public function createProjectFolder(String $dataJson): Standard_statusCode {
+
+    public function createProjectFolder(String $dataJson): Standard_statusCode
+    {
         $result = Business_Controller::createProjectFolder($dataJson);
         return new Standard_statusCode(200, $result);
     }
-    public function getProjectFilesByFolder(Int $id_project, Int $id_folder): Standard_statusCode {
+    public function getProjectFilesByFolder(Int $id_project, Int $id_folder): Standard_statusCode
+    {
         $result = Business_Controller::getProjectFilesByFolder($id_project, $id_folder);
         return new Standard_statusCode(200, $result);
     }
-    
-    
+
+    public function uploadProjectFiles(Int $id_project, Int $id_folder): Standard_statusCode
+    {
+        $result = Business_Controller::uploadProjectFiles($id_project, $id_folder, $_FILES['files'] ?? []);
+        return new Standard_statusCode(200, $result);
+    }
+
+
+    public function deleteProjectFile(Int $id_file): Standard_statusCode
+    {
+        $result = Business_Controller::deleteProjectFile($id_file);
+        return new Standard_statusCode(200, $result);
+    }
 }

@@ -1,9 +1,8 @@
-/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64)
+-- MariaDB dump 10.19  Distrib 10.4.32-MariaDB, for Win64 (AMD64)
 --
 -- Host: 127.0.0.1    Database: framecourt
 -- ------------------------------------------------------
--- Server version	10.11.14-MariaDB-0+deb12u2
+-- Server version	10.4.32-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -17,35 +16,13 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Table structure for table `Business__Invoice`
+-- Table structure for table `business__address`
 --
 
-DROP TABLE IF EXISTS `Business__Invoice`;
+DROP TABLE IF EXISTS `business__address`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__Invoice` (
-  `Id_Business__Invoice` int(11) NOT NULL AUTO_INCREMENT,
-  `Id_Business__address` int(11) NOT NULL,
-  `Id_Business__customers` int(11) NOT NULL,
-  `Id_Business__address_1` int(11) DEFAULT NULL,
-  PRIMARY KEY (`Id_Business__Invoice`),
-  KEY `Id_Business__address` (`Id_Business__address`),
-  KEY `Id_Business__customers` (`Id_Business__customers`),
-  KEY `Id_Business__address_1` (`Id_Business__address_1`),
-  CONSTRAINT `Business__Invoice_ibfk_1` FOREIGN KEY (`Id_Business__address`) REFERENCES `Business__address` (`Id_Business__address`),
-  CONSTRAINT `Business__Invoice_ibfk_2` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__Invoice_ibfk_3` FOREIGN KEY (`Id_Business__address_1`) REFERENCES `Business__address` (`Id_Business__address`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `Business__address`
---
-
-DROP TABLE IF EXISTS `Business__address`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__address` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__address` (
   `Id_Business__address` int(11) NOT NULL AUTO_INCREMENT,
   `country` varchar(100) DEFAULT NULL,
   `city` varchar(200) DEFAULT NULL,
@@ -57,31 +34,31 @@ CREATE TABLE `Business__address` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__address_customers`
+-- Table structure for table `business__address_customers`
 --
 
-DROP TABLE IF EXISTS `Business__address_customers`;
+DROP TABLE IF EXISTS `business__address_customers`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__address_customers` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__address_customers` (
   `Id_Business__customers` int(11) NOT NULL,
   `Id_Business__address` int(11) NOT NULL,
   `default_address` tinyint(4) NOT NULL,
   PRIMARY KEY (`Id_Business__customers`,`Id_Business__address`),
   KEY `Id_Business__address` (`Id_Business__address`),
-  CONSTRAINT `Business__address_customers_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__address_customers_ibfk_2` FOREIGN KEY (`Id_Business__address`) REFERENCES `Business__address` (`Id_Business__address`)
+  CONSTRAINT `Business__address_customers_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__address_customers_ibfk_2` FOREIGN KEY (`Id_Business__address`) REFERENCES `business__address` (`Id_Business__address`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__constructor`
+-- Table structure for table `business__constructor`
 --
 
-DROP TABLE IF EXISTS `Business__constructor`;
+DROP TABLE IF EXISTS `business__constructor`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__constructor` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__constructor` (
   `Id_Business__constructor` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(250) DEFAULT NULL,
   `country` varchar(100) DEFAULT NULL,
@@ -90,13 +67,30 @@ CREATE TABLE `Business__constructor` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customer_folder`
+-- Table structure for table `business__customer_file_folder_link`
 --
 
-DROP TABLE IF EXISTS `Business__customer_folder`;
+DROP TABLE IF EXISTS `business__customer_file_folder_link`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customer_folder` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customer_file_folder_link` (
+  `Id_Business__customers_pro_file` int(11) NOT NULL,
+  `Id_Business__customer_folder` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__customers_pro_file`,`Id_Business__customer_folder`),
+  KEY `Id_Business__customer_folder` (`Id_Business__customer_folder`),
+  CONSTRAINT `Business_customer_file_folder_link_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_file`) REFERENCES `business__customers_file` (`Id_Business__customers_pro_file`),
+  CONSTRAINT `Business_customer_file_folder_link_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder`) REFERENCES `business__customer_folder` (`Id_Business__customer_folder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `business__customer_folder`
+--
+
+DROP TABLE IF EXISTS `business__customer_folder`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customer_folder` (
   `Id_Business__customer_folder` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) NOT NULL,
   `description` text DEFAULT NULL,
@@ -105,19 +99,19 @@ CREATE TABLE `Business__customer_folder` (
   PRIMARY KEY (`Id_Business__customer_folder`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
   KEY `Id_Business__customer_folder_parent` (`Id_Business__customer_folder_parent`),
-  CONSTRAINT `Business__customer_folder_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__customer_folder_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder_parent`) REFERENCES `Business__customer_folder` (`Id_Business__customer_folder`)
+  CONSTRAINT `Business__customer_folder_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__customer_folder_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder_parent`) REFERENCES `business__customer_folder` (`Id_Business__customer_folder`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers`
+-- Table structure for table `business__customers`
 --
 
-DROP TABLE IF EXISTS `Business__customers`;
+DROP TABLE IF EXISTS `business__customers`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers` (
   `Id_Business__customers` int(11) NOT NULL AUTO_INCREMENT,
   `creation_date` datetime DEFAULT NULL,
   PRIMARY KEY (`Id_Business__customers`)
@@ -125,13 +119,13 @@ CREATE TABLE `Business__customers` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_file`
+-- Table structure for table `business__customers_file`
 --
 
-DROP TABLE IF EXISTS `Business__customers_file`;
+DROP TABLE IF EXISTS `business__customers_file`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_file` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_file` (
   `Id_Business__customers_pro_file` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) DEFAULT NULL,
   `private_name` text DEFAULT NULL,
@@ -142,18 +136,18 @@ CREATE TABLE `Business__customers_file` (
   `Id_Business__customers` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__customers_pro_file`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__customers_file_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
+  CONSTRAINT `Business__customers_file_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_legal_status`
+-- Table structure for table `business__customers_legal_status`
 --
 
-DROP TABLE IF EXISTS `Business__customers_legal_status`;
+DROP TABLE IF EXISTS `business__customers_legal_status`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_legal_status` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_legal_status` (
   `Id_Business__customers_pro_type` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   `fullname` varchar(250) DEFAULT NULL,
@@ -162,13 +156,13 @@ CREATE TABLE `Business__customers_legal_status` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_private`
+-- Table structure for table `business__customers_private`
 --
 
-DROP TABLE IF EXISTS `Business__customers_private`;
+DROP TABLE IF EXISTS `business__customers_private`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_private` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_private` (
   `Id_Business__customers_private` int(11) NOT NULL AUTO_INCREMENT,
   `firstname` varchar(100) DEFAULT NULL,
   `lastname` varchar(100) DEFAULT NULL,
@@ -178,18 +172,18 @@ CREATE TABLE `Business__customers_private` (
   `Id_Business__customers` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__customers_private`),
   UNIQUE KEY `Id_Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__customers_private_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
+  CONSTRAINT `Business__customers_private_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_pro`
+-- Table structure for table `business__customers_pro`
 --
 
-DROP TABLE IF EXISTS `Business__customers_pro`;
+DROP TABLE IF EXISTS `business__customers_pro`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_pro` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_pro` (
   `Id_Business__customers_pro` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) DEFAULT NULL,
   `vat_number` varchar(30) DEFAULT NULL,
@@ -200,53 +194,53 @@ CREATE TABLE `Business__customers_pro` (
   PRIMARY KEY (`Id_Business__customers_pro`),
   UNIQUE KEY `Id_Business__customers` (`Id_Business__customers`),
   KEY `Id_Business__customers_pro_type` (`Id_Business__customers_pro_type`),
-  CONSTRAINT `Business__customers_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_type`) REFERENCES `Business__customers_legal_status` (`Id_Business__customers_pro_type`),
-  CONSTRAINT `Business__customers_pro_ibfk_2` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
+  CONSTRAINT `Business__customers_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_type`) REFERENCES `business__customers_legal_status` (`Id_Business__customers_pro_type`),
+  CONSTRAINT `Business__customers_pro_ibfk_2` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_pro_contact`
+-- Table structure for table `business__customers_pro_contact`
 --
 
-DROP TABLE IF EXISTS `Business__customers_pro_contact`;
+DROP TABLE IF EXISTS `business__customers_pro_contact`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_pro_contact` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_pro_contact` (
   `Id_Business__customers_pro_contact` int(11) NOT NULL AUTO_INCREMENT,
   `firstname` varchar(100) DEFAULT NULL,
   `lastname` varchar(100) DEFAULT NULL,
   `mail` varchar(255) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__customers_pro_contact`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_pro_contact_info`
+-- Table structure for table `business__customers_pro_contact_info`
 --
 
-DROP TABLE IF EXISTS `Business__customers_pro_contact_info`;
+DROP TABLE IF EXISTS `business__customers_pro_contact_info`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_pro_contact_info` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_pro_contact_info` (
   `Id_Business__customers_pro` int(11) NOT NULL,
   `Id_Business__customers_pro_contact` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__customers_pro`,`Id_Business__customers_pro_contact`) USING BTREE,
   KEY `Id_Business__customers_pro_contact` (`Id_Business__customers_pro_contact`),
-  CONSTRAINT `Business__customers_pro_contact_info_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `Business__customers_pro` (`Id_Business__customers_pro`),
-  CONSTRAINT `Business__customers_pro_contact_info_ibfk_2` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `Business__customers_pro_contact` (`Id_Business__customers_pro_contact`)
+  CONSTRAINT `Business__customers_pro_contact_info_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `business__customers_pro` (`Id_Business__customers_pro`),
+  CONSTRAINT `Business__customers_pro_contact_info_ibfk_2` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `business__customers_pro_contact` (`Id_Business__customers_pro_contact`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_pro_data_addon`
+-- Table structure for table `business__customers_pro_data_addon`
 --
 
-DROP TABLE IF EXISTS `Business__customers_pro_data_addon`;
+DROP TABLE IF EXISTS `business__customers_pro_data_addon`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_pro_data_addon` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_pro_data_addon` (
   `Id_Business__customers_pro_data__addon` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) DEFAULT NULL,
   `data_value` text DEFAULT NULL,
@@ -256,53 +250,54 @@ CREATE TABLE `Business__customers_pro_data_addon` (
   PRIMARY KEY (`Id_Business__customers_pro_data__addon`),
   KEY `Id_Business__type_data_addon` (`Id_Business__type_data_addon`),
   KEY `Id_Business__customers_pro` (`Id_Business__customers_pro`),
-  CONSTRAINT `Business__customers_pro_data_addon_ibfk_1` FOREIGN KEY (`Id_Business__type_data_addon`) REFERENCES `Business__type_data_addon` (`Id_Business__type_data_addon`),
-  CONSTRAINT `Business__customers_pro_data_addon_ibfk_2` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `Business__customers_pro` (`Id_Business__customers_pro`)
+  CONSTRAINT `Business__customers_pro_data_addon_ibfk_1` FOREIGN KEY (`Id_Business__type_data_addon`) REFERENCES `business__type_data_addon` (`Id_Business__type_data_addon`),
+  CONSTRAINT `Business__customers_pro_data_addon_ibfk_2` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `business__customers_pro` (`Id_Business__customers_pro`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__customers_property`
+-- Table structure for table `business__customers_property`
 --
 
-DROP TABLE IF EXISTS `Business__customers_property`;
+DROP TABLE IF EXISTS `business__customers_property`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__customers_property` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__customers_property` (
   `Id_Business__customers_pro` int(11) NOT NULL,
   `Id_Business__customers_pro_contact` int(11) NOT NULL,
   `percent_action` decimal(10,0) NOT NULL,
   PRIMARY KEY (`Id_Business__customers_pro`,`Id_Business__customers_pro_contact`) USING BTREE,
-  CONSTRAINT `Business__customers_property_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `Business__customers_pro` (`Id_Business__customers_pro`),
-  CONSTRAINT `Business__customers_property_ibfk_3` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `Business__customers_pro_contact` (`Id_Business__customers_pro_contact`)
+  KEY `Business__customers_property_ibfk_3` (`Id_Business__customers_pro_contact`),
+  CONSTRAINT `Business__customers_property_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `business__customers_pro` (`Id_Business__customers_pro`),
+  CONSTRAINT `Business__customers_property_ibfk_3` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `business__customers_pro_contact` (`Id_Business__customers_pro_contact`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__cutomers_link_compagny`
+-- Table structure for table `business__cutomers_link_compagny`
 --
 
-DROP TABLE IF EXISTS `Business__cutomers_link_compagny`;
+DROP TABLE IF EXISTS `business__cutomers_link_compagny`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__cutomers_link_compagny` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__cutomers_link_compagny` (
   `Id_Business__customers` int(11) NOT NULL,
   `Id_compagny` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__customers`,`Id_compagny`),
   KEY `Id_compagny` (`Id_compagny`),
-  CONSTRAINT `Business__cutomers_link_compagny_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__cutomers_link_compagny_ibfk_2` FOREIGN KEY (`Id_compagny`) REFERENCES `Users__compagny` (`Id_compagny`)
+  CONSTRAINT `Business__cutomers_link_compagny_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__cutomers_link_compagny_ibfk_2` FOREIGN KEY (`Id_compagny`) REFERENCES `users__compagny` (`Id_compagny`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__estimate`
+-- Table structure for table `business__estimate`
 --
 
-DROP TABLE IF EXISTS `Business__estimate`;
+DROP TABLE IF EXISTS `business__estimate`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__estimate` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__estimate` (
   `Id_Business__estimate` int(11) NOT NULL AUTO_INCREMENT,
   `date_creation` datetime DEFAULT NULL,
   `Id_Business__customers` int(11) DEFAULT NULL,
@@ -310,54 +305,54 @@ CREATE TABLE `Business__estimate` (
   PRIMARY KEY (`Id_Business__estimate`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
   KEY `Id_Business__Invoice` (`Id_Business__Invoice`),
-  CONSTRAINT `Business__estimate_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__estimate_ibfk_2` FOREIGN KEY (`Id_Business__Invoice`) REFERENCES `Business__Invoice` (`Id_Business__Invoice`)
+  CONSTRAINT `Business__estimate_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__estimate_ibfk_2` FOREIGN KEY (`Id_Business__Invoice`) REFERENCES `business__invoice` (`Id_Business__Invoice`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__estimate_contain_product`
+-- Table structure for table `business__estimate_contain_product`
 --
 
-DROP TABLE IF EXISTS `Business__estimate_contain_product`;
+DROP TABLE IF EXISTS `business__estimate_contain_product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__estimate_contain_product` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__estimate_contain_product` (
   `Id_Business__estimate` int(11) NOT NULL,
   `Id_Business__product` int(11) NOT NULL,
   `quantity` decimal(19,6) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__estimate`,`Id_Business__product`),
   KEY `Id_Business__product` (`Id_Business__product`),
-  CONSTRAINT `Business__estimate_contain_product_ibfk_1` FOREIGN KEY (`Id_Business__estimate`) REFERENCES `Business__estimate` (`Id_Business__estimate`),
-  CONSTRAINT `Business__estimate_contain_product_ibfk_2` FOREIGN KEY (`Id_Business__product`) REFERENCES `Business__product` (`Id_Business__product`)
+  CONSTRAINT `Business__estimate_contain_product_ibfk_1` FOREIGN KEY (`Id_Business__estimate`) REFERENCES `business__estimate` (`Id_Business__estimate`),
+  CONSTRAINT `Business__estimate_contain_product_ibfk_2` FOREIGN KEY (`Id_Business__product`) REFERENCES `business__product` (`Id_Business__product`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__estimate_link_compagny`
+-- Table structure for table `business__estimate_link_compagny`
 --
 
-DROP TABLE IF EXISTS `Business__estimate_link_compagny`;
+DROP TABLE IF EXISTS `business__estimate_link_compagny`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__estimate_link_compagny` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__estimate_link_compagny` (
   `Id_compagny` int(11) NOT NULL,
   `Id_Business__estimate` int(11) NOT NULL,
   PRIMARY KEY (`Id_compagny`,`Id_Business__estimate`),
   KEY `Id_Business__estimate` (`Id_Business__estimate`),
-  CONSTRAINT `Business__estimate_link_compagny_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `Users__compagny` (`Id_compagny`),
-  CONSTRAINT `Business__estimate_link_compagny_ibfk_2` FOREIGN KEY (`Id_Business__estimate`) REFERENCES `Business__estimate` (`Id_Business__estimate`)
+  CONSTRAINT `Business__estimate_link_compagny_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `users__compagny` (`Id_compagny`),
+  CONSTRAINT `Business__estimate_link_compagny_ibfk_2` FOREIGN KEY (`Id_Business__estimate`) REFERENCES `business__estimate` (`Id_Business__estimate`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__financial_institution`
+-- Table structure for table `business__financial_institution`
 --
 
-DROP TABLE IF EXISTS `Business__financial_institution`;
+DROP TABLE IF EXISTS `business__financial_institution`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__financial_institution` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__financial_institution` (
   `Id_Business__financial_institution` int(11) NOT NULL AUTO_INCREMENT,
   `orias_number` varchar(20) DEFAULT NULL,
   `vat_number` varchar(30) DEFAULT NULL,
@@ -368,13 +363,13 @@ CREATE TABLE `Business__financial_institution` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__financial_institution_address`
+-- Table structure for table `business__financial_institution_address`
 --
 
-DROP TABLE IF EXISTS `Business__financial_institution_address`;
+DROP TABLE IF EXISTS `business__financial_institution_address`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__financial_institution_address` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__financial_institution_address` (
   `Id_Business__address` int(11) NOT NULL AUTO_INCREMENT,
   `country` varchar(100) DEFAULT NULL,
   `city` varchar(200) DEFAULT NULL,
@@ -387,47 +382,69 @@ CREATE TABLE `Business__financial_institution_address` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__financial_institution_address_linked`
+-- Table structure for table `business__financial_institution_address_linked`
 --
 
-DROP TABLE IF EXISTS `Business__financial_institution_address_linked`;
+DROP TABLE IF EXISTS `business__financial_institution_address_linked`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__financial_institution_address_linked` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__financial_institution_address_linked` (
   `Id_Business__financial_institution` int(11) NOT NULL,
   `Id_Business__address` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__financial_institution`,`Id_Business__address`),
   KEY `Id_Business__address` (`Id_Business__address`),
-  CONSTRAINT `Business__financial_institution_address_linked_ibfk_1` FOREIGN KEY (`Id_Business__financial_institution`) REFERENCES `Business__financial_institution` (`Id_Business__financial_institution`),
-  CONSTRAINT `Business__financial_institution_address_linked_ibfk_2` FOREIGN KEY (`Id_Business__address`) REFERENCES `Business__financial_institution_address` (`Id_Business__address`)
+  CONSTRAINT `Business__financial_institution_address_linked_ibfk_1` FOREIGN KEY (`Id_Business__financial_institution`) REFERENCES `business__financial_institution` (`Id_Business__financial_institution`),
+  CONSTRAINT `Business__financial_institution_address_linked_ibfk_2` FOREIGN KEY (`Id_Business__address`) REFERENCES `business__financial_institution_address` (`Id_Business__address`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__invoice_link_compagny`
+-- Table structure for table `business__invoice`
 --
 
-DROP TABLE IF EXISTS `Business__invoice_link_compagny`;
+DROP TABLE IF EXISTS `business__invoice`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__invoice_link_compagny` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__invoice` (
+  `Id_Business__Invoice` int(11) NOT NULL AUTO_INCREMENT,
+  `Id_Business__address` int(11) NOT NULL,
+  `Id_Business__customers` int(11) NOT NULL,
+  `Id_Business__address_1` int(11) DEFAULT NULL,
+  PRIMARY KEY (`Id_Business__Invoice`),
+  KEY `Id_Business__address` (`Id_Business__address`),
+  KEY `Id_Business__customers` (`Id_Business__customers`),
+  KEY `Id_Business__address_1` (`Id_Business__address_1`),
+  CONSTRAINT `Business__Invoice_ibfk_1` FOREIGN KEY (`Id_Business__address`) REFERENCES `business__address` (`Id_Business__address`),
+  CONSTRAINT `Business__Invoice_ibfk_2` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`),
+  CONSTRAINT `Business__Invoice_ibfk_3` FOREIGN KEY (`Id_Business__address_1`) REFERENCES `business__address` (`Id_Business__address`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `business__invoice_link_compagny`
+--
+
+DROP TABLE IF EXISTS `business__invoice_link_compagny`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__invoice_link_compagny` (
   `Id_compagny` int(11) NOT NULL,
   `Id_Business__Invoice` int(11) NOT NULL,
   PRIMARY KEY (`Id_compagny`,`Id_Business__Invoice`),
   KEY `Id_Business__Invoice` (`Id_Business__Invoice`),
-  CONSTRAINT `Business__invoice_link_compagny_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `Users__compagny` (`Id_compagny`),
-  CONSTRAINT `Business__invoice_link_compagny_ibfk_2` FOREIGN KEY (`Id_Business__Invoice`) REFERENCES `Business__Invoice` (`Id_Business__Invoice`)
+  CONSTRAINT `Business__invoice_link_compagny_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `users__compagny` (`Id_compagny`),
+  CONSTRAINT `Business__invoice_link_compagny_ibfk_2` FOREIGN KEY (`Id_Business__Invoice`) REFERENCES `business__invoice` (`Id_Business__Invoice`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__offer`
+-- Table structure for table `business__offer`
 --
 
-DROP TABLE IF EXISTS `Business__offer`;
+DROP TABLE IF EXISTS `business__offer`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__offer` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__offer` (
   `Id_Business__offer` int(11) NOT NULL AUTO_INCREMENT,
   `date_received` date DEFAULT NULL,
   `date_end_offer` date DEFAULT NULL,
@@ -440,19 +457,19 @@ CREATE TABLE `Business__offer` (
   PRIMARY KEY (`Id_Business__offer`),
   KEY `Id_Business__financial_institution` (`Id_Business__financial_institution`),
   KEY `Id_Business__project` (`Id_Business__project`),
-  CONSTRAINT `Business__offer_ibfk_1` FOREIGN KEY (`Id_Business__financial_institution`) REFERENCES `Business__financial_institution` (`Id_Business__financial_institution`),
-  CONSTRAINT `Business__offer_ibfk_2` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`)
+  CONSTRAINT `Business__offer_ibfk_1` FOREIGN KEY (`Id_Business__financial_institution`) REFERENCES `business__financial_institution` (`Id_Business__financial_institution`),
+  CONSTRAINT `Business__offer_ibfk_2` FOREIGN KEY (`Id_Business__project`) REFERENCES `business__project` (`Id_Business__project`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__product`
+-- Table structure for table `business__product`
 --
 
-DROP TABLE IF EXISTS `Business__product`;
+DROP TABLE IF EXISTS `business__product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__product` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__product` (
   `Id_Business__product` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) DEFAULT NULL,
   `reference` varchar(100) DEFAULT NULL,
@@ -463,36 +480,36 @@ CREATE TABLE `Business__product` (
   PRIMARY KEY (`Id_Business__product`),
   KEY `Id_Business__vat` (`Id_Business__vat`),
   KEY `Id_Business__product_type_quantity` (`Id_Business__product_type_quantity`),
-  CONSTRAINT `Business__product_ibfk_1` FOREIGN KEY (`Id_Business__vat`) REFERENCES `Business__vat` (`Id_Business__vat`),
-  CONSTRAINT `Business__product_ibfk_2` FOREIGN KEY (`Id_Business__product_type_quantity`) REFERENCES `Business__product_type_quantity` (`Id_Business__product_type_quantity`)
+  CONSTRAINT `Business__product_ibfk_1` FOREIGN KEY (`Id_Business__vat`) REFERENCES `business__vat` (`Id_Business__vat`),
+  CONSTRAINT `Business__product_ibfk_2` FOREIGN KEY (`Id_Business__product_type_quantity`) REFERENCES `business__product_type_quantity` (`Id_Business__product_type_quantity`)
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__product_offer`
+-- Table structure for table `business__product_offer`
 --
 
-DROP TABLE IF EXISTS `Business__product_offer`;
+DROP TABLE IF EXISTS `business__product_offer`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__product_offer` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__product_offer` (
   `Id_Business__product_tier` int(11) NOT NULL,
   `Id_Business__offer` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__product_tier`,`Id_Business__offer`),
   KEY `Id_Business__offer` (`Id_Business__offer`),
-  CONSTRAINT `Business__product_offer_ibfk_1` FOREIGN KEY (`Id_Business__product_tier`) REFERENCES `Business__product_tier` (`Id_Business__product_tier`),
-  CONSTRAINT `Business__product_offer_ibfk_2` FOREIGN KEY (`Id_Business__offer`) REFERENCES `Business__offer` (`Id_Business__offer`)
+  CONSTRAINT `Business__product_offer_ibfk_1` FOREIGN KEY (`Id_Business__product_tier`) REFERENCES `business__product_tier` (`Id_Business__product_tier`),
+  CONSTRAINT `Business__product_offer_ibfk_2` FOREIGN KEY (`Id_Business__offer`) REFERENCES `business__offer` (`Id_Business__offer`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__product_tier`
+-- Table structure for table `business__product_tier`
 --
 
-DROP TABLE IF EXISTS `Business__product_tier`;
+DROP TABLE IF EXISTS `business__product_tier`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__product_tier` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__product_tier` (
   `Id_Business__product_tier` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(250) DEFAULT NULL,
   `price` decimal(19,4) DEFAULT NULL,
@@ -506,21 +523,21 @@ CREATE TABLE `Business__product_tier` (
   KEY `Id_Business__constructor` (`Id_Business__constructor`),
   KEY `Id_Business_type_property` (`Id_Business_type_property`),
   KEY `Id_Business__type` (`Id_Business__type`),
-  CONSTRAINT `Business__product_tier_ibfk_1` FOREIGN KEY (`Id_Business__vat`) REFERENCES `Business__vat` (`Id_Business__vat`),
-  CONSTRAINT `Business__product_tier_ibfk_2` FOREIGN KEY (`Id_Business__constructor`) REFERENCES `Business__constructor` (`Id_Business__constructor`),
-  CONSTRAINT `Business__product_tier_ibfk_3` FOREIGN KEY (`Id_Business_type_property`) REFERENCES `Business__type_property` (`Id_Business_type_property`),
-  CONSTRAINT `Business__product_tier_ibfk_4` FOREIGN KEY (`Id_Business__type`) REFERENCES `Business__type` (`Id_Business__type`)
+  CONSTRAINT `Business__product_tier_ibfk_1` FOREIGN KEY (`Id_Business__vat`) REFERENCES `business__vat` (`Id_Business__vat`),
+  CONSTRAINT `Business__product_tier_ibfk_2` FOREIGN KEY (`Id_Business__constructor`) REFERENCES `business__constructor` (`Id_Business__constructor`),
+  CONSTRAINT `Business__product_tier_ibfk_3` FOREIGN KEY (`Id_Business_type_property`) REFERENCES `business__type_property` (`Id_Business_type_property`),
+  CONSTRAINT `Business__product_tier_ibfk_4` FOREIGN KEY (`Id_Business__type`) REFERENCES `business__type` (`Id_Business__type`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__product_type_quantity`
+-- Table structure for table `business__product_type_quantity`
 --
 
-DROP TABLE IF EXISTS `Business__product_type_quantity`;
+DROP TABLE IF EXISTS `business__product_type_quantity`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__product_type_quantity` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__product_type_quantity` (
   `Id_Business__product_type_quantity` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) DEFAULT NULL,
   `diminutive` varchar(50) DEFAULT NULL,
@@ -529,13 +546,13 @@ CREATE TABLE `Business__product_type_quantity` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__project`
+-- Table structure for table `business__project`
 --
 
-DROP TABLE IF EXISTS `Business__project`;
+DROP TABLE IF EXISTS `business__project`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__project` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__project` (
   `Id_Business__project` int(11) NOT NULL AUTO_INCREMENT,
   `name` text DEFAULT NULL,
   `date_creation` date DEFAULT NULL,
@@ -544,18 +561,18 @@ CREATE TABLE `Business__project` (
   `Id_Business__customers` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__project`),
   KEY `Id_Business__customers` (`Id_Business__customers`),
-  CONSTRAINT `Business__project_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `Business__customers` (`Id_Business__customers`)
+  CONSTRAINT `Business__project_ibfk_1` FOREIGN KEY (`Id_Business__customers`) REFERENCES `business__customers` (`Id_Business__customers`)
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__project_file`
+-- Table structure for table `business__project_file`
 --
 
-DROP TABLE IF EXISTS `Business__project_file`;
+DROP TABLE IF EXISTS `business__project_file`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__project_file` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__project_file` (
   `Id_Business__project_file` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
   `private_name` text DEFAULT NULL,
@@ -563,38 +580,38 @@ CREATE TABLE `Business__project_file` (
   `date_validate` date DEFAULT NULL,
   `file_key` text DEFAULT NULL,
   `protect_level` tinyint(4) DEFAULT 0,
-  `Id_Business__project_folder` int(11) NOT NULL,
+  `Id_Business__project_folder` int(11) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__project_file`),
   KEY `Id_Business__project_folder` (`Id_Business__project_folder`),
-  CONSTRAINT `Business__project_file_ibfk_1` FOREIGN KEY (`Id_Business__project_folder`) REFERENCES `Business__project_folder` (`Id_Business__project_folder`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `Business__project_file_link`
---
-
-DROP TABLE IF EXISTS `Business__project_file_link`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__project_file_link` (
-  `Id_Business__project` int(11) NOT NULL,
-  `Id_Business__project_file` int(11) NOT NULL,
-  PRIMARY KEY (`Id_Business__project`,`Id_Business__project_file`),
-  KEY `Id_Business__project_file` (`Id_Business__project_file`),
-  CONSTRAINT `Business__project_file_link_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`),
-  CONSTRAINT `Business__project_file_link_ibfk_2` FOREIGN KEY (`Id_Business__project_file`) REFERENCES `Business__project_file` (`Id_Business__project_file`)
+  CONSTRAINT `Business__project_file_ibfk_1` FOREIGN KEY (`Id_Business__project_folder`) REFERENCES `business__project_folder` (`Id_Business__project_folder`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__project_folder`
+-- Table structure for table `business__project_file_link`
 --
 
-DROP TABLE IF EXISTS `Business__project_folder`;
+DROP TABLE IF EXISTS `business__project_file_link`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__project_folder` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__project_file_link` (
+  `Id_Business__project` int(11) NOT NULL,
+  `Id_Business__project_file` int(11) NOT NULL,
+  PRIMARY KEY (`Id_Business__project`,`Id_Business__project_file`),
+  KEY `Id_Business__project_file` (`Id_Business__project_file`),
+  CONSTRAINT `Business__project_file_link_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `business__project` (`Id_Business__project`),
+  CONSTRAINT `Business__project_file_link_ibfk_2` FOREIGN KEY (`Id_Business__project_file`) REFERENCES `business__project_file` (`Id_Business__project_file`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `business__project_folder`
+--
+
+DROP TABLE IF EXISTS `business__project_folder`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__project_folder` (
   `Id_Business__project_folder` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) NOT NULL,
   `description` text DEFAULT NULL,
@@ -603,54 +620,54 @@ CREATE TABLE `Business__project_folder` (
   PRIMARY KEY (`Id_Business__project_folder`),
   KEY `Id_Business__project` (`Id_Business__project`),
   KEY `Id_Business__project_folder_parent` (`Id_Business__project_folder_parent`),
-  CONSTRAINT `Business__project_folder_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`),
-  CONSTRAINT `Business__project_folder_ibfk_2` FOREIGN KEY (`Id_Business__project_folder_parent`) REFERENCES `Business__project_folder` (`Id_Business__project_folder`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  CONSTRAINT `Business__project_folder_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `business__project` (`Id_Business__project`),
+  CONSTRAINT `Business__project_folder_ibfk_2` FOREIGN KEY (`Id_Business__project_folder_parent`) REFERENCES `business__project_folder` (`Id_Business__project_folder`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__project_product`
+-- Table structure for table `business__project_product`
 --
 
-DROP TABLE IF EXISTS `Business__project_product`;
+DROP TABLE IF EXISTS `business__project_product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__project_product` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__project_product` (
   `Id_Business__project` int(11) NOT NULL,
   `Id_Business__product_tier` int(11) NOT NULL,
   `quantity` int(11) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__project`,`Id_Business__product_tier`),
   KEY `Id_Business__product_tier` (`Id_Business__product_tier`),
-  CONSTRAINT `Business__project_product_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `Business__project` (`Id_Business__project`),
-  CONSTRAINT `Business__project_product_ibfk_2` FOREIGN KEY (`Id_Business__product_tier`) REFERENCES `Business__product_tier` (`Id_Business__product_tier`)
+  CONSTRAINT `Business__project_product_ibfk_1` FOREIGN KEY (`Id_Business__project`) REFERENCES `business__project` (`Id_Business__project`),
+  CONSTRAINT `Business__project_product_ibfk_2` FOREIGN KEY (`Id_Business__product_tier`) REFERENCES `business__product_tier` (`Id_Business__product_tier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__service_customers_pro`
+-- Table structure for table `business__service_customers_pro`
 --
 
-DROP TABLE IF EXISTS `Business__service_customers_pro`;
+DROP TABLE IF EXISTS `business__service_customers_pro`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__service_customers_pro` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__service_customers_pro` (
   `Id_Business__customers_pro_contact` int(11) NOT NULL,
   `Id_service_pro` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__customers_pro_contact`,`Id_service_pro`),
   KEY `Id_service_pro` (`Id_service_pro`),
-  CONSTRAINT `Business__service_customers_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `Business__customers_pro_contact` (`Id_Business__customers_pro_contact`),
-  CONSTRAINT `Business__service_customers_pro_ibfk_2` FOREIGN KEY (`Id_service_pro`) REFERENCES `Business__service_pro` (`Id_service_pro`)
+  CONSTRAINT `Business__service_customers_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_contact`) REFERENCES `business__customers_pro_contact` (`Id_Business__customers_pro_contact`),
+  CONSTRAINT `Business__service_customers_pro_ibfk_2` FOREIGN KEY (`Id_service_pro`) REFERENCES `business__service_pro` (`Id_service_pro`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__service_pro`
+-- Table structure for table `business__service_pro`
 --
 
-DROP TABLE IF EXISTS `Business__service_pro`;
+DROP TABLE IF EXISTS `business__service_pro`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__service_pro` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__service_pro` (
   `Id_service_pro` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) DEFAULT NULL,
   `phone` varchar(20) DEFAULT NULL,
@@ -658,18 +675,18 @@ CREATE TABLE `Business__service_pro` (
   `Id_Business__customers_pro` int(11) NOT NULL,
   PRIMARY KEY (`Id_service_pro`),
   KEY `Id_Business__customers_pro` (`Id_Business__customers_pro`),
-  CONSTRAINT `Business__service_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `Business__customers_pro` (`Id_Business__customers_pro`)
+  CONSTRAINT `Business__service_pro_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro`) REFERENCES `business__customers_pro` (`Id_Business__customers_pro`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__type`
+-- Table structure for table `business__type`
 --
 
-DROP TABLE IF EXISTS `Business__type`;
+DROP TABLE IF EXISTS `business__type`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__type` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__type` (
   `Id_Business__type` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__type`)
@@ -677,13 +694,13 @@ CREATE TABLE `Business__type` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__type_data_addon`
+-- Table structure for table `business__type_data_addon`
 --
 
-DROP TABLE IF EXISTS `Business__type_data_addon`;
+DROP TABLE IF EXISTS `business__type_data_addon`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__type_data_addon` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__type_data_addon` (
   `Id_Business__type_data_addon` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_Business__type_data_addon`)
@@ -691,30 +708,30 @@ CREATE TABLE `Business__type_data_addon` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__type_data_master`
+-- Table structure for table `business__type_data_master`
 --
 
-DROP TABLE IF EXISTS `Business__type_data_master`;
+DROP TABLE IF EXISTS `business__type_data_master`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__type_data_master` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__type_data_master` (
   `Id_Business__type_data_addon` int(11) NOT NULL,
   `Id_Business__type_data_addon_1` int(11) NOT NULL,
   PRIMARY KEY (`Id_Business__type_data_addon`,`Id_Business__type_data_addon_1`),
   KEY `Id_Business__type_data_addon_1` (`Id_Business__type_data_addon_1`),
-  CONSTRAINT `Business__type_data_master_ibfk_1` FOREIGN KEY (`Id_Business__type_data_addon`) REFERENCES `Business__type_data_addon` (`Id_Business__type_data_addon`),
-  CONSTRAINT `Business__type_data_master_ibfk_2` FOREIGN KEY (`Id_Business__type_data_addon_1`) REFERENCES `Business__type_data_addon` (`Id_Business__type_data_addon`)
+  CONSTRAINT `Business__type_data_master_ibfk_1` FOREIGN KEY (`Id_Business__type_data_addon`) REFERENCES `business__type_data_addon` (`Id_Business__type_data_addon`),
+  CONSTRAINT `Business__type_data_master_ibfk_2` FOREIGN KEY (`Id_Business__type_data_addon_1`) REFERENCES `business__type_data_addon` (`Id_Business__type_data_addon`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__type_property`
+-- Table structure for table `business__type_property`
 --
 
-DROP TABLE IF EXISTS `Business__type_property`;
+DROP TABLE IF EXISTS `business__type_property`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__type_property` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__type_property` (
   `Id_Business_type_property` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_Business_type_property`)
@@ -722,13 +739,13 @@ CREATE TABLE `Business__type_property` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business__vat`
+-- Table structure for table `business__vat`
 --
 
-DROP TABLE IF EXISTS `Business__vat`;
+DROP TABLE IF EXISTS `business__vat`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business__vat` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `business__vat` (
   `Id_Business__vat` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   `vat_value` decimal(19,4) DEFAULT NULL,
@@ -737,30 +754,13 @@ CREATE TABLE `Business__vat` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Business_customer_file_folder_link`
+-- Table structure for table `core__menu_module`
 --
 
-DROP TABLE IF EXISTS `Business_customer_file_folder_link`;
+DROP TABLE IF EXISTS `core__menu_module`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Business_customer_file_folder_link` (
-  `Id_Business__customers_pro_file` int(11) NOT NULL,
-  `Id_Business__customer_folder` int(11) NOT NULL,
-  PRIMARY KEY (`Id_Business__customers_pro_file`,`Id_Business__customer_folder`),
-  KEY `Id_Business__customer_folder` (`Id_Business__customer_folder`),
-  CONSTRAINT `Business_customer_file_folder_link_ibfk_1` FOREIGN KEY (`Id_Business__customers_pro_file`) REFERENCES `Business__customers_file` (`Id_Business__customers_pro_file`),
-  CONSTRAINT `Business_customer_file_folder_link_ibfk_2` FOREIGN KEY (`Id_Business__customer_folder`) REFERENCES `Business__customer_folder` (`Id_Business__customer_folder`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `Core__menu_module`
---
-
-DROP TABLE IF EXISTS `Core__menu_module`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Core__menu_module` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `core__menu_module` (
   `Id_Core__menu_module` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   `text_color` varchar(50) DEFAULT NULL,
@@ -770,18 +770,18 @@ CREATE TABLE `Core__menu_module` (
   `Id_moduleProject` int(11) NOT NULL,
   PRIMARY KEY (`Id_Core__menu_module`),
   KEY `Id_moduleProject` (`Id_moduleProject`),
-  CONSTRAINT `Core__menu_module_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `Core__module` (`Id_moduleProject`)
+  CONSTRAINT `Core__menu_module_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `core__module` (`Id_moduleProject`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Core__module`
+-- Table structure for table `core__module`
 --
 
-DROP TABLE IF EXISTS `Core__module`;
+DROP TABLE IF EXISTS `core__module`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Core__module` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `core__module` (
   `Id_moduleProject` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   `active` tinyint(4) DEFAULT NULL,
@@ -792,13 +792,13 @@ CREATE TABLE `Core__module` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Core__pages`
+-- Table structure for table `core__pages`
 --
 
-DROP TABLE IF EXISTS `Core__pages`;
+DROP TABLE IF EXISTS `core__pages`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Core__pages` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `core__pages` (
   `Id_Core_pages` int(11) NOT NULL AUTO_INCREMENT,
   `url_path` text DEFAULT NULL,
   `page_path` text DEFAULT NULL,
@@ -807,18 +807,18 @@ CREATE TABLE `Core__pages` (
   `Id_moduleProject` int(11) DEFAULT NULL,
   PRIMARY KEY (`Id_Core_pages`),
   KEY `Id_moduleProject` (`Id_moduleProject`),
-  CONSTRAINT `Core__pages_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `Core__module` (`Id_moduleProject`)
+  CONSTRAINT `Core__pages_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `core__module` (`Id_moduleProject`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__compagny`
+-- Table structure for table `users__compagny`
 --
 
-DROP TABLE IF EXISTS `Users__compagny`;
+DROP TABLE IF EXISTS `users__compagny`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__compagny` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__compagny` (
   `Id_compagny` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   PRIMARY KEY (`Id_compagny`)
@@ -826,83 +826,48 @@ CREATE TABLE `Users__compagny` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__compagnyUserGroup`
+-- Table structure for table `users__compagnyusergroup`
 --
 
-DROP TABLE IF EXISTS `Users__compagnyUserGroup`;
+DROP TABLE IF EXISTS `users__compagnyusergroup`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__compagnyUserGroup` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__compagnyusergroup` (
   `Id_compagny` int(11) NOT NULL,
   `Id_user_groupe` int(11) NOT NULL,
   PRIMARY KEY (`Id_compagny`,`Id_user_groupe`),
   KEY `Id_user_groupe` (`Id_user_groupe`),
-  CONSTRAINT `Users__compagnyUserGroup_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `Users__compagny` (`Id_compagny`),
-  CONSTRAINT `Users__compagnyUserGroup_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `Users__user_groupe` (`Id_user_groupe`)
+  CONSTRAINT `Users__compagnyUserGroup_ibfk_1` FOREIGN KEY (`Id_compagny`) REFERENCES `users__compagny` (`Id_compagny`),
+  CONSTRAINT `Users__compagnyUserGroup_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `users__user_groupe` (`Id_user_groupe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__groupModulePerm`
+-- Table structure for table `users__groupmoduleperm`
 --
 
-DROP TABLE IF EXISTS `Users__groupModulePerm`;
+DROP TABLE IF EXISTS `users__groupmoduleperm`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__groupModulePerm` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__groupmoduleperm` (
   `Id_moduleProject` int(11) NOT NULL,
   `Id_user_groupe` int(11) NOT NULL,
   `level` int(11) DEFAULT NULL,
   PRIMARY KEY (`Id_moduleProject`,`Id_user_groupe`),
   KEY `Id_user_groupe` (`Id_user_groupe`),
-  CONSTRAINT `Users__groupModulePerm_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `Core__module` (`Id_moduleProject`),
-  CONSTRAINT `Users__groupModulePerm_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `Users__user_groupe` (`Id_user_groupe`)
+  CONSTRAINT `Users__groupModulePerm_ibfk_1` FOREIGN KEY (`Id_moduleProject`) REFERENCES `core__module` (`Id_moduleProject`),
+  CONSTRAINT `Users__groupModulePerm_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `users__user_groupe` (`Id_user_groupe`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__userMember`
+-- Table structure for table `users__user_groupe`
 --
 
-DROP TABLE IF EXISTS `Users__userMember`;
+DROP TABLE IF EXISTS `users__user_groupe`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__userMember` (
-  `Id_users` int(11) NOT NULL,
-  `Id_user_groupe` int(11) NOT NULL,
-  PRIMARY KEY (`Id_users`,`Id_user_groupe`),
-  KEY `Id_user_groupe` (`Id_user_groupe`),
-  CONSTRAINT `Users__userMember_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `Users__users` (`Id_users`),
-  CONSTRAINT `Users__userMember_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `Users__user_groupe` (`Id_user_groupe`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `Users__userModulePerm`
---
-
-DROP TABLE IF EXISTS `Users__userModulePerm`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__userModulePerm` (
-  `Id_users` int(11) NOT NULL,
-  `Id_moduleProject` int(11) NOT NULL,
-  `level` int(11) DEFAULT NULL,
-  PRIMARY KEY (`Id_users`,`Id_moduleProject`),
-  KEY `Id_moduleProject` (`Id_moduleProject`),
-  CONSTRAINT `Users__userModulePerm_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `Users__users` (`Id_users`),
-  CONSTRAINT `Users__userModulePerm_ibfk_2` FOREIGN KEY (`Id_moduleProject`) REFERENCES `Core__module` (`Id_moduleProject`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `Users__user_groupe`
---
-
-DROP TABLE IF EXISTS `Users__user_groupe`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__user_groupe` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__user_groupe` (
   `Id_user_groupe` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) DEFAULT NULL,
   `date_created` date DEFAULT NULL,
@@ -913,13 +878,48 @@ CREATE TABLE `Users__user_groupe` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__users`
+-- Table structure for table `users__usermember`
 --
 
-DROP TABLE IF EXISTS `Users__users`;
+DROP TABLE IF EXISTS `users__usermember`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__users` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__usermember` (
+  `Id_users` int(11) NOT NULL,
+  `Id_user_groupe` int(11) NOT NULL,
+  PRIMARY KEY (`Id_users`,`Id_user_groupe`),
+  KEY `Id_user_groupe` (`Id_user_groupe`),
+  CONSTRAINT `Users__userMember_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `users__users` (`Id_users`),
+  CONSTRAINT `Users__userMember_ibfk_2` FOREIGN KEY (`Id_user_groupe`) REFERENCES `users__user_groupe` (`Id_user_groupe`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `users__usermoduleperm`
+--
+
+DROP TABLE IF EXISTS `users__usermoduleperm`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__usermoduleperm` (
+  `Id_users` int(11) NOT NULL,
+  `Id_moduleProject` int(11) NOT NULL,
+  `level` int(11) DEFAULT NULL,
+  PRIMARY KEY (`Id_users`,`Id_moduleProject`),
+  KEY `Id_moduleProject` (`Id_moduleProject`),
+  CONSTRAINT `Users__userModulePerm_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `users__users` (`Id_users`),
+  CONSTRAINT `Users__userModulePerm_ibfk_2` FOREIGN KEY (`Id_moduleProject`) REFERENCES `core__module` (`Id_moduleProject`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `users__users`
+--
+
+DROP TABLE IF EXISTS `users__users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__users` (
   `Id_users` int(11) NOT NULL AUTO_INCREMENT,
   `firstname` varchar(100) DEFAULT NULL,
   `lastname` varchar(255) DEFAULT NULL,
@@ -937,19 +937,19 @@ CREATE TABLE `Users__users` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `Users__work`
+-- Table structure for table `users__work`
 --
 
-DROP TABLE IF EXISTS `Users__work`;
+DROP TABLE IF EXISTS `users__work`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `Users__work` (
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `users__work` (
   `Id_users` int(11) NOT NULL,
   `Id_compagny` int(11) NOT NULL,
   PRIMARY KEY (`Id_users`,`Id_compagny`),
   KEY `Id_compagny` (`Id_compagny`),
-  CONSTRAINT `Users__work_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `Users__users` (`Id_users`),
-  CONSTRAINT `Users__work_ibfk_2` FOREIGN KEY (`Id_compagny`) REFERENCES `Users__compagny` (`Id_compagny`)
+  CONSTRAINT `Users__work_ibfk_1` FOREIGN KEY (`Id_users`) REFERENCES `users__users` (`Id_users`),
+  CONSTRAINT `Users__work_ibfk_2` FOREIGN KEY (`Id_compagny`) REFERENCES `users__compagny` (`Id_compagny`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -962,4 +962,4 @@ CREATE TABLE `Users__work` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-09-14 18:24:32
+-- Dump completed on 2025-10-14 13:55:09

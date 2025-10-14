@@ -1465,46 +1465,50 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
 
     $result = DatabaseConnection::executeQuery($sql, $params);
     return $result;
-    }
+  }
 
 
-    public static  function RemoveProductTier($id_produit)
-    {
-      $sql = "DELETE 
+  public static  function RemoveProductTier($id_produit)
+  {
+    $sql = "DELETE 
                 FROM `Business__product_tier` 
                 WHERE `Id_Business__product_tier` = :Id_Business__product_tier 
       ";
-      $params = [
-        ':Id_Business__product_tier' => [$id_produit, \PDO::PARAM_INT]
-      ];
-  
-      $result = DatabaseConnection::executeQuery($sql, $params);
-      return $result;
-      }
-  
-public static function GetVATFullListForm(){
-  $sql="SELECT Id_Business__vat, name FROM `Business__vat`;";
-  $result = DatabaseConnection::executeQuery($sql);
-  return $result;
-}
-public static function GetConstrutorList(){
-  $sql="SELECT Id_Business__constructor, name,country FROM `Business__constructor`;";
-  $result = DatabaseConnection::executeQuery($sql);
-  return $result;
-}
-public static function GetTypeList(){
-  $sql="SELECT Id_Business__type,name FROM `Business__type`";
-  $result = DatabaseConnection::executeQuery($sql);
-  return $result;
-}
+    $params = [
+      ':Id_Business__product_tier' => [$id_produit, \PDO::PARAM_INT]
+    ];
 
-public static function GetTypePropertyList(){
-  $sql="SELECT Id_Business_type_property,name FROM `Business__type_property` ";
-  $result = DatabaseConnection::executeQuery($sql);
-  return $result;
-}
-public static function getDataInfoProjectDetail(int $idProject): array
-{
+    $result = DatabaseConnection::executeQuery($sql, $params);
+    return $result;
+  }
+
+  public static function GetVATFullListForm()
+  {
+    $sql = "SELECT Id_Business__vat, name FROM `Business__vat`;";
+    $result = DatabaseConnection::executeQuery($sql);
+    return $result;
+  }
+  public static function GetConstrutorList()
+  {
+    $sql = "SELECT Id_Business__constructor, name,country FROM `Business__constructor`;";
+    $result = DatabaseConnection::executeQuery($sql);
+    return $result;
+  }
+  public static function GetTypeList()
+  {
+    $sql = "SELECT Id_Business__type,name FROM `Business__type`";
+    $result = DatabaseConnection::executeQuery($sql);
+    return $result;
+  }
+
+  public static function GetTypePropertyList()
+  {
+    $sql = "SELECT Id_Business_type_property,name FROM `Business__type_property` ";
+    $result = DatabaseConnection::executeQuery($sql);
+    return $result;
+  }
+  public static function getDataInfoProjectDetail(int $idProject): array
+  {
     $sql = "SELECT 
             p.Id_Business__project,
             p.name AS project_name,
@@ -1544,55 +1548,58 @@ public static function getDataInfoProjectDetail(int $idProject): array
     ";
 
     $params = [
-        ':idProject' => [$idProject, \PDO::PARAM_INT],
+      ':idProject' => [$idProject, \PDO::PARAM_INT],
     ];
 
-    return DatabaseConnection::executeQuery($sql, $params,'fetch');
-}
-public static function getProjectFolderList(int $idProject, int $idParentFolder = 0): array {
-  $sql = "SELECT 
+    return DatabaseConnection::executeQuery($sql, $params, 'fetch');
+  }
+  public static function getProjectFolderList(int $idProject, int $idParentFolder = 0): array
+  {
+    $sql = "SELECT 
               Id_Business__project_folder,
               name,
               description
           FROM Business__project_folder
           WHERE Id_Business__project = :idProject";
 
-  $params = [
+    $params = [
       ':idProject' => [$idProject, \PDO::PARAM_INT]
-  ];
+    ];
 
-  if ($idParentFolder!=0) {
+    if ($idParentFolder != 0) {
       $sql .= " AND Id_Business__project_folder_parent = :idParent";
       $params[':idParent'] = [$idParentFolder, \PDO::PARAM_INT];
-  } else {
+    } else {
       $sql .= " AND Id_Business__project_folder_parent IS NULL";
+    }
+
+    $sql .= " ORDER BY name ASC";
+
+    return DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
   }
 
-  $sql .= " ORDER BY name ASC";
-
-  return DatabaseConnection::executeQuery($sql, $params, 'fetchAll');
-}
 
 
 
+  public static function createProjectFolder(String $name, String $description, Int $Id_Business__project, Int $Id_Business__project_folder_parent): array
+  {
 
-public static function createProjectFolder(String $name,String $description,Int $Id_Business__project,Int $Id_Business__project_folder_parent = null ): array {
-
-  $sql = "INSERT INTO Business__project_folder (name, description, Id_Business__project, Id_Business__project_folder_parent)
+    $sql = "INSERT INTO Business__project_folder (name, description, Id_Business__project, Id_Business__project_folder_parent)
   VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent)";
 
-  $params = [
-      ':name' => [$name, \PDO::PARAM_STR],
-      ':description' => [$description ?? null, \PDO::PARAM_STR],
-      ':projectId' => [$Id_Business__project, \PDO::PARAM_INT],
-      ':Id_Business__project_folder_parent' => [$Id_Business__project_folder_parent, \PDO::PARAM_INT],
-  ];
+    $params = [
+      ':name' => [$name, PDO::PARAM_STR],
+      ':description' => [$description ?? null, PDO::PARAM_STR],
+      ':projectId' => [$Id_Business__project, PDO::PARAM_INT],
+      ':Id_Business__project_folder_parent' => [$Id_Business__project_folder_parent, PDO::PARAM_INT],
+    ];
 
-  $success = DatabaseConnection::executeQuery($sql, $params);
-  return ['success' => $success];
-}
-public static function getProjectFilesByFolder(int $idProject, int $idFolder): array {
-  $sql = "SELECT 
+    $success = DatabaseConnection::executeQuery($sql, $params);
+    return ['success' => $success];
+  }
+  public static function getProjectFilesByFolder(int $id_project, int $id_folder): array
+  {
+    $sql = "SELECT 
             f.Id_Business__project_file,
             f.name,
             f.private_name,
@@ -1601,22 +1608,129 @@ public static function getProjectFilesByFolder(int $idProject, int $idFolder): a
             DATE_FORMAT(f.date_creation, '%d/%m/%Y %H:%i') AS date_creation,
             DATE_FORMAT(f.date_validate, '%d/%m/%Y') AS date_validate,
             f.Id_Business__project_folder
-          FROM Business__project_file AS f
-          INNER JOIN Business__project_file_link AS l
+        FROM Business__project_file AS f
+        INNER JOIN Business__project_file_link AS l
             ON l.Id_Business__project_file = f.Id_Business__project_file
-          WHERE l.Id_Business__project = :idProject
-          AND (:idFolder = 0 OR f.Id_Business__project_folder = :idFolder)
-          ORDER BY f.date_creation DESC
-  ";
+        WHERE l.Id_Business__project = :idProject
+          AND (
+              (:idFolder = 0 AND f.Id_Business__project_folder IS NULL)
+              OR (:idFolder1 > 0 AND f.Id_Business__project_folder = :idFolder2)
+          )
+        ORDER BY f.date_creation DESC
+    ";
 
-  $params = [
-      ':idProject' => [$idProject, PDO::PARAM_INT],
-      ':idFolder'  => [$idFolder, PDO::PARAM_INT]
-  ];
+    $params = [
+      ':idProject' => [$id_project, PDO::PARAM_INT],
+      ':idFolder'  => [$id_folder, PDO::PARAM_INT],
+      ':idFolder1'  => [$id_folder, PDO::PARAM_INT],
+      ':idFolder2'  => [$id_folder, PDO::PARAM_INT]
+    ];
 
-  return DatabaseConnection::executeQuery($sql, $params);
-}
+    $result = DatabaseConnection::executeQuery($sql, $params);
+    // print_r($result);
+    return $result;
+  }
 
 
 
+
+
+
+  /**
+   * Insère un fichier dans la table Business_project_file
+   */
+  public static function insertProjectFile(
+    string $name,
+    string $privateName,
+    string $fileKey,
+    ?int $idFolder = null
+  ): int {
+    $sql = "INSERT INTO Business__project_file
+        (name, private_name, file_key, protect_level, Id_Business__project_folder, date_creation)
+        VALUES (:name, :private_name, :file_key, 0, :folder, NOW())
+    ";
+
+    // Si pas de dossier, on insère NULL proprement
+    $params = [
+      ':name'         => [$name, \PDO::PARAM_STR],
+      ':private_name' => [$privateName, \PDO::PARAM_STR],
+      ':file_key'     => [$fileKey, \PDO::PARAM_STR],
+      ':folder'       => [
+        ($idFolder && $idFolder > 0) ? $idFolder : null,
+        ($idFolder && $idFolder > 0) ? \PDO::PARAM_INT : \PDO::PARAM_NULL
+      ]
+    ];
+
+    $success = DatabaseConnection::executeQuery($sql, $params);
+    if (!$success) {
+      return 0;
+    }
+
+    return (int) DatabaseConnection::getLastInsertId();
+  }
+
+
+
+
+
+  /*
+   * Crée un lien entre un projet et un fichier dans Business_project_file_link
+   */
+  public static function linkProjectFileToProject(
+    int $idProject,
+    int $idFile
+  ): bool {
+    $sql = "INSERT INTO Business__project_file_link 
+            (Id_Business__project, Id_Business__project_file)
+            VALUES (:idProject, :idFile)";
+
+    $params = [
+      ':idProject' => [$idProject, \PDO::PARAM_INT],
+      ':idFile'    => [$idFile, \PDO::PARAM_INT]
+    ];
+
+    return DatabaseConnection::executeQuery($sql, $params);
+  }
+
+  /**
+   * Insère un fichier et le lie à un projet (fonction orchestratrice)
+   */
+  public static function insertProjectFileFull(
+    string $name,
+    string $privateName,
+    string $fileKey,
+    int $idProject,
+    ?int $idFolder = null
+  ): int {
+    // Insère dans la table Business_project_file
+    $fileId = self::insertProjectFile($name, $privateName, $fileKey, $idFolder);
+    echo $fileId;
+    if ($fileId > 0) {
+      // Lie le fichier au projet
+      self::linkProjectFileToProject($idProject, $fileId);
+    }
+
+    return $fileId;
+  }
+
+
+
+
+
+  public static function getProjectFileById(int $idFile): ?array
+  {
+    $sql = "SELECT * FROM Business__project_file WHERE Id_Business__project_file = :id";
+    $params = [':id' => [$idFile, PDO::PARAM_INT]];
+    $res = DatabaseConnection::executeQuery($sql, $params);
+    return $res ? $res[0] : null;
+  }
+
+  public static function deleteProjectFile(int $idFile): void
+  {
+    $sql1 = "DELETE FROM Business__project_file_link WHERE Id_Business__project_file = :id";
+    $sql2 = "DELETE FROM Business__project_file WHERE Id_Business__project_file = :id";
+    $params = [':id' => [$idFile, PDO::PARAM_INT]];
+    DatabaseConnection::executeQuery($sql1, $params);
+    DatabaseConnection::executeQuery($sql2, $params);
+  }
 }

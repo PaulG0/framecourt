@@ -12,7 +12,7 @@ export class Standard_money {
             maximumFractionDigits: 2,
         }).format(amount);
     }
-
+    
     static setCurrency(currency) {
         this.defaultCurrency = currency;
     }
