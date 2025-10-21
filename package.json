@@ -15,11 +15,7 @@
     "db:export:dev": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/dev.sql",
     "db:export:prod": "mysqldump -h 127.0.0.1 -uadmin -padmin --no-data framecourt > ./database/prod.sql",
     "db:save": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/save.sql",
-    "export:global": "npm run db:export:prod && npm run db:export:dev",
-    "install:cloud": "node scripts/install-cloud-service.js",
-    "start:cloud": "docker start onlyoffice || echo '⚠️ Le conteneur OnlyOffice n’existe pas encore, lancez npm run install:cloud'",
-    "stop:cloud": "docker stop onlyoffice || echo '⚠️ Aucun conteneur OnlyOffice en cours'",
-    "remove:cloud": "docker rm -f onlyoffice || echo '⚠️ Aucun conteneur à supprimer'"
+    "export:global": "npm run db:export:prod && npm run db:export:dev"
   },
   "keywords": [],
   "author": "",

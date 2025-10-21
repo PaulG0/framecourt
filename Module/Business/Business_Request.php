@@ -1704,7 +1704,6 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
   ): int {
     // Insère dans la table Business_project_file
     $fileId = self::insertProjectFile($name, $privateName, $fileKey, $idFolder);
-    echo $fileId;
     if ($fileId > 0) {
       // Lie le fichier au projet
       self::linkProjectFileToProject($idProject, $fileId);

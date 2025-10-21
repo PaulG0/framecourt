@@ -26,6 +26,7 @@ if ($_ENV['DEBUG'] == 1) {
 use Core\Router;
 use Core\ConfigUser;
 use Core\GlobalCore;
+use Core\ConfigDownload;
 use WordPressBridge\WPBridge;
 use Standard\Standard_statusCode;
 
@@ -389,8 +390,44 @@ if ($isAjaxRequest) {
 
         </html>
 <?php
+    } elseif (strpos($currentUrl, $_ENV['DOWNLOAD_URL']) === 0) {
+        // ===============================
+        // 📂 ROUTAGE : Téléchargement sécurisé
+        // ===============================
+
+
+        $requestUri = $_SERVER['REQUEST_URI'];
+
+        // Vérifie si l'URL commence par /download/
+        if (preg_match('#^/download/([^/]+)/([^/]+)$#', $requestUri, $matches)) {
+            $moduleName = ucfirst(strtolower($matches[1])); // ex: "Business"
+            $encodedKey = urldecode($matches[2]);
+
+            $fileKey = ConfigDownload::decodeSecureKey($encodedKey);
+            if (!$fileKey) {
+                http_response_code(403);
+                echo "Lien de téléchargement invalide ou expiré.";
+                exit;
+            }
+
+            // 🔥 Passe le module au téléchargement
+            ConfigDownload::downloadFile($fileKey, $moduleName);
+            exit;
+        }
+
+        // Décodage de la clé sécurisée
+        $fileKey = ConfigDownload::decodeSecureKey($encodedKey);
+        if (!$fileKey) {
+            http_response_code(403);
+            echo "Lien de téléchargement invalide ou expiré.";
+            exit;
+        }
+
+        // Téléchargement du fichier
+        ConfigDownload::downloadFile($fileKey);
+        exit;
     } else {
-        // Logique pour une page publique (à personnaliser selon votre cas)
+        http_response_code(404);
         echo "Page publique non traitée.";
         exit;
     }

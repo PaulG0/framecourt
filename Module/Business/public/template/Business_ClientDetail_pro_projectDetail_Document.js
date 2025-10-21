@@ -87,8 +87,11 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         // Téléchargement fichier
         this.container.on("click", ".file-download", function (e) {
             e.stopPropagation();
-            const fileKey = $(this).attr("key");
-            self.downloadFile(fileKey);
+            let fileKey = $(this).attr("data-key");
+
+            self.getDownloadSecureLink(fileKey, (secureUrl) => {
+                window.open(secureUrl, "_blank");
+            });
         });
 
         // Suppression fichier
@@ -245,27 +248,72 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         );
     }
 
-    downloadFile(fileKey) {
-        window.open(`/download/${fileKey}`, "_blank");
-    }
 
-    deleteFile(fileId) {
-        const self = this;
-        if (!confirm("Supprimer ce fichier ?")) return;
 
-        this.ajax.post(
-            "Business",
-            "deleteProjectFile",
-            { id_file: fileId },
-            (err, data) => {
-                if (err) {
-                    new Module_popup_error("Erreur", "Impossible de supprimer ce fichier.");
-                } else {
-                    self.loadData();
-                }
+
+getDownloadSecureLink(fileKey, callback) {
+    this.ajax.post(
+        "Business",
+        "downloadProjectFile",
+        { file_key: fileKey },
+        (err, data) => {
+            if (err || !data?.secure_url) {
+                new Module_popup_error("Erreur", "Impossible de générer le lien de téléchargement.");
+                return;
             }
-        );
-    }
+
+            // ✅ Appel du callback avec le lien
+            callback(data.secure_url);
+        }
+    );
+}
+
+
+
+      
+    deleteFile(fileId) {
+    const self = this;
+
+    // Crée la fenêtre d’avertissement
+    const windowRemove = new Module_popup_warning(
+        "Supprimer le fichier",
+        "<p>Êtes-vous sûr de vouloir supprimer ce fichier du projet ? Cette action est irréversible.</p>"
+    );
+
+    windowRemove.width("width8");
+
+    // Ajouter les boutons au footer
+    windowRemove.addFooterButtons([
+        {
+            label: "Annuler",
+            classes: ["btn", "cancel"],
+            onClick: () => {
+                windowRemove.remove(); // Ferme la popup
+            },
+        },
+        {
+            label: "Confirmer",
+            classes: ["btn", "success"],
+            onClick: () => {
+                self.ajax.post(
+                    "Business",
+                    "deleteProjectFile",
+                    { id_file: fileId },
+                    (err, data) => {
+                        if (err) {
+                            new Module_popup_error("Erreur", "Impossible de supprimer ce fichier.");
+                        } else {
+                            self.loadData();
+                        }
+                    }
+                );
+                windowRemove.remove(); // Ferme la popup après action
+            },
+        },
+    ]);
+
+    windowRemove.show();
+}
 
     // =========================
     // FORMULAIRE D’AJOUT DE DOSSIER

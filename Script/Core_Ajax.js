@@ -4,8 +4,9 @@ export class Core_Ajax {
      * 
      * @param {string} baseURL - L'URL de base pour les requêtes AJAX.
      */
-    constructor(baseURL) {
+    constructor(baseURL, DownloadURL) {
         this.baseURL = baseURL; // URL de base
+        this.DownloadURL = DownloadURL; // URL de téléchargement
     }
 
     /**
@@ -239,7 +240,9 @@ async upload(moduleName, requestName, formData, callback = () => {}) {
     }
 }
 
-
+        downloadFile(fileKey) {
+        window.open(`${this.DownloadURL}/${fileKey}`, "_blank");
+    }
 }
 
 export default Core_Ajax;

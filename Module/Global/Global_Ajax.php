@@ -4,6 +4,7 @@ namespace Module_Global;
 
 use Core\ConfigAjax;
 use Core\ConfigUser;
+use Core\ConfigDownload;
 use Standard\Standard_statusCode;
 
 class Global_Ajax extends ConfigAjax
@@ -40,7 +41,15 @@ class Global_Ajax extends ConfigAjax
                 ], // Aucun argument requis
                 'Perm' => 1,
                 'Receive' => 'POST'
-            ]
+            ],
+            'getDownloadSecureLink' => [
+                'argument' => [
+                    ['file_key', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
         ];
     }
 
@@ -114,4 +123,26 @@ class Global_Ajax extends ConfigAjax
         return new Standard_statusCode(200);
     }
 
+    public function getDownloadSecureLink(string $file_key): Standard_statusCode
+    {
+        // Vérifie que la clé n’est pas vide
+        if (empty($file_key)) {
+            return new Standard_statusCode(400, [
+                'error' => 'Clé de fichier manquante.'
+            ]);
+        }
+
+        // Génère une URL sécurisée avec ton ConfigDownload
+        $secureUrl = ConfigDownload::generateSecureDownloadLink($file_key);
+
+        if (!$secureUrl) {
+            return new Standard_statusCode(500, [
+                'error' => 'Impossible de générer le lien de téléchargement sécurisé.'
+            ]);
+        }
+
+        return new Standard_statusCode(200, [
+            'secure_url' => $secureUrl
+        ]);
+    }
 }

@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 namespace Core;
 
 use Exception;
@@ -8,7 +9,8 @@ use Exception;
  * Cette classe fournit des méthodes pour le hachage et le chiffrement des données
  * avec plusieurs niveaux de protection.
  */
-class ConfigProtect {
+class ConfigProtect
+{
     private static $encryptionKey;
     private static $oldEncryptionKey;
     private static $encryptionMethod = 'aes-256-cbc';
@@ -20,7 +22,8 @@ class ConfigProtect {
      *
      * @throws Exception Si la variable PROTECT_KEY n'est pas définie dans les variables d'environnement.
      */
-    public function __construct() {
+    public function __construct()
+    {
         self::init();
     }
 
@@ -29,7 +32,8 @@ class ConfigProtect {
      *
      * @throws Exception Si la variable PROTECT_KEY n'est pas définie dans les variables d'environnement.
      */
-    private static function init() {
+    private static function init()
+    {
         if (!isset(self::$encryptionKey)) {
             // Vérifie si PROTECT_KEY est défini dans les variables d'environnement
             $protectKey = getenv('PROTECT_KEY');
@@ -50,7 +54,8 @@ class ConfigProtect {
      *
      * @return string Clé de chiffrement générée.
      */
-    private static function generateEncryptionKey() {
+    private static function generateEncryptionKey()
+    {
         return bin2hex(random_bytes(32)); // Génère une clé de 256 bits (32 octets)
     }
 
@@ -60,7 +65,8 @@ class ConfigProtect {
      * @param mixed $data Donnée à hasher.
      * @return string Hash bcrypt de la donnée.
      */
-    public static function hashData($data) {
+    public static function hashData($data)
+    {
         return password_hash($data, PASSWORD_BCRYPT, ['cost' => self::$bcryptCost]);
     }
 
@@ -71,7 +77,8 @@ class ConfigProtect {
      * @param string $hash Hash bcrypt à vérifier.
      * @return bool True si la donnée correspond au hash, sinon False.
      */
-    public static function verifyHash($data, $hash) {
+    public static function verifyHash($data, $hash)
+    {
         return password_verify($data, $hash);
     }
 
@@ -82,7 +89,8 @@ class ConfigProtect {
      * @return string Donnée chiffrée en base64.
      * @throws Exception En cas d'erreur lors du chiffrement.
      */
-    public static function encryptData($data) {
+    public static function encryptData($data)
+    {
         $ivLength = openssl_cipher_iv_length(self::$encryptionMethod);
         $iv = openssl_random_pseudo_bytes($ivLength);
         $encrypted = openssl_encrypt(serialize($data), self::$encryptionMethod, self::$encryptionKey, 0, $iv);
@@ -96,17 +104,67 @@ class ConfigProtect {
      * @return mixed Donnée déchiffrée.
      * @throws Exception En cas d'erreur lors du déchiffrement.
      */
-    public static function decryptData($encryptedData) {
-        list($encryptedData, $iv) = explode('::', base64_decode($encryptedData), 2);
-        return unserialize(openssl_decrypt($encryptedData, self::$encryptionMethod, self::$encryptionKey, 0, $iv));
+    public static function decryptData($encryptedData)
+    {
+        // ✅ Assure-toi que la clé de chiffrement est bien initialisée
+        if (!isset(self::$encryptionKey)) {
+            self::init();
+        }
+
+        // ✅ Vérifie que la donnée est valide
+        if (empty($encryptedData) || !is_string($encryptedData)) {
+            throw new \Exception("Donnée chiffrée invalide ou vide.");
+        }
+
+        // ✅ Décode le Base64
+        $decoded = base64_decode($encryptedData, true);
+        if ($decoded === false) {
+            throw new \Exception("Impossible de décoder la donnée Base64.");
+        }
+
+        // ✅ Découpe en deux parties : contenu chiffré et IV
+        $parts = explode('::', $decoded, 2);
+        if (count($parts) !== 2) {
+            throw new \Exception("Format de donnée chiffrée invalide (séparateur manquant).");
+        }
+
+        [$encrypted, $iv] = $parts;
+
+        // ✅ Vérifie la longueur du vecteur d’initialisation (IV)
+        if (strlen($iv) !== openssl_cipher_iv_length(self::$encryptionMethod)) {
+            throw new \Exception("IV invalide ou corrompu.");
+        }
+
+        // ✅ Déchiffre
+        $decrypted = openssl_decrypt(
+            $encrypted,
+            self::$encryptionMethod,
+            self::$encryptionKey,
+            0,
+            $iv
+        );
+
+        if ($decrypted === false) {
+            throw new \Exception("Échec du déchiffrement. Clé incorrecte ou données corrompues.");
+        }
+
+        // ✅ Désérialise proprement
+        $data = @unserialize($decrypted);
+        if ($data === false && $decrypted !== 'b:0;') {
+            throw new \Exception("Erreur lors de la désérialisation des données.");
+        }
+
+        return $data;
     }
+
 
     /**
      * Définit la clé de chiffrement.
      *
      * @param string $key Clé de chiffrement à définir.
      */
-    private static function setEncryptionKey($key) {
+    private static function setEncryptionKey($key)
+    {
         // Sauvegarde l'ancienne clé
         self::$oldEncryptionKey = getenv('PROTECT_KEY');
         if (self::$oldEncryptionKey) {
@@ -129,7 +187,8 @@ class ConfigProtect {
      * @param string $key Nom de la variable.
      * @param string $value Valeur de la variable.
      */
-    private static function updateEnvFile($key, $value) {
+    private static function updateEnvFile($key, $value)
+    {
         $path = BASE_DIR . '/.env';
         $envContents = file_get_contents($path);
 
@@ -147,7 +206,8 @@ class ConfigProtect {
     /**
      * Restaure l'ancienne clé de chiffrement.
      */
-    public static function restoreOldEncryptionKey() {
+    public static function restoreOldEncryptionKey()
+    {
         if (isset(self::$oldEncryptionKey)) {
             self::setEncryptionKey(self::$oldEncryptionKey);
         }
@@ -158,16 +218,18 @@ class ConfigProtect {
      *
      * @return string Clé de chiffrement actuelle.
      */
-    public static function getEncryptionKey() {
+    public static function getEncryptionKey()
+    {
         return self::$encryptionKey;
     }
-    
+
     /**
      * Définit la clé de chiffrement dans la session.
      *
      * @param string $key Clé de chiffrement à définir.
      */
-    public static function setSessionEncryptionKey($key) {
+    public static function setSessionEncryptionKey($key)
+    {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -179,10 +241,18 @@ class ConfigProtect {
      *
      * @return string|null Clé de chiffrement depuis la session ou null si non définie.
      */
-    public static function getSessionEncryptionKey() {
+    public static function getSessionEncryptionKey()
+    {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         return $_SESSION['ENCRYPTION_KEY'] ?? null;
+    }
+
+    public static function boot()
+    {
+        if (!isset(self::$encryptionKey)) {
+            self::init();
+        }
     }
 }

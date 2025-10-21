@@ -87,15 +87,13 @@ export class Standard_file {
     }
 
     // Déclenche le téléchargement du fichier
-    static downloadFile(url, filename) {
-        if (!this.isSafeUrl(url)) return;
-        let a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+    static downloadFile(fileKey) {
+        // Demande une clé sécurisée au serveur
+        this.getDownloadSecureLink(fileKey, (secureUrl) => {
+            window.open(secureUrl, "_blank");
+        });
     }
+
 
     // Vérifie que l’URL est bien http(s) et ne contient pas de javascript: ou data:
     static isSafeUrl(url) {
@@ -109,6 +107,9 @@ export class Standard_file {
         }
         return false;
     }
+
+
+
 }
 
 export default Standard_file;

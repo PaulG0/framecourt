@@ -4,6 +4,7 @@ namespace Module_Business;
 
 use Core\ConfigAjax;
 use Core\ConfigUser;
+use Core\ConfigDownload;
 use Standard\Standard_time;
 use Standard\Standard_statusCode;
 
@@ -210,6 +211,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'downloadProjectFile' => [
+                'argument' => [
+                    ['file_key', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
 
 
 
@@ -370,5 +379,30 @@ class Business_Ajax extends ConfigAjax
     {
         $result = Business_Controller::deleteProjectFile($id_file);
         return new Standard_statusCode(200, $result);
+    }
+
+    /**
+     * (Optionnel) Téléchargement direct d’un fichier Business depuis AJAX.
+     * À utiliser uniquement pour test ou cas particuliers.
+     *
+     * @param string $file_key
+     * @return void
+     */
+    public function downloadProjectFile(string $file_key): Standard_statusCode
+    {
+        // Vérifie la session
+        if (!ConfigUser::validateSessionAndCookie()) {
+            return new Standard_statusCode(403, ['error' => 'Accès refusé']);
+        }
+
+        // Génère une URL sécurisée avec le module "Business"
+        $secureUrl = ConfigDownload::generateSecureDownloadLink($file_key, 'Business');
+
+        if (!$secureUrl) {
+            return new Standard_statusCode(404, ['error' => 'Fichier introuvable']);
+        }
+
+        // Retourne l’URL au format JSON
+        return new Standard_statusCode(200, ['secure_url' => $secureUrl]);
     }
 }

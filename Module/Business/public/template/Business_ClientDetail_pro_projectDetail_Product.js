@@ -399,7 +399,7 @@ formAddProductTier(callback) {
         </form>
         `;
 
-        // 🔁 Appel du callback AVEC le HTML généré
+        //  Appel du callback AVEC le HTML généré
         if (typeof callback === "function") {
             callback(content);
         }
