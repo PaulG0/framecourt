@@ -1,0 +1,58 @@
+name: Generate Changelog
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate CHANGELOG.md
+        run: |
+          echo "# Changelog" > CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          echo "Toutes les modifications notables de ce projet sont documentées dans ce fichier." >> CHANGELOG.md
+          echo "" >> CHANGELOG.md
+
+          git log --no-merges --pretty=format:"%ad|%s" --date=short | while IFS="|" read date message
+          do
+            TYPE=$(echo "$message" | cut -d':' -f1)
+            DESC=$(echo "$message" | cut -d':' -f2- | sed 's/^ //')
+
+            case "$TYPE" in
+              feat*) SECTION="### Added" ;;
+              fix*) SECTION="### Fixed" ;;
+              refactor*) SECTION="### Changed" ;;
+              docs*) SECTION="### Documentation" ;;
+              test*) SECTION="### Tests" ;;
+              chore*) SECTION="### Maintenance" ;;
+              *) SECTION="### Other" ;;
+            esac
+
+            if ! grep -q "^$SECTION" CHANGELOG.md; then
+              echo "" >> CHANGELOG.md
+              echo "$SECTION" >> CHANGELOG.md
+            fi
+
+            echo "- $DESC ($date)" >> CHANGELOG.md
+          done
+
+      - name: Commit CHANGELOG.md if changed
+        run: |
+          if [[ `git status --porcelain` ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add CHANGELOG.md
+            git commit -m "chore(changelog): update CHANGELOG.md [skip ci]"
+            git push
+          else
+            echo "No changelog changes detected."
+          fi
