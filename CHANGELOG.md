@@ -4,9 +4,11 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 
 
 ### Other
-- Update CHANGELOG.md (2026-01-12)
+- Remove changelog workflow and update dependencies (2026-01-12)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+- Update CHANGELOG.md (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Add permissions to changelog workflow (2026-01-12)
 - Add changelog.md file (2026-01-12)
