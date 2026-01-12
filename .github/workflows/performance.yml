@@ -38,7 +38,7 @@ jobs:
       # 6️⃣ Compile Sass
       - name: Compile Sass
         run: |
-          time npm run build-css || exit 1
+          time npm run build:css || exit 1
 
       # 7️⃣ Measure assets size
       - name: Measure assets size
