@@ -15,7 +15,9 @@
     "db:export:dev": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/dev.sql",
     "db:export:prod": "mysqldump -h 127.0.0.1 -uadmin -padmin --no-data framecourt > ./database/prod.sql",
     "db:save": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/save.sql",
-    "export:global": "npm run db:export:prod && npm run db:export:dev"
+    "export:global": "npm run db:export:prod && npm run db:export:dev",
+    
+    "update-project": "powershell -ExecutionPolicy Bypass -File scripts/update-project.ps1"
   },
   "keywords": [],
   "author": "",
