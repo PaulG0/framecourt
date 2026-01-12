@@ -3,10 +3,14 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 
-### Other
-- Update changelog.md (2026-01-12)
+### Fixed
+- CHANGELOG (2026-01-12)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+
+### Other
+- Update changelog.md (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - //github.com/PaulG0/framecourt (2026-01-12)
@@ -22,8 +26,6 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 - delete folder business project folder (2026-01-12)
 - download file in project (2025-10-21)
 - add + delete file il module Business (2025-10-14)
-
-### Fixed
 - patch .htaccess (2025-10-10)
 - Standard_file (2025-10-07)
 - Update .gitignore and remove bdd_Global.sql (2025-09-15)
