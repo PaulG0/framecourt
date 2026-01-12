@@ -19,6 +19,30 @@ jobs:
       - name: Ensure single CHANGELOG file
         run: |
           rm -f changelog.md
+      - name: Validate CHANGELOG filename
+        run: |
+          if [ -f "changelog.md" ]; then
+            echo "❌ Erreur : un fichier 'changelog.md' existe. Il doit être renommé en 'CHANGELOG.md'."
+            exit 1
+          fi
+      - name: Validate commit messages
+        run: |
+          # Récupère les commits depuis le dernier push
+          COMMITS=$(git log origin/main..HEAD --pretty=format:"%s")
+          
+          VALID_REGEX="^(feat|fix|docs|refactor|test|chore)(\([a-zA-Z0-9_-]+\))?: .+"
+          FAILED=0
+      
+          for COMMIT in $COMMITS; do
+            if ! [[ "$COMMIT" =~ $VALID_REGEX ]]; then
+              echo "❌ Commit invalide : $COMMIT"
+              FAILED=1
+            fi
+          done
+      
+          if [ $FAILED -eq 1 ]; then
+            exit 1
+          fi
 
 
       - name: Generate CHANGELOG.md
