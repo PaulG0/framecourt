@@ -25,3 +25,4 @@ yarn-error.log*
 
 /vendor/*
 /node_modules/*
+CHANGELOG.md
