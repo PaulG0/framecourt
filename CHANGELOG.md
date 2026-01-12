@@ -3,10 +3,14 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 
-### Other
-- Add missing step to install npm dependencies (2026-01-12)
+### Fixed
+- changelog and update TailwindCSS version (2026-01-12)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+
+### Other
+- Add missing step to install npm dependencies (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Update Sass build command in workflow (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
@@ -22,8 +26,6 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Add CHANGELOG.md to .gitignore (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
-
-### Fixed
 - CHANGELOG (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Update changelog.md (2026-01-12)
