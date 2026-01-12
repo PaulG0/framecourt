@@ -4,9 +4,11 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 
 
 ### Other
-- Improve changelog update process with error handling (2026-01-12)
+- Add performance analysis workflow for web app (2026-01-12)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+- Improve changelog update process with error handling (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Implement validation for CHANGELOG and commit formats (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
