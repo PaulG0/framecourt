@@ -3,13 +3,15 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 
-### Fixed
-- CHANGELOG (2026-01-12)
+### Other
+- Add CHANGELOG.md to .gitignore (2026-01-12)
 
 ### Maintenance
 - update CHANGELOG.md [skip ci] (2026-01-12)
 
-### Other
+### Fixed
+- CHANGELOG (2026-01-12)
+- update CHANGELOG.md [skip ci] (2026-01-12)
 - Update changelog.md (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
