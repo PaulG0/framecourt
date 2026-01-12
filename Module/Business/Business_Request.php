@@ -1580,12 +1580,15 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
 
 
 
-
-  public static function createProjectFolder(String $name, String $description, Int $Id_Business__project, Int $Id_Business__project_folder_parent): array
-  {
-
-    $sql = "INSERT INTO Business__project_folder (name, description, Id_Business__project, Id_Business__project_folder_parent)
-  VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent)";
+  public static function createProjectFolder(
+    string $name,
+    string $description,
+    int $Id_Business__project,
+    ?int $Id_Business__project_folder_parent = null // autoriser null
+  ): array {
+    $sql = "INSERT INTO Business__project_folder 
+            (name, description, Id_Business__project, Id_Business__project_folder_parent)
+            VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent)";
 
     $params = [
       ':name' => [$name, PDO::PARAM_STR],
@@ -1597,6 +1600,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     $success = DatabaseConnection::executeQuery($sql, $params);
     return ['success' => $success];
   }
+
   public static function getProjectFilesByFolder(int $id_project, int $id_folder): array
   {
     $sql = "SELECT 
@@ -1731,5 +1735,32 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     $params = [':id' => [$idFile, PDO::PARAM_INT]];
     DatabaseConnection::executeQuery($sql1, $params);
     DatabaseConnection::executeQuery($sql2, $params);
+  }
+
+  // Récupère les sous-dossiers d'un dossier
+  public static function getSubFolders(int $folderId): array
+  {
+    $sql = "SELECT Id_Business__project_folder 
+            FROM Business__project_folder 
+            WHERE Id_Business_project_folder_1 = :folderId";
+    $params = [':folderId' => [$folderId, \PDO::PARAM_INT]];
+
+    $result = DatabaseConnection::executeQuery($sql, $params);
+
+    // S'assurer que le retour est toujours un tableau
+    if (!$result || !is_array($result)) {
+      return [];
+    }
+
+    return $result;
+  }
+
+
+  // Supprime un dossier
+  public static function deleteProjectFolder(int $folderId): void
+  {
+    $sql = "DELETE FROM Business__project_folder WHERE Id_Business__project_folder = :folderId";
+    $params = [':folderId' => [$folderId, \PDO::PARAM_INT]];
+    DatabaseConnection::executeQuery($sql, $params);
   }
 }

@@ -14,6 +14,7 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         this.container.html(this.html);
         this.loadData();
         this.bindEvents();
+        
     }
 
     getHtml() {
@@ -128,6 +129,14 @@ export class Business_ClientDetail_pro_projectDetail_Document {
             const files = e.originalEvent.dataTransfer.files;
             if (files.length > 0) self.uploadFiles(files);
         });
+        // Suppression dossier
+        this.container.on("click", ".folder-delete", function (e) {
+            e.stopPropagation(); // pour ne pas trigger navigation
+            const folderId = $(this).data("idfolder");
+            self.deleteFolder(folderId);
+        });
+
+        
     }
 
     // Chargement des dossiers + fichiers
@@ -146,14 +155,26 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         this.getProjectFolderList(currentFolderId, function (folders) {
             folders.forEach(folder => {
                 
-                container.append(`
-          <div class="folder-item cursor-pointer p-4 border rounded-lg shadow hover:shadow-md bg-white transition"
-               data-id="${folder.Id_Business__project_folder}" data-name="${folder.name}">
-            <div class="text-yellow-600"><i class="fa-solid fa-folder fa-2x"></i></div>
-            <div class="mt-2 font-semibold text-sm">${folder.name}</div>
-            <div class="text-xs text-gray-500">${folder.description || "Sans description"}</div>
-          </div>
-        `);
+container.append(`
+  <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition folder-item"
+       data-id="${folder.Id_Business__project_folder}" data-name="${folder.name}">
+    
+    <div class="flex justify-between items-center">
+      <div class="text-yellow-600"><i class="fa-solid fa-folder fa-2x"></i></div>
+      <div class="flex gap-2">
+        <button class="folder-delete text-red-500" data-idFolder="${folder.Id_Business__project_folder}" title="Supprimer">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-2 font-semibold text-sm truncate">${folder.name}</div>
+    <div class="text-xs text-gray-500">${folder.description || "Sans description"}</div>
+  </div>
+`);
+
+
+
             });
 
             // Charger les fichiers du dossier
@@ -161,6 +182,10 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         });
     }
 
+
+
+
+    
     // =========================
     // AFFICHAGE DES FICHIERS
     // =========================
@@ -340,14 +365,13 @@ getDownloadSecureLink(fileKey, callback) {
             new Module_popup_error("Erreur", "Le nom du dossier est requis.");
             return false;
         }
-
         let data = {
             name: name,
             description: description,
-            Id_Business_project: this.idProject,
-            Id_Business_project_folder_1: this.folderStack.length
+            Id_Business__project: this.idProject,
+            Id_Business__project_folder_parent: this.folderStack.length
                 ? this.folderStack[this.folderStack.length - 1].id
-                : null,
+                : 0,
         };
 
         this.createProjectFolder(JSON.stringify(data), function () {});
@@ -384,6 +408,47 @@ getDownloadSecureLink(fileKey, callback) {
             (err, data) => callback(err ? [] : data)
         );
     }
+
+
+    deleteFolder(folderId) {
+    const self = this;
+
+    const windowRemove = new Module_popup_warning(
+        "Supprimer le dossier",
+        "<p>Êtes-vous sûr de vouloir supprimer ce dossier et tout son contenu ? Cette action est irréversible.</p>"
+    );
+    windowRemove.width("width8");
+
+    windowRemove.addFooterButtons([
+        {
+            label: "Annuler",
+            classes: ["btn", "cancel"],
+            onClick: () => windowRemove.remove(),
+        },
+        {
+            label: "Confirmer",
+            classes: ["btn", "success"],
+            onClick: () => {
+                self.ajax.post(
+                    "Business",
+                    "deleteProjectFolder",
+                    { id_folder: folderId },
+                    (err, data) => {
+                        if (err) {
+                            new Module_popup_error("Erreur", "Impossible de supprimer le dossier.");
+                        } else {
+                            self.loadData();
+                        }
+                    }
+                );
+                windowRemove.remove();
+            },
+        },
+    ]);
+
+    windowRemove.show();
+}
+
 }
 
 export default Business_ClientDetail_pro_projectDetail_Document;

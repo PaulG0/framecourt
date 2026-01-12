@@ -218,6 +218,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'deleteProjectFolder' => [
+                'argument' => [
+                    ['id_folder', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
 
 
 
@@ -404,5 +412,18 @@ class Business_Ajax extends ConfigAjax
 
         // Retourne l’URL au format JSON
         return new Standard_statusCode(200, ['secure_url' => $secureUrl]);
+    }
+
+
+    public function deleteProjectFolder(Int $id_folder): Standard_statusCode
+    {
+        // Appelle la méthode du controller pour supprimer le dossier et tout son contenu
+        $result = Business_Controller::deleteProjectFolderRecursive($id_folder);
+
+        if ($result) {
+            return new Standard_statusCode(200, ['success' => true]);
+        } else {
+            return new Standard_statusCode(500, ['success' => false, 'error' => 'Impossible de supprimer le dossier']);
+        }
     }
 }

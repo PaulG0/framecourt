@@ -420,8 +420,19 @@ class Business_Controller
   public static function createProjectFolder(string $dataJson): array
   {
     $data = json_decode($dataJson, true);
-    return Business_Request::createProjectFolder($data["name"], $data['description'], $data["Id_Business__project"], $data['Id_Business__project_folder_parent']);
+
+    $name = $data['name'] ?? '';
+    $description = $data['description'] ?? '';
+    $idProject = isset($data['Id_Business__project']) ? (int)$data['Id_Business__project'] : 0;
+    $idParent = isset($data['Id_Business__project_folder_parent']) ? (int)$data['Id_Business__project_folder_parent'] : 0;
+
+    if ($idProject <= 0) {
+      return ['status' => 'error', 'message' => 'ID du projet manquant'];
+    }
+
+    return Business_Request::createProjectFolder($name, $description, $idProject, $idParent);
   }
+
   public static function getProjectFilesByFolder(int $idProject, int $idFolder): array
   {
     if ($idFolder < 0 || $idFolder === null) {
@@ -505,5 +516,30 @@ class Business_Controller
 
     Business_Request::deleteProjectFile($idFile);
     return ['status' => 'success', 'message' => 'Fichier supprimé'];
+  }
+
+
+
+  public static function deleteProjectFolderRecursive(int $folderId): bool
+  {
+    // 1️⃣ Supprimer tous les fichiers du dossier
+    $files = Business_Request::getProjectFilesByFolder(0, $folderId); // le 0 si id_project n'est pas nécessaire ici
+    foreach ($files as $file) {
+      $uploadDir = BASE_DIR . 'Data/Business/Files/';
+      $filePath = $uploadDir . $file['private_name'];
+      if (file_exists($filePath)) unlink($filePath); // supprime le fichier physique
+      Business_Request::deleteProjectFile($file['Id_Business__project_file']);
+    }
+
+    // 2️⃣ Supprimer tous les sous-dossiers récursivement
+    $subfolders = Business_Request::getSubFolders($folderId);
+    foreach ($subfolders as $sub) {
+      self::deleteProjectFolderRecursive($sub['Id_Business__project_folder']);
+    }
+
+    // 3️⃣ Supprimer le dossier lui-même
+    Business_Request::deleteProjectFolder($folderId);
+
+    return true;
   }
 }
