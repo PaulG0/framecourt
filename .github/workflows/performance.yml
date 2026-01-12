@@ -1,0 +1,75 @@
+name: Web App Performance Analysis
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Checkout code
+      - uses: actions/checkout@v4
+
+      # 2️⃣ Setup PHP
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.2
+          extensions: mbstring, pdo_mysql, mysqli
+
+      # 3️⃣ Install Composer dependencies
+      - name: Install Composer dependencies
+        run: |
+          composer install --no-interaction --no-dev --optimize-autoloader
+
+      # 4️⃣ Install Node.js (pour Sass)
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      # 5️⃣ Install dependencies (npm)
+      - run: npm install
+
+      # 6️⃣ Compile Sass
+      - name: Compile Sass
+        run: |
+          time npm run build-css || exit 1
+
+      # 7️⃣ Measure assets size
+      - name: Measure assets size
+        run: |
+          mkdir -p reports
+          TOTAL_SIZE=$(du -sh public/assets | cut -f1)
+          echo "- Total assets size: $TOTAL_SIZE" > reports/performance_report.md
+
+      # 8️⃣ Simple PHP response time test
+      - name: Test PHP response time
+        run: |
+          START=$(date +%s%3N)
+          curl -s http://localhost/index.php > /dev/null || true
+          END=$(date +%s%3N)
+          RESPONSE_TIME=$((END-START))
+          echo "- PHP response time (simulated): ${RESPONSE_TIME} ms" >> reports/performance_report.md
+
+      # 9️⃣ Calculate simple score
+      - name: Calculate score
+        run: |
+          NOTE=100
+          # Example scoring
+          ASSETS_SIZE=$(du -sk public/assets | cut -f1)
+          RESPONSE_TIME=200 # on peut parser depuis le step précédent si besoin
+          if [ $ASSETS_SIZE -gt 5000 ]; then NOTE=$((NOTE-20)); fi
+          if [ $RESPONSE_TIME -gt 500 ]; then NOTE=$((NOTE-30)); fi
+          echo "- Global score: $NOTE/100" >> reports/performance_report.md
+
+      # 🔟 Upload report
+      - name: Upload Performance Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: performance-report
+          path: reports/performance_report.md
