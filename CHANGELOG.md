@@ -3,10 +3,12 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 
-### Other
-- Remove changelog workflow and update dependencies (2026-01-12)
-
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+
+### Other
+- //github.com/PaulG0/framecourt (2026-01-12)
+- Remove changelog workflow and update dependencies (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Update CHANGELOG.md (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
