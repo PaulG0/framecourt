@@ -4,9 +4,11 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 
 
 ### Other
-- Update upload-artifact action to version 4 (2026-01-12)
+- Update Sass build command in workflow (2026-01-12)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-12)
+- Update upload-artifact action to version 4 (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Add performance analysis workflow for web app (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
