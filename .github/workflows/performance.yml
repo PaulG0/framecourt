@@ -1,78 +1,100 @@
-name: Web App Performance Analysis
+name: Advanced Web App Analysis
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  performance:
+  analysis:
     runs-on: ubuntu-latest
-
     steps:
-      # 1️⃣ Checkout code
       - uses: actions/checkout@v4
 
-      # 2️⃣ Setup PHP
+      # --- SETUP ---
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.2
-          extensions: mbstring, pdo_mysql, mysqli
+          extensions: mbstring, pdo, pdo_mysql, mysqli
+          tools: phpstan, composer-unused
 
-      # 3️⃣ Install Composer dependencies
-      - name: Install Composer dependencies
-        run: |
-          composer install --no-interaction --no-dev --optimize-autoloader
-
-      # 4️⃣ Install Node.js (pour Sass)
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
 
-      # 5️⃣ Install dependencies (npm)
-      - run: npm install
       - name: Install dependencies
-        run: npm install
-
-      # 6️⃣ Compile Sass
-      - name: Compile Sass
         run: |
-          time npm run build:css || exit 1
+          composer install --no-interaction --no-dev --optimize-autoloader
+          npm install
 
-      # 7️⃣ Measure assets size
-      - name: Measure assets size
+      # --- PERFORMANCE BUILD ---
+      - name: Compile Assets
+        run: |
+          npm run build:prod
+          
+      # --- ANALYSE DE SÉCURITÉ (PHP & JS) ---
+      - name: Security Check (Local PHP Security Checker)
+        uses: symfonycorp/security-checker-action@v5
+
+      - name: Audit NPM dependencies
+        run: npm audit --audit-level=high
+
+      # --- ANALYSE DE LA TAILLE DES ASSETS ---
+      - name: Analyze Assets Size
         run: |
           mkdir -p reports
-          TOTAL_SIZE=$(du -sh public/assets | cut -f1)
-          echo "- Total assets size: $TOTAL_SIZE" > reports/performance_report.md
+          echo "## 📊 Rapport d'Analyse Performance & Sécurité" > reports/report.md
+          echo "### 📦 Poids des Assets" >> reports/report.md
+          du -lh public/style/style.css >> reports/report.md || true
+          CSS_SIZE=$(stat -c%s "public/style/style.css" 2>/dev/null || echo 0)
+          echo "- Fichier CSS Final: $((CSS_SIZE/1024)) KB" >> reports/report.md
 
-      # 8️⃣ Simple PHP response time test
-      - name: Test PHP response time
+      # --- TEST DE RÉPONSE RÉEL (PHP BUILT-IN SERVER) ---
+      - name: Start PHP Server & Measure Response Time
         run: |
-          START=$(date +%s%3N)
-          curl -s http://localhost/index.php > /dev/null || true
-          END=$(date +%s%3N)
-          RESPONSE_TIME=$((END-START))
-          echo "- PHP response time (simulated): ${RESPONSE_TIME} ms" >> reports/performance_report.md
+          php -S localhost:8080 -t public/ & 
+          sleep 2 # Laisser le serveur démarrer
+          
+          # Test de charge simple (Apache Benchmark style)
+          echo "### ⚡ Temps de Réponse (Moyenne sur 10 requêtes)" >> reports/report.md
+          TOTAL_TIME=0
+          for i in {1..10}
+          do
+            TIME=$(curl -o /dev/null -s -w "%{time_total}\n" http://localhost:8080/index.php)
+            TOTAL_TIME=$(echo "$TOTAL_TIME + $TIME" | bc)
+          done
+          AVG_TIME=$(echo "scale=3; $TOTAL_TIME / 10" | bc)
+          echo "- Temps moyen: ${AVG_TIME}s" >> reports/report.md
+          echo "AVG_TIME_VAL=$AVG_TIME" >> $GITHUB_ENV
 
-      # 9️⃣ Calculate simple score
-      - name: Calculate score
+      # --- ANALYSE STATIQUE (QUALITÉ DU CODE) ---
+      - name: PHPStan Analysis
         run: |
-          NOTE=100
-          # Example scoring
-          ASSETS_SIZE=$(du -sk public/assets | cut -f1)
-          RESPONSE_TIME=200 # on peut parser depuis le step précédent si besoin
-          if [ $ASSETS_SIZE -gt 5000 ]; then NOTE=$((NOTE-20)); fi
-          if [ $RESPONSE_TIME -gt 500 ]; then NOTE=$((NOTE-30)); fi
-          echo "- Global score: $NOTE/100" >> reports/performance_report.md
+          echo "### 🛠 Qualité du Code" >> reports/report.md
+          vendor/bin/phpstan analyse src --level=5 --no-progress >> reports/report.md || echo "- Des erreurs de typage ont été détectées." >> reports/report.md
 
-      # 🔟 Upload report
-      - name: Upload Performance Report
+      # --- CALCUL DU SCORE GLOBAL ---
+      - name: Global Scoring
+        run: |
+          SCORE=100
+          
+          # Pénalité Temps de réponse (> 200ms)
+          if (( $(echo "$AVG_TIME_VAL > 0.200" | bc -l) )); then SCORE=$((SCORE-20)); fi
+          
+          # Pénalité CSS trop lourd (> 100KB)
+          CSS_SIZE=$(stat -c%s "public/style/style.css" 2>/dev/null || echo 0)
+          if [ $CSS_SIZE -gt 102400 ]; then SCORE=$((SCORE-15)); fi
+          
+          echo "### 🏆 Score Final: $SCORE/100" >> reports/report.md
+          if [ $SCORE -lt 70 ]; then echo "⚠️ Attention: Score faible. Optimisation requise." >> reports/report.md; fi
+
+      - name: Upload Report
         uses: actions/upload-artifact@v4
         with:
-          name: performance-report
-          path: reports/performance_report.md
-
+          name: full-performance-report
+          path: reports/report.md
