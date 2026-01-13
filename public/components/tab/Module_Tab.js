@@ -11,7 +11,7 @@ class Module_Tab {
             'flex-column space-y-4 text-sm font-medium text-gray-500 dark:text-gray-400 md:me-4 mb-4 md:mb-0'
         );
         this.contentContainer = $('<div>').addClass(
-            'p-6 bg-gray-50 text-medium text-gray-500 dark:text-gray-400 dark:bg-gray-800 rounded-lg w-full'
+            'p-6 bg-gray-50 text-medium text-gray-500 dark:text-gray-400  rounded-lg w-full'
         );
 
         this.container.append(this.tabList, this.contentContainer);
@@ -24,7 +24,7 @@ class Module_Tab {
         }
 
         const tabLink = $(`
-            <a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white">
+            <a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48  ">
                 ${title}
             </a>
         `);
@@ -66,14 +66,14 @@ class Module_Tab {
             this.tabs[this.activeTab].content.addClass('hidden');
             this.tabs[this.activeTab].tabLink
                 .removeClass('text-white bg-royalblue-dark dark:bg-royalblue-dark active')
-                .addClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white');
+                .addClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100  ');
         }
 
         this.activeTab = id;
         this.tabs[id].content.removeClass('hidden');
         this.tabs[id].tabLink
             .addClass('text-white bg-royalblue-dark dark:bg-royalblue-dark active')
-            .removeClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white');
+            .removeClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100  ');
     }
 
     addTabClass(id, title, classInstance) {
@@ -83,7 +83,7 @@ class Module_Tab {
         }
     
         // Création de l’onglet visuel (le bouton)
-        const tabLink = $(`<a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:text-white">${title}</a>`);
+        const tabLink = $(`<a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48  ">${title}</a>`);
     
         tabLink.on('click', (e) => {
             e.preventDefault();

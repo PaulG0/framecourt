@@ -1570,7 +1570,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
       $sql .= " AND Id_Business__project_folder_parent = :idParent";
       $params[':idParent'] = [$idParentFolder, \PDO::PARAM_INT];
     } else {
-      $sql .= " AND Id_Business__project_folder_parent IS NULL";
+      $sql .= " AND (Id_Business__project_folder_parent IS NULL or Id_Business__project_folder_parent = 0)";
     }
 
     $sql .= " ORDER BY name ASC";
@@ -1588,7 +1588,8 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
   ): array {
     $sql = "INSERT INTO Business__project_folder 
             (name, description, Id_Business__project, Id_Business__project_folder_parent)
-            VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent)";
+            VALUES (:name, :description, :projectId, :Id_Business__project_folder_parent);
+            ";
 
     $params = [
       ':name' => [$name, PDO::PARAM_STR],
@@ -1596,7 +1597,7 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
       ':projectId' => [$Id_Business__project, PDO::PARAM_INT],
       ':Id_Business__project_folder_parent' => [$Id_Business__project_folder_parent, PDO::PARAM_INT],
     ];
-
+    echo $Id_Business__project_folder_parent;
     $success = DatabaseConnection::executeQuery($sql, $params);
     return ['success' => $success];
   }

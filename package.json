@@ -6,16 +6,23 @@
     "example": "example"
   },
   "scripts": {
-    "build:scss": "sass ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css --style compressed",
+"build:scss": "sass ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
+"build:css": "npx @tailwindcss/cli -i ./public/style/app.css -o ./public/style/style.css --minify",
+"build:prod": "npm run build:scss && npm run build:css",
     "build:scss:dev": "sass --watch ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
-    "build:css": "tailwindcss -i ./public/style/style.compiled.css -o ./public/style/style.css",
-    "build:css:watch": "tailwindcss -i ./public/style/style.compiled.css -o ./public/style/style.css --watch",
+
+    "build:css:watch": "npx @tailwindcss/cli -i ./public/style/style.compiled.css -o ./public/style/style.css --watch",
+
     "build:dev": "npm run build:scss:dev & npm run build:css:watch",
-    "build:prod": "npm run build:scss && npm run build:css",
+
     "db:export:dev": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/dev.sql",
+
     "db:export:prod": "mysqldump -h 127.0.0.1 -uadmin -padmin --no-data framecourt > ./database/prod.sql",
+
     "db:save": "mysqldump -h 127.0.0.1 -uadmin -padmin framecourt > ./database/save.sql",
+
     "export:global": "npm run db:export:prod && npm run db:export:dev",
+
     "update-project": "powershell -ExecutionPolicy Bypass -File scripts/update-project.ps1"
   },
   "keywords": [],
@@ -27,9 +34,13 @@
     "boxicons": "^2.1.4",
     "crypto-js": "^4.2.0",
     "flowbite": "^3.1.2",
-    "postcss-scss": "^4.0.9"
+    "postcss-scss": "^4.0.9",
+    "saas": "^1.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "autoprefixer": "^10.4.23",
+    "postcss": "^8.5.6",
     "sass": "^1.92.1",
     "tailwindcss": "^4.1.18"
   }

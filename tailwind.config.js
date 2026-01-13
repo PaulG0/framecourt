@@ -65,9 +65,9 @@ module.exports = {
           DEFAULT: '#50C878', // Vert émeraude standard
           light: '#75D897',   // Vert émeraude clair
           dark: '#37A25A',    // Vert émeraude foncé
-        },
-      },
-    },
+        }
+      }
+    }
   },
   plugins: [
     require('flowbite/plugin')

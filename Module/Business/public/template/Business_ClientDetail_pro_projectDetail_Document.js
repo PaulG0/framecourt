@@ -44,32 +44,39 @@ export class Business_ClientDetail_pro_projectDetail_Document {
     bindEvents() {
         const self = this;
 
-        // Création de dossier
-        this.container.on("click", ".add-folder", function () {
-            let formHtml = self.formAddFolder();
-            let popup = new Module_popup("Créer un dossier", formHtml);
+// Création de dossier
+this.container.on("click", ".add-folder", function () {
+    // 1. On prépare le formulaire
+    let $form = $(self.formAddFolder()); 
 
-            popup.addFooterButtons([
-                {
-                    label: "Annuler",
-                    classes: ["btn", "cancel"],
-                    onClick: () => popup.remove(),
-                },
-                {
-                    label: "Créer",
-                    classes: ["btn", "success"],
-                    onClick: () => {
-                        let form = $(".form-add-folder");
-                        if (self.validAddFolder(form)) {
-                            self.loadData();
-                            popup.remove();
-                        }
-                    },
-                },
-            ]);
+    // 2. On passe le HTML brut à la popup pour l'affichage
+    // On utilise [0].outerHTML pour envoyer la string HTML propre
+    let popup = new Module_popup("Créer un dossier", $form[0].outerHTML);
 
-            popup.show();
-        });
+    popup.addFooterButtons([
+        {
+            label: "Annuler",
+            classes: ["btn", "cancel"],
+            onClick: () => popup.remove(),
+        },
+        {
+            label: "Créer",
+            classes: ["btn", "success"],
+            onClick: () => {
+                // 3. IMPORTANT : Pour la validation, on doit aller chercher 
+                // le formulaire qui est REELLEMENT dans le DOM (celui de la popup)
+                let activeForm = $(".form-add-folder").last(); 
+                
+                if (self.validAddFolder(activeForm)) {
+                    // loadData est déjà appelé dans validAddFolder
+                    popup.remove();
+                }
+            },
+        },
+    ]);
+
+    popup.show();
+});
 
         // Navigation dossiers
         this.container.on("click", ".folder-item", function () {
@@ -148,7 +155,7 @@ export class Business_ClientDetail_pro_projectDetail_Document {
         const pathHtml = this.folderStack.map(f => f.name).join(" / ") || "Racine";
         this.container.find(".folder-path").html(`<strong>Emplacement :</strong> ${pathHtml}`);
         this.container.find(".back-folder").toggleClass("hidden", this.folderStack.length === 0);
-
+       
         const container = $("#folder-list");
         container.empty();
 
@@ -156,7 +163,7 @@ export class Business_ClientDetail_pro_projectDetail_Document {
             folders.forEach(folder => {
                 
 container.append(`
-  <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition folder-item"
+  <div class="file-item p-4 border rounded-lg bg-white  shadow hover:shadow-md transition folder-item"
        data-id="${folder.Id_Business__project_folder}" data-name="${folder.name}">
     
     <div class="flex justify-between items-center">
@@ -168,8 +175,8 @@ container.append(`
       </div>
     </div>
 
-    <div class="mt-2 font-semibold text-sm truncate">${folder.name}</div>
-    <div class="text-xs text-gray-500">${folder.description || "Sans description"}</div>
+    <div class="mt-2 text-gray-700 font-semibold text-sm truncate">${folder.name}</div>
+    <div class="text-xs text-gray-3400">${folder.description || "Sans description"}</div>
   </div>
 `);
 
@@ -287,7 +294,6 @@ getDownloadSecureLink(fileKey, callback) {
                 return;
             }
 
-            // ✅ Appel du callback avec le lien
             callback(data.secure_url);
         }
     );
@@ -357,26 +363,35 @@ getDownloadSecureLink(fileKey, callback) {
       </form>`;
     }
 
-    validAddFolder(formData) {
-        const name = formData.find(".folder_name").val().trim();
-        const description = formData.find(".folder_description").val().trim();
+validAddFolder($formData) {
+    // On cherche UNIQUEMENT à l'intérieur du formulaire de cette popup
+    const name = $formData.find(".folder_name").val().trim();
+    const description = $formData.find(".folder_description").val().trim();
 
-        if (!name || name.length < 2) {
-            new Module_popup_error("Erreur", "Le nom du dossier est requis.");
-            return false;
-        }
-        let data = {
-            name: name,
-            description: description,
-            Id_Business__project: this.idProject,
-            Id_Business__project_folder_parent: this.folderStack.length
-                ? this.folderStack[this.folderStack.length - 1].id
-                : 0,
-        };
-
-        this.createProjectFolder(JSON.stringify(data), function () {});
-        return true;
+    if (!name || name.length < 2) {
+        new Module_popup_error("Erreur", "Le nom du dossier est requis.");
+        return false;
     }
+
+    const parentId = this.folderStack.length
+        ? this.folderStack[this.folderStack.length - 1].id
+        : null; // Utilisez null ici pour la base de données (si configurée)
+
+    let data = {
+        name: name,
+        description: description,
+        Id_Business__project: this.idProject,
+        Id_Business__project_folder_parent: parentId,
+    };
+
+    // Important : rafraîchir les données APRÈS le succès de l'Ajax
+    const self = this;
+    this.createProjectFolder(JSON.stringify(data), function () {
+        self.loadData();
+    });
+    
+    return true;
+}
 
     // =========================
     // MÉTHODES AJAX EXISTANTES
@@ -392,6 +407,7 @@ getDownloadSecureLink(fileKey, callback) {
     }
 
     createProjectFolder(jsonData, callback) {
+        //console.log("createProjectFolder", jsonData);
         this.ajax.post(
             "Business",
             "createProjectFolder",

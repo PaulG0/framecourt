@@ -25,11 +25,11 @@ export class Global_Login {
           <h2 class="text-2xl font-bold mb-6 text-englishgreen-dark  text-center">Connexion</h2>\
               <div class="mb-4">\
                   <label for="username" class="block text-englishgreen-dark  mb-2">Nom d′utilisateur</label>\
-                  <input type="text" id="username" class="w-full p-3 border rounded-lg bg-royalblue-light  text-englishgreen-dark  focus:outline-none focus:ring-2 focus:ring-royalblue-dark">\
+                  <input type="text" id="username" class="w-full p-3 border rounded-lg  text-englishgreen-dark  focus:outline-none focus:ring-2 focus:ring-royalblue-dark">\
               </div>\
               <div class="mb-6">\
                   <label for="password" class="block text-englishgreen-dark  mb-2">Mot de passe</label>\
-                  <input type="password" id="password" class="w-full p-3 border rounded-lg bg-royalblue-light  text-englishgreen-dark  focus:outline-none focus:ring-2 focus:ring-royalblue-dark">\
+                  <input type="password" id="password" class="w-full p-3 border rounded-lg  text-englishgreen-dark  focus:outline-none focus:ring-2 focus:ring-royalblue-dark">\
               </div>\
               <button  class="SubmitBTN w-full bg-englishgreen-dark hover:bg-englishgreen-dark text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-englishgreen-dark transition duration-300">\
                   Connexion\

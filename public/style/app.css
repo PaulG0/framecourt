@@ -1,0 +1,10 @@
+@use 'sass:math';
+
+/* Importation du moteur Tailwind v4 */
+@import "tailwindcss";
+
+/* Importation de votre config JS (pour vos couleurs royalblue, etc.) */
+@config "../../tailwind.config.js";
+
+/* Importation du résultat de Sass */
+@import "./style.compiled.css";

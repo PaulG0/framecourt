@@ -1,10 +1,11 @@
-@use "sass:math"; // Importation du module math
-
+@use 'sass:math'; // Importation du module math
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@tailwind variants;
 
+@reference utilities;
+@reference "../../tailwind.config.js";
+/* Indique à Tailwind où sont vos couleurs personnalisées */
 
 @layer utilities {
   .text-medium {
@@ -13,63 +14,59 @@
   }
 }
 
-.bodyGlobal{
+.bodyGlobal {
   background-color: #1a3f94;
-background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg id='hexagons' fill='%234169e1' fill-opacity='0.35' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg id='hexagons' fill='%234169e1' fill-opacity='0.35' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 // Style de base pour les boutons
 .btn {
-  @apply px-4 py-2 font-semibold text-white transition-colors;
-  border-radius: 0.2rem;
-  // Couleur principale par défaut (royalblue dark)
-  background-color: theme("colors.royalblue.dark");
-
-  &:hover {
-    background-color: theme("colors.royalblue.dark");
-  }
-
+  @apply px-4 py-2 font-semibold text-white rounded transition-colors bg-royalblue-dark;
+  
+    &:hover {
+      @apply bg-royalblue-light; // couleur hover
+    }
   // Variante invert (inverse les couleurs)
   &.invert {
     background-color: white;
-    color: theme("colors.royalblue.dark");
+    @apply text-royalblue-dark;
 
     &:hover {
-      background-color: theme("colors.royalblue.dark");
+      @apply bg-royalblue-dark;
       color: white;
     }
   }
 
   // Variante success
   &.success {
-    background-color: theme("colors.royalgreen.DEFAULT");
+   @apply bg-royalgreen;
 
     &:hover {
-      background-color: theme("colors.royalgreen.dark");
+     @apply bg-royalgreen-dark;
     }
   }
 
   // Variante danger
   &.danger {
-    background-color: theme("colors.royalred.DEFAULT");
+   @apply bg-royalred;
 
     &:hover {
-      background-color: theme("colors.royalred.dark");
+      @apply bg-royalred-dark;
     }
   }
 
   // Variante warning (royalgold)
   &.warning {
-    background-color: theme("colors.royalgold.DEFAULT");
+    @apply bg-royalgold;
 
     &:hover {
-      background-color: theme("colors.royalgold.dark");
+      @apply bg-royalgold-dark;
     }
   }
   
   &.cancel {
-    background-color: theme("colors.royalred.DEFAULT");
+    @apply bg-royalred;
     &:hover {
-        background-color: theme("colors.royalred.dark");
+        @apply bg-royalred-dark;
       }
 
   }
@@ -115,10 +112,10 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     border-bottom-right-radius: $bottom-right-radius; // Appliquer le rayon au coin inférieur droit
     border-bottom-left-radius: $bottom-left-radius; // Appliquer le rayon au coin inférieur gauche
 
-    background-color: theme("colors.royalblue.dark"); // Couleur par défaut
+    @apply text-royalblue-dark; // Couleur par défaut
 
     &:hover {
-      background-color: theme("colors.royalblue.dark"); // Couleur au survol
+      @apply bg-royalblue-dark; // Couleur au survol
     }
   }
 }
@@ -263,7 +260,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
   }
 
   th {
-    background-color: theme("colors.royalblue.dark"); // Couleur de l'en-tête en royalblue
+    @apply bg-royalblue-dark; // Couleur de l'en-tête en royalblue
     color: white; // Texte blanc pour les en-têtes
     font-size: 1.125rem; // Taille du texte (text-lg)
     font-weight: 600; // Texte gras
@@ -281,13 +278,13 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
         top: 50%;
         transform: translateY(-50%); // Centrer verticalement l'icône
         font-size: 1rem; // Taille de l'icône
-        color: theme("colors.gray.600"); // Couleur grise pour l'icône
+        @apply text-gray-600; // Couleur grise pour l'icône
         cursor: pointer; // Curseur en forme de pointeur pour interaction
       }
 
       // Optionnel : changement de couleur au survol
       &:hover .filter-icon {
-        color: theme("colors.royalblue.dark"); // Icône devient royalblue au survol
+        @apply text-royalblue-dark; // Icône devient royalblue au survol
       }
     }
 
@@ -311,27 +308,27 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
   // Style pour les nombres avec les couleurs harmonisées aux boîtes
   .text-blue-600 {
-    color: theme("colors.royalblue.dark"); // Texte royalblue
+   @apply text-royalblue-dark; // Texte royalblue
   }
 
   .text-green-600 {
-    color: theme("colors.royalgreen.DEFAULT"); // Texte royalgreen
+    @apply text-royalgreen; // Texte royalgreen
   }
 
   .text-red-600 {
-    color: theme("colors.royalred.DEFAULT"); // Texte royalred
+    @apply text-royalred; // Texte royalred
   }
 
   .text-purple-600 {
-    color: theme("colors.purple.600"); // Texte violet
+   @apply text-purple-600; // Texte violet
   }
 
   .text-yellow-600 {
-    color: theme("colors.royalgold.DEFAULT"); // Texte royalgold
+    @apply text-royalgold; // Texte royalgold
   }
 
   .text-indigo-600 {
-    color: theme("colors.indigo.600"); // Texte indigo
+    @apply text-indigo-600; // Texte indigo
   }
 
   // Style du texte de légende (sous les données principales)
@@ -342,28 +339,28 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
   // Bordure et style harmonisé avec les boîtes pour les cellules
   td {
-    border-color: theme("colors.gray.300"); // Harmoniser avec les boîtes
+   @apply border-gray-300; // Harmoniser avec les boîtes
     padding: 0.75rem; // Un peu moins d'espace que les boîtes pour cohérence
   }
 
   // Adapter la couleur de fond des cellules avec les classes de couleur des boîtes
   .bg-royalblue {
-    background-color: theme("colors.royalblue.dark");
+    @apply bg-royalblue-dark;
     color: white;
   }
 
   .bg-royalgreen {
-    background-color: theme("colors.royalgreen.DEFAULT");
+    @apply bg-royalgreen;
     color: white;
   }
 
   .bg-royalred {
-    background-color: theme("colors.royalred.DEFAULT");
+    @apply bg-royalred;
     color: white;
   }
 
   .bg-royalgold {
-    background-color: theme("colors.royalgold.DEFAULT");
+    @apply bg-royalgold;
     color: white;
   }
 }
@@ -372,7 +369,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 // Classe de base pour les boîtes
 .box {
-  background-color: theme("colors.gray.200"); // Fond gris clair
+  @apply bg-gray-200; // Fond gris clair
   border-radius: 0.375rem; // Arrondi des bords
   padding: 1rem; // Padding interne
   margin: 1rem; // Marge externe
@@ -381,7 +378,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // Ombre légère
 
   & .unshadow {
-    box-shadow: 0px 0px 0px theme("colors.gray.200")!important; 
+    @apply shadow-none;
     border: 0px;
   }
   // Responsive pour les colonnes de 1 à 5
@@ -435,7 +432,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
   h2 {
     font-size: 1.25rem; // Taille du titre
-    color: theme("colors.gray.800");
+    @apply text-gray-800;
     margin: 0; // Supprime les marges par défaut pour éviter le décalage
     line-height: 1; // Assure un alignement vertical cohérent
   }
@@ -445,7 +442,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 .icon-left,
 .icon-right {
   font-size: 1.5rem; // Taille de l'icône
-  background-color: theme("colors.gray.300"); // Fond gris pour l'icône
+  @apply bg-gray-300; // Fond gris pour l'icône
   padding: 0.5rem; // Padding autour de l'icône
   border-radius: 50%; // Icône en forme de cercle
   margin: 0 0.5rem; // Espacement horizontal avec le texte
@@ -473,7 +470,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     align-items: center;
     padding: 1rem;
     font-weight: 600;
-    background-color: theme("colors.gray.100"); // Fond légèrement plus clair pour l'en-tête
+    @apply bg-gray-100; // Fond légèrement plus clair pour l'en-tête
 
     h2 {
       font-size: 1.5rem; // Taille du texte de l'en-tête
@@ -499,13 +496,13 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     border: 1px solid transparent; // Border color without focus
     border-radius: 0.5rem;
     background-color: white; // Default background
-    color: theme('colors.royalblue.dark'); // Text color
+    @apply text-royalblue-dark; // Text color
     font-size: 1rem;
     outline: none;
     transition: border-color 0.3s, box-shadow 0.3s;
 
     &:focus {
-      border-color: theme('colors.royalblue.DEFAULT'); // Focus border color
+      @apply border-royalblue; // Focus border color
       box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
     }
   }
@@ -515,7 +512,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     width: 100%;
     border: 1px solid transparent; // Border color without focus
     border-radius: 0.5rem;
-    background-color: theme('colors.royalblue.dark'); // Inverted background
+    @apply bg-royalblue-dark; // Inverted background
     color: white; // Text color for the select
     font-size: 1rem;
     outline: none;
@@ -531,17 +528,17 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     position: relative; // Positioning context for pseudo-element
 
     &:focus {
-      border-color: theme('colors.royalblue.DEFAULT'); // Focus border color
+      @apply border-royalblue; // Focus border color
       box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
     }
 
     option {
       background-color: white; // Background color for options
-      color: theme('colors.royalblue.dark'); // Text color for options
+      @apply text-royalblue-dark; // Text color for options
 
       &:hover {
-        background-color: theme('colors.royalblue.light'); // Royalblue light on option hover
-        color: white; // Optional: Change text color to white on hover
+        @apply bg-royalblue-light; // Royalblue light on option hover
+        @apply text-white; // Optional: Change text color to white on hover
       }
     }
 
@@ -653,7 +650,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background: theme('colors.royalblue.dark');
+  @apply bg-royalblue-dark; // royalblue (DEFAULT)
   color: #fff;
   font-size: 1.25rem;
 
@@ -674,7 +671,7 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
     cursor: pointer;
 
     &:hover {
-      color:  theme("colors.royalred.DEFAULT");
+     @apply text-royalred;
     }
   }
 }
@@ -726,41 +723,41 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
   }
 }
 .popup-success {
-  border: 2px solid  theme("colors.englishgreen.DEFAULT"); // royalgreen (DEFAULT)
-  background-color:  theme("colors.englishgreen.light"); // royalgreen (light)
+  @apply border-englishgreen; // royalgreen (DEFAULT)
+  @apply bg-englishgreen-light; // royalgreen (light)
 
   .popup-header {
-    background-color: theme("colors.englishgreen.DEFAULT"); // royalgreen (DEFAULT)
+    @apply bg-englishgreen; // royalgreen (DEFAULT)
     color: #fff;
   }
 }
 
 .popup-warning {
-  border: 2px solid theme("colors.royalgold.DEFAULT") !important; // royalgold (DEFAULT)
-  background-color: theme("colors.royalgold.light") !important; // royalgold (light)
+  @apply border-royalgold; // royalgold (DEFAULT)
+  @apply bg-royalgold-light; // royalgold (light)
 
   .popup-header {
-    background-color: theme("colors.royalgold.dark"); // royalgold (DEFAULT)
+    @apply bg-royalgold-dark; // royalgold (DEFAULT)
     color: #000;
   }
 }
 
 .popup-error {
-  border: 2px solid theme("colors.royalred.dark"); // royalred (DEFAULT)
-  background-color: theme("colors.royalred.light"); // royalred (light)
+  @apply border-royalred-dark; // royalred (DEFAULT)
+  @apply bg-royalred-light; // royalred (light)
 
   .popup-header {
-    background-color: theme("colors.royalred.DEFAULT"); // royalred (DEFAULT)
+    @apply bg-royalred-dark; // royalred (DEFAULT)
     color: #fff;
   }
 }
 
 .popup-info {
-  border: 2px solid theme("colors.royalblue.dark"); // royalblue (DEFAULT)
-  background-color: theme("colors.royalblue.dark"); // royalblue (light)
+  @apply border-royalblue-dark; // royalblue (DEFAULT)
+  @apply bg-royalblue-light; // royalblue (light)
 
   .popup-header {
-    background-color: theme("colors.royalblue.dark"); // royalblue (DEFAULT)
+    @apply bg-royalblue-dark; // royalblue (DEFAULT)
     color: #fff;
   }
 }
@@ -850,25 +847,25 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 /* Types de toasts */
 .toast-success {
-  background-color: theme("colors.englishgreen.DEFAULT");
+  @apply bg-englishgreen;
   /* Vert émeraude */
   color: white;
 }
 
 .toast-warning {
-  background-color:  theme("colors.royalgold.DEFAULT");
+  @apply bg-royalgold-light;
   /* Or royal */
   color: black;
 }
 
 .toast-error {
-  background-color:  theme("colors.royalred.dark");
+  @apply bg-royalred-dark;
   /* Rouge royal */
   color: white;
 }
 
 .toast-info {
-  background-color:  theme("colors.royalblue.dark");
+  @apply bg-royalblue-dark;
   /* Bleu royal */
   color: white;
 }
@@ -898,8 +895,8 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 /* Style du spinner */
 .spinner {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid theme("colors.royalblue.DEFAULT");
+  border: 4px solid #f3f3f3;/* Par cela : */
+  @apply border-t-4 border-t-royalblue;
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -925,12 +922,12 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 }
 
 .dots::after {
-  content: "";
+  content: '';
   display: block;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
-  background-color: theme("colors.royalblue.DEFAULT");
+  border-radius: 50%;/* Par cela : */
+  @apply bg-royalblue;
   animation: dotBounce 1s infinite alternate;
 }
 
@@ -957,5 +954,5 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 .popup-footer {
   @apply flex justify-end gap-4 p-4 border-t border-gray-300; // Alignement à droite, espacement, et bordure supérieure
-  background-color: theme("colors.gray.50"); // Couleur de fond légère
+  @apply bg-gray-50; // Couleur de fond légère
 }
