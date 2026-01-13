@@ -3,13 +3,15 @@
 Toutes les modifications notables de ce projet sont documentées dans ce fichier.
 
 
-### Fixed
-- changelog and update TailwindCSS version (2026-01-12)
+### Other
+- Improve project folder creation and update styles (2026-01-13)
 
 ### Maintenance
 - update CHANGELOG.md [skip ci] (2026-01-12)
 
-### Other
+### Fixed
+- changelog and update TailwindCSS version (2026-01-12)
+- update CHANGELOG.md [skip ci] (2026-01-12)
 - Add missing step to install npm dependencies (2026-01-12)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 - Update Sass build command in workflow (2026-01-12)
