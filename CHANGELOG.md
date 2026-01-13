@@ -4,9 +4,11 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 
 
 ### Other
-- Improve project folder creation and update styles (2026-01-13)
+- Refactor performance.yml for advanced analysis (2026-01-13)
 
 ### Maintenance
+- update CHANGELOG.md [skip ci] (2026-01-13)
+- Improve project folder creation and update styles (2026-01-13)
 - update CHANGELOG.md [skip ci] (2026-01-12)
 
 ### Fixed
