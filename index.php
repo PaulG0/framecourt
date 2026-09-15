@@ -128,7 +128,7 @@ if ($isAjaxRequest) {
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
             <script src="node_modules/flowbite/dist/flowbite.min.js"></script>
-            <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
             <?php echo $scriptHtml["header"]; ?>
@@ -392,7 +392,7 @@ if ($isAjaxRequest) {
 <?php
     } elseif (strpos($currentUrl, $_ENV['DOWNLOAD_URL']) === 0) {
         // ===============================
-        // 📂 ROUTAGE : Téléchargement sécurisé
+        //  ROUTAGE : Téléchargement sécurisé
         // ===============================
 
 

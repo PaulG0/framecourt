@@ -87,7 +87,7 @@ class DatabaseConnection
         try {
             // Préparation de la requête SQL
             $stmt = self::$pdo->prepare($sql);
-    
+
             // Liaison des paramètres à la requête préparée
             foreach ($params as $key => $value) {
                 if (is_array($value) && count($value) === 2) {
@@ -100,10 +100,10 @@ class DatabaseConnection
                     $stmt->bindValue($key, $value);
                 }
             }
-    
+
             // Exécution de la requête préparée
             $stmt->execute();
-    
+
             // Vérification du type de requête
             $queryType = strtolower(strtok($sql, " "));
             if ($queryType === 'select' || $queryType === 'with') {
@@ -117,13 +117,13 @@ class DatabaseConnection
                 } elseif ($type == 'first') {
                     $result = $stmt->fetch(PDO::FETCH_ASSOC);
                 }
-    
+
                 return $result;
             } elseif (in_array($queryType, ['insert', 'update', 'delete'])) {
                 // Retourner un booléen pour les opérations de modification
                 return $stmt->rowCount() > 0;
             }
-    
+
             // Pour d'autres types de requêtes (par exemple, DESCRIBE, SHOW)
             return $stmt;
         } catch (PDOException $e) {
@@ -131,7 +131,7 @@ class DatabaseConnection
             return false;
         }
     }
-    
+
 
 
     /**

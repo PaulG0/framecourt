@@ -95,10 +95,14 @@ export class Business_ClientDetail_pro_projectDetail {
       new Business_ClientDetail_pro_projectDetail_Product( oldContainer, self.cookie, self.ajax, self.idProject, self.id_customer, self.id_customer_pro)
     );
     myTabsProject.addTabClass(
-      "documents11",
+      "documents1",
       '<i class="fa-regular fa-file"></i> Documents', 
       new Business_ClientDetail_pro_projectDetail_Document( oldContainer, self.cookie, self.ajax, self.idProject, self.id_customer, self.id_customer_pro)
-      
+    );
+    myTabsProject.addTabClass(
+      "Solution1",
+      '<i class="fa-solid fa-trophy"></i> Solutions', 
+      new Business_ClientDetail_pro_projectDetail_Solution( oldContainer, self.cookie, self.ajax, self.idProject, self.id_customer, self.id_customer_pro)
     );
     myTabsProject.show();
 
