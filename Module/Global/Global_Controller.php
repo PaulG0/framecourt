@@ -38,9 +38,23 @@ class Global_Controller
   {
     return ConfigUser::getUserCompanies();
   }
-  public static function CompagnyChoiceNewData(Int $CompagnyChoiceNew): void
+  public static function CompagnyChoiceNewData(Int $CompagnyChoiceNew): bool
   {
-    $_SESSION['compagnyChoice'] = $CompagnyChoiceNew;
+    if (!ConfigUser::validateSessionAndCookie()) {
+      return false;
+    }
+
+    $userCompanies = ConfigUser::getUserCompanies();
+    $allowedCompanyIds = array_map('intval', array_column($userCompanies['list'] ?? [], 'Id_compagny'));
+
+    // L'option 0 correspond à "Toutes mes entreprises autorisées"
+    if ($CompagnyChoiceNew === 0 || in_array($CompagnyChoiceNew, $allowedCompanyIds, true)) {
+      $_SESSION['compagnyChoice'] = $CompagnyChoiceNew;
+      return true;
+    }
+
+    error_log("Tentative non autorisée de sélection de compagnie ($CompagnyChoiceNew) par l'utilisateur ID: " . ConfigUser::getUserId());
+    return false;
   }
 
 

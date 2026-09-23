@@ -62,9 +62,17 @@ class ConfigAjax
 
         // Vérifier les permissions
         $perm = $config['Perm'] ?? 0;
-        if ($perm > 0 && !ConfigUser::validateSessionAndCookie()) {
-            $this->sendResponse(new Standard_statusCode(403, ['error' => 'Forbidden']));
-            return;
+        if ($perm > 0) {
+            if (!ConfigUser::validateSessionAndCookie()) {
+                $this->sendResponse(new Standard_statusCode(401, ['error' => 'Unauthorized: Authentication required']));
+                return;
+            }
+
+            $userPerm = ConfigUser::getUserPerm();
+            if ($userPerm < $perm) {
+                $this->sendResponse(new Standard_statusCode(403, ['error' => 'Forbidden: Insufficient permissions']));
+                return;
+            }
         }
 
         // Récupérer les arguments

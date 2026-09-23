@@ -1,2 +1,2 @@
-# Désactiver la liste des fichiers dans ce répertoire
-Options -Indexes
+# Interdire tout accès direct aux fichiers de ce répertoire
+Require all denied

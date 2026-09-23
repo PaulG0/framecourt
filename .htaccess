@@ -1,6 +1,21 @@
 # Activer le moteur de réécriture
 RewriteEngine On
 
+# 1. Bloquer l'accès à tous les fichiers et dossiers cachés (commençant par un point : .env, .git, etc.)
+RewriteRule (^|/)\. - [F,L]
+
+# 2. Bloquer l'accès aux fichiers sensibles par extension
+<FilesMatch "(^\.|\.(env|sql|json|lock|log|md|yml|yaml|ps1|sh|bak|dist|conf|cfg)$)">
+    Require all denied
+</FilesMatch>
+
+# 3. Bloquer l'accès direct aux répertoires strictement internes
+RewriteRule ^(Core|Data|database|cache|scripts)/ - [F,L]
+
+# 4. Interdire l'appel direct aux fichiers PHP internes (seul index.php est le point d'entrée public)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^/]+/)*[^/]+\.php [NC]
+RewriteRule !^index\.php$ - [F,L]
+
 # Assurez-vous que le module mod_rewrite est activé
 <IfModule mod_rewrite.c>
     # Ne pas réécrire les requêtes si le fichier ou le répertoire existe

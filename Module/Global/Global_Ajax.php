@@ -117,10 +117,13 @@ class Global_Ajax extends ConfigAjax
         return new Standard_statusCode(200, $data);
     }
 
-    public function CompagnyChoiceNewData(Int $compagny)
+    public function CompagnyChoiceNewData(Int $compagny): Standard_statusCode
     {
-        Global_Controller::CompagnyChoiceNewData($compagny);
-        return new Standard_statusCode(200);
+        $success = Global_Controller::CompagnyChoiceNewData($compagny);
+        if (!$success) {
+            return new Standard_statusCode(403, ['error' => 'Entreprise non autorisée']);
+        }
+        return new Standard_statusCode(200, ['success' => true]);
     }
 
     public function getDownloadSecureLink(string $file_key): Standard_statusCode

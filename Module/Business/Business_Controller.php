@@ -451,31 +451,69 @@ class Business_Controller
 
     $uploadDir = BASE_DIR . '/Data/Business/Files/';
     if (!is_dir($uploadDir)) {
-      mkdir($uploadDir, 0777, true);
+      mkdir($uploadDir, 0750, true);
     }
 
+    // Liste blanche des extensions autorisées
+    $allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'zip'];
+    // Liste noire stricte de sécurité (défense en profondeur)
+    $forbiddenExtensions = ['php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phar', 'inc', 'html', 'htm', 'js', 'svg', 'sh', 'exe', 'bat', 'cmd', 'cgi', 'pl', 'htaccess'];
+
+    $maxFileSize = 25 * 1024 * 1024; // 25 Mo max
+
     $savedFiles = [];
+    $errors = [];
 
     for ($i = 0; $i < count($files['name']); $i++) {
-      $originalName = basename($files['name'][$i]);
+      $rawName = $files['name'][$i];
       $tmpPath = $files['tmp_name'][$i];
+      $fileSize = $files['size'][$i] ?? 0;
+      $fileError = $files['error'][$i] ?? UPLOAD_ERR_OK;
 
-      if (!is_uploaded_file($tmpPath)) {
+      if ($fileError !== UPLOAD_ERR_OK || !is_uploaded_file($tmpPath)) {
+        $errors[] = "Erreur lors du téléversement du fichier : " . htmlspecialchars($rawName);
         continue;
       }
 
-      $privateName = uniqid('file_') . '_' . $originalName;
+      if ($fileSize > $maxFileSize) {
+        $errors[] = "Fichier trop volumineux (max 25 Mo) : " . htmlspecialchars($rawName);
+        continue;
+      }
+
+      // Nettoyer et extraire l'extension
+      $originalName = preg_replace('/[^\w\.\-\s]/u', '_', basename($rawName));
+      $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+
+      // Validation stricte de l'extension
+      if (!in_array($extension, $allowedExtensions, true) || in_array($extension, $forbiddenExtensions, true)) {
+        $errors[] = "Type de fichier non autorisé : " . htmlspecialchars($originalName);
+        continue;
+      }
+
+      // Validation du type MIME
+      $finfo = new \finfo(FILEINFO_MIME_TYPE);
+      $mimeType = $finfo->file($tmpPath);
+      if (strpos($mimeType, 'php') !== false || strpos($mimeType, 'text/html') !== false || strpos($mimeType, 'application/x-httpd-php') !== false) {
+        $errors[] = "Type MIME dangereux détecté : " . htmlspecialchars($originalName);
+        continue;
+      }
+
+      // Génération d'un nom physique unique et imprédictible (anti-collision et anti-RCE)
+      $privateName = 'file_' . bin2hex(random_bytes(16)) . '.' . $extension;
       $destination = $uploadDir . $privateName;
 
       if (move_uploaded_file($tmpPath, $destination)) {
-        $fileKey = sha1($privateName . microtime(true));
+        // Permissions restreintes sur le fichier sauvegardé
+        @chmod($destination, 0640);
+
+        $fileKey = sha1($privateName . microtime(true) . bin2hex(random_bytes(8)));
 
         // Appel cohérent à Business_Request
         $fileId = Business_Request::insertProjectFileFull(
           $originalName,
           $privateName,
           $fileKey,
-          $idProject,     // 👈 Obligatoire ici
+          $idProject,
           $idFolder ?: null
         );
 
@@ -484,14 +522,21 @@ class Business_Controller
           'name'     => $originalName,
           'file_key' => $fileKey
         ];
+      } else {
+        $errors[] = "Échec de l'enregistrement du fichier : " . htmlspecialchars($originalName);
       }
+    }
+
+    $message = count($savedFiles) . ' fichier(s) enregistré(s) avec succès.';
+    if (!empty($errors)) {
+      $message .= ' Avertissements : ' . implode(' | ', $errors);
     }
 
     return [
       'success' => !empty($savedFiles),
       'message' => empty($savedFiles)
-        ? 'Aucun fichier n’a pu être sauvegardé.'
-        : count($savedFiles) . ' fichier(s) enregistré(s) avec succès.',
+        ? (!empty($errors) ? implode(' | ', $errors) : 'Aucun fichier n’a pu être sauvegardé.')
+        : $message,
       'files' => $savedFiles
     ];
   }
