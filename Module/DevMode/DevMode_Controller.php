@@ -5,61 +5,94 @@ namespace Module_DevMode;
 use Test\TestRunner;
 use Test\PerformanceRunner;
 use Core\DatabaseConnection;
-use Core\ConfigProtect;
 use Exception;
 
 require_once BASE_DIR . 'Test/TestRunner.php';
 require_once BASE_DIR . 'Test/PerformanceRunner.php';
 
+require_once BASE_DIR . 'Module/DevMode/DevMode_Stream.php';
+
 class DevMode_Controller
 {
+    /**
+     * Lance la diffusion en direct (SSE) pour une commande CLI.
+     */
+    public static function streamCommand(string $commandKey): void
+    {
+        $stream = new DevMode_Stream($commandKey);
+        $stream->handleStream();
+    }
+
     /**
      * Exécute tous les tests unitaires et retourne le rapport.
      */
     public static function runAllTests(): array
     {
-        $runner = new TestRunner();
-        return $runner->runAll();
+        if (ob_get_length()) {
+            ob_clean();
+        }
+        ob_start();
+
+        try {
+            $runner = new TestRunner();
+            $results = $runner->runAll();
+            ob_end_clean();
+            return $results;
+        } catch (\Throwable $e) {
+            ob_end_clean();
+            return [
+                'total_tests' => 0,
+                'passed' => 0,
+                'failed' => 1,
+                'errors' => 1,
+                'duration_ms' => 0,
+                'suites' => [],
+                'error_message' => $e->getMessage()
+            ];
+        }
     }
 
     /**
-     * Exécute les benchmarks de performance et retourne le rapport.
+     * Exécute les benchmarks de performance.
      */
     public static function runPerformanceBenchmarks(): array
     {
-        $runner = new PerformanceRunner();
-        return $runner->runAll();
+        if (ob_get_length()) {
+            ob_clean();
+        }
+        ob_start();
+
+        try {
+            $runner = new PerformanceRunner();
+            $results = $runner->runAll();
+            ob_end_clean();
+            return $results;
+        } catch (\Throwable $e) {
+            ob_end_clean();
+            return [];
+        }
     }
 
-    /**
-     * Récupère les derniers rapports enregistrés et l'historique.
-     */
     public static function getReports(): array
     {
         $reportsDir = BASE_DIR . 'Test/Reports';
 
-        $latestTests = [];
-        $latestPerf = [];
-        $historyTests = [];
-        $historyPerf = [];
+        $latestTests = file_exists($reportsDir . '/latest_tests.json')
+            ? (json_decode(file_get_contents($reportsDir . '/latest_tests.json'), true) ?: [])
+            : [];
 
-        if (file_exists($reportsDir . '/latest_tests.json')) {
-            $latestTests = json_decode(file_get_contents($reportsDir . '/latest_tests.json'), true) ?: [];
-        }
+        $latestPerf = file_exists($reportsDir . '/latest_perf.json')
+            ? (json_decode(file_get_contents($reportsDir . '/latest_perf.json'), true) ?: [])
+            : [];
 
-        if (file_exists($reportsDir . '/latest_perf.json')) {
-            $latestPerf = json_decode(file_get_contents($reportsDir . '/latest_perf.json'), true) ?: [];
-        }
+        $historyTests = file_exists($reportsDir . '/history_tests.json')
+            ? (json_decode(file_get_contents($reportsDir . '/history_tests.json'), true) ?: [])
+            : [];
 
-        if (file_exists($reportsDir . '/history_tests.json')) {
-            $historyTests = json_decode(file_get_contents($reportsDir . '/history_tests.json'), true) ?: [];
-        }
+        $historyPerf = file_exists($reportsDir . '/history_perf.json')
+            ? (json_decode(file_get_contents($reportsDir . '/history_perf.json'), true) ?: [])
+            : [];
 
-        if (file_exists($reportsDir . '/history_perf.json')) {
-            $historyPerf = json_decode(file_get_contents($reportsDir . '/history_perf.json'), true) ?: [];
-        }
-
-        // Si aucun test n'a encore été lancé, on fait un premier run
         if (empty($latestTests)) {
             $latestTests = self::runAllTests();
         }
@@ -69,16 +102,13 @@ class DevMode_Controller
         }
 
         return [
-            'latest_tests' => $latestTests,
-            'latest_perf' => $latestPerf,
+            'latest_tests'  => $latestTests,
+            'latest_perf'   => $latestPerf,
             'history_tests' => $historyTests,
-            'history_perf' => $historyPerf
+            'history_perf'  => $historyPerf
         ];
     }
 
-    /**
-     * Collecte des informations système et environnement détaillées.
-     */
     public static function getSystemInfo(): array
     {
         $dbInfo = ['version' => 'Inconnu', 'driver' => 'PDO', 'status' => 'OK'];
@@ -107,14 +137,10 @@ class DevMode_Controller
         ];
     }
 
-    /**
-     * Audit de sécurité rapide de la configuration.
-     */
     public static function getSecurityAudit(): array
     {
         $checks = [];
 
-        // Check 1 : Clé de chiffrement
         $key = getenv('PROTECT_KEY') ?: ($_ENV['PROTECT_KEY'] ?? '');
         $checks[] = [
             'title' => 'Clé de chiffrement (PROTECT_KEY)',
@@ -122,7 +148,6 @@ class DevMode_Controller
             'detail' => !empty($key) ? 'Clé de chiffrement robuste configurée.' : 'Clé manquante ou trop courte.'
         ];
 
-        // Check 2 : Secret API
         $apiSecret = $_ENV['API_SECRET'] ?? '';
         $checks[] = [
             'title' => 'Secret d\'API (API_SECRET)',
@@ -130,7 +155,6 @@ class DevMode_Controller
             'detail' => !empty($apiSecret) ? 'Clé secrète API présente.' : 'Aucun secret API configuré.'
         ];
 
-        // Check 3 : Protection .htaccess dans les répertoires sensibles
         $protectedDirs = ['Core/.htaccess', 'Data/.htaccess', 'database/.htaccess', 'cache/.htaccess'];
         $missingHtaccess = [];
         foreach ($protectedDirs as $dir) {
@@ -144,14 +168,12 @@ class DevMode_Controller
             'detail' => empty($missingHtaccess) ? 'Tous les répertoires sensibles sont protégés.' : 'Manquants : ' . implode(', ', $missingHtaccess)
         ];
 
-        // Check 4 : Session & Cookies
         $checks[] = [
             'title' => 'Sécurité des cookies de session',
             'status' => 'PASSED',
             'detail' => 'Cookies configurés avec HttpOnly, SameSite=Lax et protection CSRF / session_regenerate_id.'
         ];
 
-        // Check 5 : Mode Debug
         $debug = ($_ENV['DEBUG'] ?? 0) == 1;
         $checks[] = [
             'title' => 'Statut du mode Débogage (DEBUG)',
@@ -163,5 +185,25 @@ class DevMode_Controller
             'checks' => $checks,
             'summary' => 'Audit des composants critiques réalisé avec succès.'
         ];
+    }
+
+    public static function getLogs(int $limit = 50): array
+    {
+        return DevMode_Request::getLogs($limit);
+    }
+
+    public static function getPerfMetrics(int $limit = 20): array
+    {
+        return DevMode_Request::getPerfMetrics($limit);
+    }
+
+    public static function clearLogsAndMetrics(): bool
+    {
+        try {
+            DevMode_Request::truncateLogsAndMetrics();
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
     }
 }

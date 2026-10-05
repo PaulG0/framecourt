@@ -12,7 +12,6 @@ export class DevMode_Default {
         this.currentData = null;
     }
 
-    // Initialisation du composant
     initialize() {
         this.html = this.getHtml();
         this.container.html(this.html);
@@ -22,17 +21,17 @@ export class DevMode_Default {
 
     getHtml() {
         return `
-        <div class ="box col-1">
-            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-gray-800 ">
+        <div class="box col-1">
+            <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-gray-800">
                 <!-- En-tête DevMode -->
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-gray-300 mb-6">
                     <div>
                         <h1 class="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
                             <i class="fa-solid fa-code-branch text-indigo-600"></i>
                             DevMode Dashboard
-                            <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-indigo-300">v1.0</span>
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded-full border border-indigo-300">v1.0.2</span>
                         </h1>
-                        <p class="text-sm text-gray-500 mt-1">Console de tests unitaires, rapports de performance et audit du projet Framecourt.</p>
+                        <p class="text-sm text-gray-500 mt-1">Console de tests unitaires, rapports de performance, outillage CLI et audit du projet Framecourt.</p>
                     </div>
                     <div class="mt-4 md:mt-0 flex gap-3">
                         <button id="btnRunAllTests" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg shadow transition flex items-center gap-2">
@@ -50,7 +49,13 @@ export class DevMode_Default {
                         <li class="mr-2">
                             <button class="inline-flex items-center p-4 border-b-2 border-indigo-600 text-indigo-600 rounded-t-lg active group gap-2 dev-tab-btn" data-tab="tab-tests">
                                 <i class="fa-solid fa-vial-circle-check"></i>
-                                Tests Unitaires
+                                Tests Unitaires & Rapides
+                            </button>
+                        </li>
+                        <li class="mr-2">
+                            <button class="inline-flex items-center p-4 border-b-2 border-transparent hover:text-gray-600 hover:border-gray-300 rounded-t-lg group gap-2 dev-tab-btn" data-tab="tab-cli">
+                                <i class="fa-solid fa-terminal"></i>
+                                Outillage CLI & Scripts
                             </button>
                         </li>
                         <li class="mr-2">
@@ -77,9 +82,45 @@ export class DevMode_Default {
                 <!-- CONTENU DES ONGLETS -->
                 <div id="tabContent">
                     <!-- ========================================== -->
-                    <!-- ONGLET 1: TESTS UNITAIRES -->
+                    <!-- ONGLET 1: TESTS UNITAIRES & RAPIDES -->
                     <!-- ========================================== -->
                     <div id="tab-tests" class="tab-pane block">
+                        <!-- Commandes Rapides avec Console Réductible -->
+                        <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+                            <div class="p-5 flex items-center justify-between bg-gray-50 border-b border-gray-200">
+                                <h3 class="text-base font-semibold text-gray-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-terminal text-indigo-600"></i>
+                                    Commandes Rapides
+                                </h3>
+                                <button id="btnToggleQuickConsole" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                                    <span id="toggleConsoleLabel">Masquer la console</span>
+                                    <i id="toggleConsoleIcon" class="fa-solid fa-chevron-up text-xs"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="p-5">
+                                <div class="flex flex-wrap gap-2 mb-3">
+                                    <button class="btn-cli-cmd bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-medium text-xs py-2 px-3 rounded-lg transition flex items-center gap-1.5" data-cmd="test">
+                                        <i class="fa-solid fa-vial"></i> PHPUnit (All Tests)
+                                    </button>
+                                    <button class="btn-cli-cmd bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-medium text-xs py-2 px-3 rounded-lg transition flex items-center gap-1.5" data-cmd="composer_dump">
+                                        <i class="fa-solid fa-box-archive"></i> Composer Dump-Autoload
+                                    </button>
+                                    <button class="btn-cli-cmd bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium text-xs py-2 px-3 rounded-lg transition flex items-center gap-1.5" data-cmd="build_prod">
+                                        <i class="fa-solid fa-bolt"></i> NPM Build Prod
+                                    </button>
+                                    <button class="btn-cli-cmd bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-medium text-xs py-2 px-3 rounded-lg transition flex items-center gap-1.5" data-cmd="db_save">
+                                        <i class="fa-solid fa-database"></i> Export BDD (dev.sql)
+                                    </button>
+                                </div>
+
+                                <!-- Console de Sortie Réductible -->
+                                <div id="quickConsoleContainer" class="mt-2 transition-all duration-300">
+                                    <pre id="cliConsoleOutput" class="bg-gray-900 text-green-400 p-4 rounded-lg font-mono text-xs overflow-x-auto min-h-[80px] max-h-[220px]">Console prête. Cliquez sur une commande ci-dessus...</pre>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- KPI Cards -->
                         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
                             <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
@@ -142,7 +183,101 @@ export class DevMode_Default {
                     </div>
 
                     <!-- ========================================== -->
-                    <!-- ONGLET 2: PERFORMANCES & BENCHMARKS -->
+                    <!-- ONGLET 2: OUTILLAGE CLI & SCRIPTS -->
+                    <!-- ========================================== -->
+                    <div id="tab-cli" class="tab-pane hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                            <!-- Section Package.json Scripts -->
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-brands fa-npm text-red-600 text-2xl"></i>
+                                    Scripts NPM (package.json)
+                                </h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">build:prod</p>
+                                            <p class="text-xs text-gray-500">Compilation SCSS + Tailwind minifié</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="npm_build_prod">
+                                            Exécuter
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">build:scss</p>
+                                            <p class="text-xs text-gray-500">Compilation Sass seule</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-gray-800 hover:bg-gray-900 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="npm_build_scss">
+                                            Exécuter
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">db:export:dev / prod</p>
+                                            <p class="text-xs text-gray-500">Sauvegarde des dumps MySQL dans ./database</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="npm_export_db">
+                                            Exécuter
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">update-project</p>
+                                            <p class="text-xs text-gray-500">Exécute scripts/update-project.ps1</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="npm_update_project">
+                                            Exécuter
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section Composer & Purge BDD DevMode -->
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-server text-emerald-600 text-xl"></i>
+                                    Composer & Métriques
+                                </h3>
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">composer dump-autoload</p>
+                                            <p class="text-xs text-gray-500">Régénère la carte de classes PHP</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="composer_dump">
+                                            Exécuter
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-mono text-xs font-bold text-gray-900">Logs BDD DevMode__*</p>
+                                            <p class="text-xs text-gray-500">Vide DevMode__logs et DevMode__perf_metrics</p>
+                                        </div>
+                                        <button class="btn-cli-cmd bg-red-600 hover:bg-red-700 text-white font-medium text-xs px-3 py-1.5 rounded transition" data-cmd="clear_db_logs">
+                                            Vider
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full Terminal Display -->
+                        <div class="bg-gray-900 text-green-400 rounded-xl p-5 shadow-inner">
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-800 mb-3">
+                                <span class="text-xs font-mono text-gray-400 flex items-center gap-2">
+                                    <i class="fa-solid fa-terminal"></i> Terminal d'exécution
+                                </span>
+                                <button id="btnClearFullConsole" class="text-xs text-gray-500 hover:text-white font-mono">
+                                    [Effacer écran]
+                                </button>
+                            </div>
+                            <pre id="fullConsoleOutput" class="font-mono text-xs overflow-x-auto min-h-[160px] max-h-[350px]">Prêt pour l'exécution des commandes système...</pre>
+                        </div>
+                    </div>
+
+                    <!-- ========================================== -->
+                    <!-- ONGLET 3: PERFORMANCES & BENCHMARKS -->
                     <!-- ========================================== -->
                     <div id="tab-perf" class="tab-pane hidden">
                         <!-- Score Card & Key Metrics -->
@@ -247,7 +382,7 @@ export class DevMode_Default {
                     </div>
 
                     <!-- ========================================== -->
-                    <!-- ONGLET 3: SYSTÈME & SERVEUR -->
+                    <!-- ONGLET 4: SYSTÈME & SERVEUR -->
                     <!-- ========================================== -->
                     <div id="tab-system" class="tab-pane hidden">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -284,7 +419,7 @@ export class DevMode_Default {
                     </div>
 
                     <!-- ========================================== -->
-                    <!-- ONGLET 4: AUDIT SÉCURITÉ -->
+                    <!-- ONGLET 5: AUDIT SÉCURITÉ -->
                     <!-- ========================================== -->
                     <div id="tab-security" class="tab-pane hidden">
                         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
@@ -302,27 +437,39 @@ export class DevMode_Default {
                     </div>
                 </div>
             </div>
-            </div>
+        </div>
         `;
     }
 
     bindEvents() {
-        // Gestion des onglets
+        // Navigation Onglets
         $('.dev-tab-btn').on('click', (e) => {
-            const tabId = $(e.currentTarget).attr('data-tab');
-            
-            // Style des boutons
-            $('.dev-tab-btn')
+            const tabId = $(e.currentTarget).attr('data-tab');$('.dev-tab-btn')
                 .removeClass('border-indigo-600 text-indigo-600 active')
                 .addClass('border-transparent text-gray-500 hover:text-gray-600 hover:border-gray-300');
-            
+
             $(e.currentTarget)
                 .addClass('border-indigo-600 text-indigo-600 active')
                 .removeClass('border-transparent text-gray-500');
 
-            // Affichage du panneau
-            $('.tab-pane').addClass('hidden').removeClass('block');
-            $('#' + tabId).removeClass('hidden').addClass('block');
+            $('.tab-pane').addClass('hidden').removeClass('block');$('#' + tabId).removeClass('hidden').addClass('block');
+        });
+
+        // Bascule (Réduire / Afficher) Console Rapide
+        $('#btnToggleQuickConsole').on('click', () => {
+            const container = $('#quickConsoleContainer');
+            const label = $('#toggleConsoleLabel');
+            const icon = $('#toggleConsoleIcon');
+
+            if (container.hasClass('hidden')) {
+                container.removeClass('hidden');
+                label.text('Masquer la console');
+                icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+            } else {
+                container.addClass('hidden');
+                label.text('Afficher la console');
+                icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+            }
         });
 
         // Bouton Exécuter tous les tests
@@ -334,6 +481,81 @@ export class DevMode_Default {
         $('#btnRunBenchmarks').on('click', () => {
             this.runBenchmarks();
         });
+
+        // Boutons de commande CLI rapides
+        $('.btn-cli-cmd').on('click', (e) => {
+            const cmd = $(e.currentTarget).data('cmd');
+            this.executeCliCommand(cmd);
+        });
+
+        // Effacer la grande console
+        $('#btnClearFullConsole').on('click', () => {
+            $('#fullConsoleOutput').text('Console réinitialisée.');
+        });
+    }
+
+    executeCliCommand(cmdKey) {
+        if (!cmdKey) return;
+
+        const quickConsole = $('#cliConsoleOutput');
+        const fullConsole = $('#fullConsoleOutput');
+
+        const header = `[STREAM] Exécution de '${cmdKey}'...\n----------------------------------------\n`;
+        quickConsole.text(header);
+        fullConsole.text(header);
+
+        // Envoi de la requête en POST JSON vers le routeur AJAX
+        fetch('/ajax/DevMode/streamCommand', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ command: cmdKey })
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+
+                function readChunk() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) return;
+
+                        const text = decoder.decode(value, { stream: true });
+                        const lines = text.split('\n');
+
+                        lines.forEach(line => {
+                            if (line.startsWith('data: ')) {
+                                const dataContent = line.replace('data: ', '');
+
+                                if (dataContent === '[CLOSE]') {
+                                    return;
+                                }
+
+                                quickConsole.append(dataContent + '\n');
+                                fullConsole.append(dataContent + '\n');
+
+                                // Défilement automatique
+                                quickConsole.scrollTop(quickConsole[0].scrollHeight);
+                                fullConsole.scrollTop(fullConsole[0].scrollHeight);
+                            }
+                        });
+
+                        readChunk();
+                    });
+                }
+
+                readChunk();
+            })
+            .catch(err => {
+                const errorMsg = `\n[ERREUR FLUX] Erreur d'exécution : ${err.message}`;
+                quickConsole.append(errorMsg);
+                fullConsole.append(errorMsg);
+            });
     }
 
     loadData() {
@@ -374,14 +596,18 @@ export class DevMode_Default {
 
         this.ajax.post('DevMode', 'runTests', {}, (error, response) => {
             btn.html(originalHtml).prop('disabled', false);
-            if (!error && response) {
-                this.renderTestData(response);
-                if (window.Module_toast_success) {
-                    new window.Module_toast_success('Tests exécutés avec succès !').show();
+
+            const testData = (response && response.data) ? response.data : response;
+
+            if (!error && testData && (testData.total_tests !== undefined || testData.suites)) {
+                this.renderTestData(testData);
+                if (typeof window.Module_toast_success === 'function') {
+                    new window.Module_toast_success('Tests exécutés avec succès !');
                 }
             } else {
-                if (window.Module_toast_error) {
-                    new window.Module_toast_error('Erreur lors de l\'exécution des tests.').show();
+                const errorMsg = (error && error.message) ? error.message : (response && response.message ? response.message : 'Erreur lors de l\'exécution des tests.');
+                if (typeof window.Module_toast_error === 'function') {
+                    new window.Module_toast_error(errorMsg);
                 }
             }
         });
@@ -394,10 +620,18 @@ export class DevMode_Default {
 
         this.ajax.post('DevMode', 'runBenchmarks', {}, (error, response) => {
             btn.html(originalHtml).prop('disabled', false);
-            if (!error && response) {
-                this.renderPerfData(response);
-                if (window.Module_toast_success) {
-                    new window.Module_toast_success('Benchmark de performance terminé !').show();
+
+            const perfData = (response && response.data) ? response.data : response;
+
+            if (!error && perfData) {
+                this.renderPerfData(perfData);
+                if (typeof window.Module_toast_success === 'function') {
+                    new window.Module_toast_success('Benchmark de performance terminé !');
+                }
+            } else {
+                const errorMsg = (error && error.message) ? error.message : 'Erreur lors du benchmark.';
+                if (typeof window.Module_toast_error === 'function') {
+                    new window.Module_toast_error(errorMsg);
                 }
             }
         });
@@ -414,7 +648,6 @@ export class DevMode_Default {
         $('#kpiDuration').text((data.duration_ms || 0) + ' ms');
         $('#testLastExecution').text('Dernière exécution : ' + (data.timestamp || 'Maintenant'));
 
-        // Donut Chart
         const donutEl = document.querySelector("#chartTestDonut");
         if (donutEl && window.ApexCharts) {
             if (this.testChartDonut) this.testChartDonut.destroy();
@@ -430,7 +663,6 @@ export class DevMode_Default {
             this.testChartDonut.render();
         }
 
-        // Bar Chart (Temps par suite)
         const barEl = document.querySelector("#chartTestBar");
         if (barEl && window.ApexCharts && data.suites) {
             if (this.testChartBar) this.testChartBar.destroy();
@@ -449,7 +681,6 @@ export class DevMode_Default {
             this.testChartBar.render();
         }
 
-        // Liste détaillée
         const container = $('#testSuitesContainer');
         container.empty();
 
@@ -525,7 +756,7 @@ export class DevMode_Default {
 
         $('#perfScoreVal').text(summary.performance_score || 100);
         $('#perfStatusBadge').text(summary.status || 'EXCELLENT');
-        
+
         if (benchmarks.crypto) {
             $('#perfCryptoOps').text((benchmarks.crypto.encryptions_per_sec || 0).toLocaleString());
         }
@@ -534,11 +765,10 @@ export class DevMode_Default {
         }
         $('#perfMemoryPeak').text((summary.peak_memory_mb || 0) + ' MB');
 
-        // Radar/Bar Chart de débit
         const radarEl = document.querySelector("#chartPerfRadar");
         if (radarEl && window.ApexCharts) {
             if (this.perfChartRadar) this.perfChartRadar.destroy();
-            
+
             const opsCrypto = benchmarks.crypto ? benchmarks.crypto.encryptions_per_sec : 0;
             const opsJson = benchmarks.json_status ? benchmarks.json_status.operations_per_sec : 0;
             const opsFormat = benchmarks.formatting ? benchmarks.formatting.operations_per_sec : 0;
@@ -558,7 +788,6 @@ export class DevMode_Default {
             this.perfChartRadar.render();
         }
 
-        // Timeline History Chart
         const histEl = document.querySelector("#chartPerfHistory");
         if (histEl && window.ApexCharts && historyData && historyData.length > 0) {
             if (this.perfChartHistory) this.perfChartHistory.destroy();
@@ -578,7 +807,6 @@ export class DevMode_Default {
             this.perfChartHistory.render();
         }
 
-        // Tableau détaillé des benchmarks
         const tableBody = $('#perfBenchmarkTableBody');
         tableBody.empty();
 

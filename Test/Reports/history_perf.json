@@ -25,5 +25,95 @@
         "crypto_ops_sec": 172772,
         "json_ops_sec": 162069,
         "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:19:57",
+        "score": 100,
+        "total_duration_ms": 3068.01,
+        "db_query_time_ms": 0.215,
+        "crypto_ops_sec": 153716,
+        "json_ops_sec": 178744,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:20:02",
+        "score": 100,
+        "total_duration_ms": 3219.74,
+        "db_query_time_ms": 0.201,
+        "crypto_ops_sec": 195790,
+        "json_ops_sec": 149124,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:20:22",
+        "score": 100,
+        "total_duration_ms": 3145.21,
+        "db_query_time_ms": 0.225,
+        "crypto_ops_sec": 168378,
+        "json_ops_sec": 156911,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:24:59",
+        "score": 100,
+        "total_duration_ms": 2523.25,
+        "db_query_time_ms": 0.223,
+        "crypto_ops_sec": 164354,
+        "json_ops_sec": 182076,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:28:16",
+        "score": 100,
+        "total_duration_ms": 2790.47,
+        "db_query_time_ms": 0.208,
+        "crypto_ops_sec": 219971,
+        "json_ops_sec": 158352,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:30:22",
+        "score": 100,
+        "total_duration_ms": 2504.34,
+        "db_query_time_ms": 0.202,
+        "crypto_ops_sec": 183097,
+        "json_ops_sec": 166728,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:30:40",
+        "score": 100,
+        "total_duration_ms": 2474.16,
+        "db_query_time_ms": 0.227,
+        "crypto_ops_sec": 147461,
+        "json_ops_sec": 186699,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:31:26",
+        "score": 100,
+        "total_duration_ms": 2736.47,
+        "db_query_time_ms": 0.197,
+        "crypto_ops_sec": 176882,
+        "json_ops_sec": 178521,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 12:41:44",
+        "score": 100,
+        "total_duration_ms": 2505.77,
+        "db_query_time_ms": 0.212,
+        "crypto_ops_sec": 184604,
+        "json_ops_sec": 161901,
+        "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-10-05 13:11:22",
+        "score": 100,
+        "total_duration_ms": 3260.35,
+        "db_query_time_ms": 0.211,
+        "crypto_ops_sec": 146811,
+        "json_ops_sec": 115167,
+        "memory_mb": 6
     }
 ]

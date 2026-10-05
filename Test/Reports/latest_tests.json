@@ -5,8 +5,8 @@
     "failed": 0,
     "errors": 0,
     "total_assertions": 72,
-    "duration_ms": 664.432,
-    "peak_memory_kb": 1897.87,
+    "duration_ms": 666.364,
+    "peak_memory_kb": 1964.64,
     "suites": [
         {
             "class": "Test\\Core\\ConfigApiTest",
@@ -17,14 +17,14 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 3,
-            "duration_ms": 0.421,
+            "duration_ms": 0.522,
             "tests": [
                 {
                     "method": "testAuthenticateSucceedsWithValidBearerToken",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.396,
-                    "memory_bytes": 98800,
+                    "duration_ms": 0.496,
+                    "memory_bytes": 33232,
                     "error": null,
                     "trace": null
                 },
@@ -57,13 +57,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 6,
-            "duration_ms": 0.51,
+            "duration_ms": 0.513,
             "tests": [
                 {
                     "method": "testEncodeAndDecodeSecureKey",
                     "status": "PASSED",
                     "assertions": 3,
-                    "duration_ms": 0.48,
+                    "duration_ms": 0.491,
                     "memory_bytes": 27192,
                     "error": null,
                     "trace": null
@@ -72,7 +72,7 @@
                     "method": "testDecodeRejectsTamperedKey",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.008,
+                    "duration_ms": 0.006,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -81,7 +81,7 @@
                     "method": "testGenerateSecureDownloadLink",
                     "status": "PASSED",
                     "assertions": 2,
-                    "duration_ms": 0.009,
+                    "duration_ms": 0.006,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -97,13 +97,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 8,
-            "duration_ms": 651.535,
+            "duration_ms": 649.387,
             "tests": [
                 {
                     "method": "testEncryptionAndDecryptionSucceeds",
                     "status": "PASSED",
                     "assertions": 3,
-                    "duration_ms": 0.054,
+                    "duration_ms": 0.092,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -112,7 +112,7 @@
                     "method": "testDecryptionFailsWithTamperedData",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.019,
+                    "duration_ms": 0.027,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -121,7 +121,7 @@
                     "method": "testDifferentInitsProduceDifferentCiphertexts",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.011,
+                    "duration_ms": 0.018,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -130,7 +130,7 @@
                     "method": "testPasswordHashAndVerify",
                     "status": "PASSED",
                     "assertions": 3,
-                    "duration_ms": 651.425,
+                    "duration_ms": 649.224,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -146,7 +146,7 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 3,
-            "duration_ms": 1.326,
+            "duration_ms": 1.304,
             "tests": [
                 {
                     "method": "testValidateSessionAndCookieReturnsFalseWhenEmpty",
@@ -161,7 +161,7 @@
                     "method": "testGetUserIdReturnsZeroWhenUnauthenticated",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.372,
+                    "duration_ms": 0.349,
                     "memory_bytes": 56,
                     "error": null,
                     "trace": null
@@ -170,7 +170,7 @@
                     "method": "testAuthenticateFailsWithNonExistentUser",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.929,
+                    "duration_ms": 0.932,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -186,13 +186,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 12,
-            "duration_ms": 1.055,
+            "duration_ms": 0.917,
             "tests": [
                 {
                     "method": "testGetPdoInstance",
                     "status": "PASSED",
                     "assertions": 2,
-                    "duration_ms": 0.003,
+                    "duration_ms": 0.004,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -201,7 +201,7 @@
                     "method": "testExecuteSimpleSelectQuery",
                     "status": "PASSED",
                     "assertions": 3,
-                    "duration_ms": 0.273,
+                    "duration_ms": 0.276,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -210,7 +210,7 @@
                     "method": "testExecuteQueryWithNamedParameters",
                     "status": "PASSED",
                     "assertions": 3,
-                    "duration_ms": 0.38,
+                    "duration_ms": 0.339,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -219,7 +219,7 @@
                     "method": "testExecuteQueryFetchAll",
                     "status": "PASSED",
                     "assertions": 4,
-                    "duration_ms": 0.377,
+                    "duration_ms": 0.258,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -235,13 +235,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 10,
-            "duration_ms": 1.214,
+            "duration_ms": 2.505,
             "tests": [
                 {
                     "method": "testImportNodeLibrariesGeneratesValidHtml",
                     "status": "PASSED",
                     "assertions": 5,
-                    "duration_ms": 0.82,
+                    "duration_ms": 2.009,
                     "memory_bytes": 96,
                     "error": null,
                     "trace": null
@@ -250,7 +250,7 @@
                     "method": "testGenerateJavaScriptImportsReturnsStructuredArray",
                     "status": "PASSED",
                     "assertions": 4,
-                    "duration_ms": 0.376,
+                    "duration_ms": 0.476,
                     "memory_bytes": 1056,
                     "error": null,
                     "trace": null
@@ -275,14 +275,14 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 6,
-            "duration_ms": 0.858,
+            "duration_ms": 1.969,
             "tests": [
                 {
                     "method": "testGetPageInfoFallbackReturnsGlobalDefault",
                     "status": "PASSED",
                     "assertions": 4,
-                    "duration_ms": 0.842,
-                    "memory_bytes": 18120,
+                    "duration_ms": 1.953,
+                    "memory_bytes": 18208,
                     "error": null,
                     "trace": null
                 },
@@ -306,13 +306,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 2,
-            "duration_ms": 0.015,
+            "duration_ms": 0.011,
             "tests": [
                 {
                     "method": "testBusinessAjaxInstantiation",
                     "status": "PASSED",
                     "assertions": 2,
-                    "duration_ms": 0.009,
+                    "duration_ms": 0.007,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -328,7 +328,7 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 6,
-            "duration_ms": 0.02,
+            "duration_ms": 0.021,
             "tests": [
                 {
                     "method": "testCompagnyChoiceNewDataUnauthorized",
@@ -343,7 +343,7 @@
                     "method": "testGlobalAjaxInstantiationAndRegisteredActions",
                     "status": "PASSED",
                     "assertions": 5,
-                    "duration_ms": 0.006,
+                    "duration_ms": 0.007,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -359,13 +359,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 4,
-            "duration_ms": 0.351,
+            "duration_ms": 0.647,
             "tests": [
                 {
                     "method": "testFormatPhoneNumber",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.313,
+                    "duration_ms": 0.607,
                     "memory_bytes": 8520,
                     "error": null,
                     "trace": null
@@ -383,7 +383,7 @@
                     "method": "testFormatDateFr",
                     "status": "PASSED",
                     "assertions": 1,
-                    "duration_ms": 0.019,
+                    "duration_ms": 0.023,
                     "memory_bytes": 1520,
                     "error": null,
                     "trace": null
@@ -399,13 +399,13 @@
             "failed": 0,
             "errors": 0,
             "total_assertions": 12,
-            "duration_ms": 0.288,
+            "duration_ms": 0.314,
             "tests": [
                 {
                     "method": "testStandardStatusCodeSuccess",
                     "status": "PASSED",
                     "assertions": 7,
-                    "duration_ms": 0.274,
+                    "duration_ms": 0.3,
                     "memory_bytes": 23600,
                     "error": null,
                     "trace": null
@@ -414,7 +414,7 @@
                     "method": "testStandardStatusCodeErrors",
                     "status": "PASSED",
                     "assertions": 4,
-                    "duration_ms": 0.003,
+                    "duration_ms": 0.002,
                     "memory_bytes": 0,
                     "error": null,
                     "trace": null
@@ -431,5 +431,5 @@
             ]
         }
     ],
-    "timestamp": "2026-10-05 10:30:26"
+    "timestamp": "2026-10-05 13:11:03"
 }
