@@ -101,7 +101,8 @@ export class Global_Login {
       if (status === "success") {
         location.reload();
       } else {
-        Core_Form.addError(null, data.message);
+        const errorMsg = (data && data.message) ? data.message : "Login ou mot de passe incorrect.";
+        Core_Form.addError($("#password"), errorMsg);
       }
     });
   }

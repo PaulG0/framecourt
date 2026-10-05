@@ -2,7 +2,7 @@
 namespace Standard;
 
 
-use Exception; // Assurez-vous d'inclure Exception si vous l'utilisez
+use Exception;
 
 class Standard_Format
 {
@@ -27,15 +27,34 @@ class Standard_Format
             throw new Exception('Langue non supportée.');
         }
 
-        // Créer un formateur de nombre avec la locale appropriée
-        $locale = self::$language[$languageCode];
-        $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+        if (class_exists('\NumberFormatter')) {
+            $locale = self::$language[$languageCode];
+            $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+            $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $decimals);
+            return $formatter->format($number);
+        }
 
-        // Définir le nombre de décimales
-        $formatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, $decimals);
-
-        // Formater le nombre
-        return $formatter->format($number);
+        return number_format($number, $decimals, ',', ' ');
     }
 
+    public static function formatPhoneNumber(string $phone): string
+    {
+        $cleaned = preg_replace('/[^0-9]/', '', $phone);
+        if (strlen($cleaned) === 10) {
+            return wordwrap($cleaned, 2, ' ', true);
+        }
+        return $phone;
+    }
+
+    public static function formatPostalCode(string $code): string
+    {
+        return str_pad(preg_replace('/[^0-9]/', '', $code), 5, '0', STR_PAD_LEFT);
+    }
+
+    public static function formatDateFr(string $dateStr): string
+    {
+        $ts = strtotime($dateStr);
+        if (!$ts) return $dateStr;
+        return date('d/m/Y H:i', $ts);
+    }
 }

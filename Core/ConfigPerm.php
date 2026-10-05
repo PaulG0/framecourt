@@ -103,29 +103,28 @@ class ConfigPerm
                         Core_headers h ON p.header = h.id
                     LEFT JOIN 
                         Core_footers f ON p.footer = f.id
-                    INNER JOIN 
                     WHERE 
                         p.url_path = :url_path
                         AND p.active = 1
             ";
 
             $params = [
-                ':url_path' => $url_path,
+                ':url_path' => [$url_path, PDO::PARAM_STR],
             ];
             // Exécution de la requête à l'aide de la méthode executeQuery de DatabaseConnection
-            $result = DatabaseConnection::executeQuery($sql, $params);
+            $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
 
             if ($result) {
                 return [
                     'header' => [
-                        'id' => $result['header'],
-                        'path' => $result['header_path']
+                        'id' => $result['header'] ?? '',
+                        'path' => $result['header_path'] ?? ''
                     ],
-                    'content' => $result['page_path'],
-                    'module_link' =>$result['module_link'],
+                    'content' => $result['page_path'] ?? '',
+                    'module_link' => $result['module_link'] ?? '',
                     'footer' => [
-                        'id' => $result['footer_id'],
-                        'path' => $result['footer_path']
+                        'id' => $result['footer_id'] ?? '',
+                        'path' => $result['footer_path'] ?? ''
                     ]
                 ];
             } else {
@@ -143,8 +142,8 @@ class ConfigPerm
                 ];
             }
         } catch (PDOException $e) {
-            // En cas d'erreur lors de l'exécution de la requête, afficher le message d'erreur et arrêter le script
-            die("Query failed: " . $e->getMessage());
+            error_log("Query failed in ConfigPerm: " . $e->getMessage());
+            return false;
         }
     }
 }

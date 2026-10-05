@@ -3,6 +3,11 @@ export class Core_Form {
   
     // Ajouter une erreur sur un champ de saisie
     static addError($inputElement, errorMessage) {
+        if (!$inputElement || !$inputElement.length) {
+            console.error("Form error:", errorMessage);
+            return;
+        }
+
         this.clearSuccess($inputElement);  // Retirer l'état de succès s'il est présent
   
         // Ajouter une classe d'erreur avec Tailwind CSS
@@ -20,6 +25,8 @@ export class Core_Form {
   
     // Retirer l'erreur d'un champ de saisie
     static removeError($inputElement) {
+        if (!$inputElement || !$inputElement.length) return;
+
         // Retirer la classe d'erreur
         $inputElement.removeClass('border-red-500');
   
@@ -32,6 +39,8 @@ export class Core_Form {
   
     // Ajouter un succès (validation) sur un champ de saisie
     static addSuccess($inputElement) {
+        if (!$inputElement || !$inputElement.length) return;
+
         this.removeError($inputElement); // Retirer l'état d'erreur s'il est présent
   
         // Ajouter une classe de succès avec Tailwind CSS
@@ -48,6 +57,8 @@ export class Core_Form {
   
     // Retirer l'état de succès d'un champ de saisie
     static clearSuccess($inputElement) {
+        if (!$inputElement || !$inputElement.length) return;
+
         // Retirer la classe de succès
         $inputElement.removeClass('border-green-500');
   

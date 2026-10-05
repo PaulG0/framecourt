@@ -22,19 +22,29 @@ class ConfigAPI {
      * @return bool True si l'authentification est réussie, sinon false.
      */
     public static function authenticate() {
-        // Vérifiez ici le mécanisme d'authentification approprié, comme un token ou une clé d'API
-        $headers = apache_request_headers(); // Récupère les en-têtes HTTP
+        $authHeader = '';
+        if (function_exists('getallheaders')) {
+            $headers = getallheaders();
+            $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        } elseif (function_exists('apache_request_headers')) {
+            $headers = apache_request_headers();
+            $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? '';
+        }
+
+        if (empty($authHeader) && isset($_SERVER['HTTP_AUTHORIZATION'])) {
+            $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
+        }
 
         // Vérifie la présence d'un token dans l'en-tête Authorization
-        if (isset($headers['Authorization'])) {
-            $token = trim(str_replace('Bearer', '', $headers['Authorization'])); // Récupère le token
-            // Comparez le token avec celui attendu ou validez-le selon votre logique d'authentification
-            if ($token === $_ENV['API_SECRET']) {
-                return true; // Authentification réussie
+        if (!empty($authHeader)) {
+            $token = trim(preg_replace('/^Bearer\s+/i', '', $authHeader));
+            $secret = $_ENV['API_SECRET'] ?? '';
+            // Comparaison en temps constant pour éviter les attaques temporelles
+            if (!empty($secret) && hash_equals($secret, $token)) {
+                return true;
             }
         }
 
-        // Si l'authentification échoue, renvoyez false
         return false;
     }
 

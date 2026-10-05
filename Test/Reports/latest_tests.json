@@ -1,0 +1,435 @@
+{
+    "total_suites": 11,
+    "total_tests": 31,
+    "passed": 31,
+    "failed": 0,
+    "errors": 0,
+    "total_assertions": 72,
+    "duration_ms": 664.432,
+    "peak_memory_kb": 1897.87,
+    "suites": [
+        {
+            "class": "Test\\Core\\ConfigApiTest",
+            "file": "Test/Core/ConfigApiTest.php",
+            "category": "Core",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 3,
+            "duration_ms": 0.421,
+            "tests": [
+                {
+                    "method": "testAuthenticateSucceedsWithValidBearerToken",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.396,
+                    "memory_bytes": 98800,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testAuthenticateFailsWithInvalidToken",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.004,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testAuthenticateFailsWhenNoHeaderProvided",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.002,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\ConfigDownloadTest",
+            "file": "Test/Core/ConfigDownloadTest.php",
+            "category": "Core",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 6,
+            "duration_ms": 0.51,
+            "tests": [
+                {
+                    "method": "testEncodeAndDecodeSecureKey",
+                    "status": "PASSED",
+                    "assertions": 3,
+                    "duration_ms": 0.48,
+                    "memory_bytes": 27192,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testDecodeRejectsTamperedKey",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.008,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGenerateSecureDownloadLink",
+                    "status": "PASSED",
+                    "assertions": 2,
+                    "duration_ms": 0.009,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\ConfigProtectTest",
+            "file": "Test/Core/ConfigProtectTest.php",
+            "category": "Core",
+            "total_tests": 4,
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 8,
+            "duration_ms": 651.535,
+            "tests": [
+                {
+                    "method": "testEncryptionAndDecryptionSucceeds",
+                    "status": "PASSED",
+                    "assertions": 3,
+                    "duration_ms": 0.054,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testDecryptionFailsWithTamperedData",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.019,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testDifferentInitsProduceDifferentCiphertexts",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.011,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testPasswordHashAndVerify",
+                    "status": "PASSED",
+                    "assertions": 3,
+                    "duration_ms": 651.425,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\ConfigUserTest",
+            "file": "Test/Core/ConfigUserTest.php",
+            "category": "Core",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 3,
+            "duration_ms": 1.326,
+            "tests": [
+                {
+                    "method": "testValidateSessionAndCookieReturnsFalseWhenEmpty",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.003,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGetUserIdReturnsZeroWhenUnauthenticated",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.372,
+                    "memory_bytes": 56,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testAuthenticateFailsWithNonExistentUser",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.929,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\DatabaseConnectionTest",
+            "file": "Test/Core/DatabaseConnectionTest.php",
+            "category": "Core",
+            "total_tests": 4,
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 12,
+            "duration_ms": 1.055,
+            "tests": [
+                {
+                    "method": "testGetPdoInstance",
+                    "status": "PASSED",
+                    "assertions": 2,
+                    "duration_ms": 0.003,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testExecuteSimpleSelectQuery",
+                    "status": "PASSED",
+                    "assertions": 3,
+                    "duration_ms": 0.273,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testExecuteQueryWithNamedParameters",
+                    "status": "PASSED",
+                    "assertions": 3,
+                    "duration_ms": 0.38,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testExecuteQueryFetchAll",
+                    "status": "PASSED",
+                    "assertions": 4,
+                    "duration_ms": 0.377,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\GlobalCoreTest",
+            "file": "Test/Core/GlobalCoreTest.php",
+            "category": "Core",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 10,
+            "duration_ms": 1.214,
+            "tests": [
+                {
+                    "method": "testImportNodeLibrariesGeneratesValidHtml",
+                    "status": "PASSED",
+                    "assertions": 5,
+                    "duration_ms": 0.82,
+                    "memory_bytes": 96,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGenerateJavaScriptImportsReturnsStructuredArray",
+                    "status": "PASSED",
+                    "assertions": 4,
+                    "duration_ms": 0.376,
+                    "memory_bytes": 1056,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGetFullUrlWithSimulatedGlobals",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.005,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Core\\RouterTest",
+            "file": "Test/Core/RouterTest.php",
+            "category": "Core",
+            "total_tests": 2,
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 6,
+            "duration_ms": 0.858,
+            "tests": [
+                {
+                    "method": "testGetPageInfoFallbackReturnsGlobalDefault",
+                    "status": "PASSED",
+                    "assertions": 4,
+                    "duration_ms": 0.842,
+                    "memory_bytes": 18120,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGetPageDetailsFromDBHandlesInvalidUrl",
+                    "status": "PASSED",
+                    "assertions": 2,
+                    "duration_ms": 0.007,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Module\\ModuleBusinessTest",
+            "file": "Test/Module/ModuleBusinessTest.php",
+            "category": "Module",
+            "total_tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 2,
+            "duration_ms": 0.015,
+            "tests": [
+                {
+                    "method": "testBusinessAjaxInstantiation",
+                    "status": "PASSED",
+                    "assertions": 2,
+                    "duration_ms": 0.009,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Module\\ModuleGlobalTest",
+            "file": "Test/Module/ModuleGlobalTest.php",
+            "category": "Module",
+            "total_tests": 2,
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 6,
+            "duration_ms": 0.02,
+            "tests": [
+                {
+                    "method": "testCompagnyChoiceNewDataUnauthorized",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.005,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testGlobalAjaxInstantiationAndRegisteredActions",
+                    "status": "PASSED",
+                    "assertions": 5,
+                    "duration_ms": 0.006,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Standard\\StandardFormatTest",
+            "file": "Test/Standard/StandardFormatTest.php",
+            "category": "Standard",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 4,
+            "duration_ms": 0.351,
+            "tests": [
+                {
+                    "method": "testFormatPhoneNumber",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.313,
+                    "memory_bytes": 8520,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testFormatPostalCode",
+                    "status": "PASSED",
+                    "assertions": 2,
+                    "duration_ms": 0.004,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testFormatDateFr",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.019,
+                    "memory_bytes": 1520,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        },
+        {
+            "class": "Test\\Standard\\StandardStatusCodeTest",
+            "file": "Test/Standard/StandardStatusCodeTest.php",
+            "category": "Standard",
+            "total_tests": 3,
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "total_assertions": 12,
+            "duration_ms": 0.288,
+            "tests": [
+                {
+                    "method": "testStandardStatusCodeSuccess",
+                    "status": "PASSED",
+                    "assertions": 7,
+                    "duration_ms": 0.274,
+                    "memory_bytes": 23600,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testStandardStatusCodeErrors",
+                    "status": "PASSED",
+                    "assertions": 4,
+                    "duration_ms": 0.003,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                },
+                {
+                    "method": "testEasterEggStatusDescription",
+                    "status": "PASSED",
+                    "assertions": 1,
+                    "duration_ms": 0.001,
+                    "memory_bytes": 0,
+                    "error": null,
+                    "trace": null
+                }
+            ]
+        }
+    ],
+    "timestamp": "2026-10-05 10:30:26"
+}

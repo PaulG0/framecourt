@@ -76,10 +76,10 @@
   border-radius: 9999px;
 }
 .btn.random {
-  border-top-left-radius: 20px;
+  border-top-left-radius: 80px;
   border-top-right-radius: 100px;
-  border-bottom-right-radius: 30px;
-  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 110px;
+  border-bottom-left-radius: 70px;
   @apply text-royalblue-dark;
 }
 .btn.random:hover {

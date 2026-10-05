@@ -1,0 +1,54 @@
+{
+    "timestamp": "2026-10-05 10:33:36",
+    "system": {
+        "php_version": "8.2.12",
+        "os": "Windows",
+        "memory_limit": "512M",
+        "max_execution_time": "120s",
+        "opcache_enabled": false,
+        "upload_max_filesize": "40M",
+        "current_memory_usage_mb": 2,
+        "loaded_extensions_count": 39
+    },
+    "benchmarks": {
+        "crypto": {
+            "iterations": 2000,
+            "encrypt_duration_ms": 11.58,
+            "decrypt_duration_ms": 12.9,
+            "encryptions_per_sec": 172772,
+            "decryptions_per_sec": 155075,
+            "success_rate_percent": 100
+        },
+        "database": {
+            "status": "OK",
+            "connected": true,
+            "ping_time_ms": 0.333,
+            "iterations": 50,
+            "avg_query_time_ms": 0.207,
+            "min_query_time_ms": 0.172,
+            "max_query_time_ms": 0.35,
+            "queries_per_sec": 4831
+        },
+        "formatting": {
+            "iterations": 20000,
+            "duration_ms": 8919.56,
+            "operations_per_sec": 2242
+        },
+        "json_status": {
+            "iterations": 5000,
+            "duration_ms": 30.85,
+            "operations_per_sec": 162069
+        },
+        "memory_allocation": {
+            "allocated_kb": 2621.62,
+            "retained_kb": 0,
+            "duration_ms": 0.75
+        }
+    },
+    "summary": {
+        "total_duration_ms": 8986.46,
+        "performance_score": 100,
+        "status": "EXCELLENT",
+        "peak_memory_mb": 6
+    }
+}

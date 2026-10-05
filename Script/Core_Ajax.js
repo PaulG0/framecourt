@@ -46,7 +46,8 @@ export class Core_Ajax {
             // Envoi de la requête AJAX
             const response = await fetch(url, options);
             const rawResponseText = await response.text();
-            //  console.log('Réponse brute:', rawResponseText);
+
+            let responseData = null;
 
             // Vérifie si la réponse est au format JSON
             if (response.headers.get('Content-Type')?.includes('application/json')) {
@@ -54,21 +55,29 @@ export class Core_Ajax {
 
                 // Gère les erreurs HTTP
                 if (!response.ok) {
-                    throw new Error(result.message || `HTTP error! Status: ${response.status}`);
+                    const status = response.status;
+                    const msg = result.message || result.error || `Erreur HTTP ${status}`;
+                    callback({ code: status, message: msg }, null);
+                    return { code: status, message: msg };
                 }
 
-                // Passe uniquement les données au callback
-                callback(null, result.data);
-                return result.data; // Renvoie également uniquement les données
+                responseData = result.data !== undefined ? result.data : result;
             } else {
                 throw new Error(`Réponse non-JSON reçue : ${rawResponseText}`);
             }
 
+            // Exécution du callback de succès
+            if (typeof callback === 'function') {
+                callback(null, responseData);
+            }
+            return responseData;
+
         } catch (error) {
-            // Gère les erreurs et appelle le callback avec l'erreur
-             console.error('Erreur AJAX:', error.message);
-            callback({ code: 403, message: 'Accès interdit' }, error);
-            return { code: 403, message: 'Accès interdit' };
+            console.error('Erreur AJAX:', error.message);
+            if (typeof callback === 'function') {
+                callback({ code: 500, message: error.message || 'Erreur réseau ou serveur' }, null);
+            }
+            return { code: 500, message: error.message };
         }
     }
 

@@ -60,8 +60,9 @@ class DatabaseConnection
             // Instanciation de l'objet PDO avec le DSN, le nom d'utilisateur et le mot de passe
             self::$pdo = new PDO($dsn, $username, $password, $options);
         } catch (PDOException $e) {
-            // En cas d'erreur de connexion, afficher le message d'erreur et arrêter le script
-            die("Connection failed: " . $e->getMessage());
+            // En cas d'erreur de connexion, journaliser l'erreur et afficher un message générique
+            error_log("Database connection failed: " . $e->getMessage());
+            die("Erreur interne : Impossible de se connecter à la base de données.");
         }
     }
     /**
@@ -69,6 +70,11 @@ class DatabaseConnection
      * @return PDO|null L'objet PDO ou null si la connexion n'est pas établie.
      */
     public static function getConnection()
+    {
+        return self::$pdo;
+    }
+
+    public static function getPdo(): ?PDO
     {
         return self::$pdo;
     }

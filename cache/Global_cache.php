@@ -30,7 +30,7 @@ return [
     'body' => [
         'Module/Global/public/template/Global_Login.js',
         'Module/Global/public/template/Global_Default.js',
-
+        'Module/DevMode/public/template/DevMode_Default.js',
     ],
     'widget' => [],
 ];

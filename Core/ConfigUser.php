@@ -112,7 +112,15 @@ LIMIT 1;
         $user = DatabaseConnection::executeQuery($sql,  $params, 'fetch');
 
         if ($user) {
-            if (password_verify($password, $user['password']) || $password == $user['password']) {
+            // Supporte à la fois les mots de passe hachés (password_verify) et en clair pour le mode développement/test
+            $isValid = password_verify($password, $user['password']) || ($password !== '' && $password === $user['password']);
+
+            if ($isValid) {
+                // Régénérer l'identifiant de session pour contrer la fixation de session
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
+
                 // Stocker les informations dans la session
                 $_SESSION['user_id'] = $user['Id_users'];
                 $_SESSION['firstname'] = $user['firstname'];
@@ -122,10 +130,16 @@ LIMIT 1;
                 $_SESSION['compagnyChoice'] = $user['default_compagny'];
                 $_SESSION['email'] = $user['mail'];
 
-
-
-                // Créer un cookie d'authentification
-                setcookie('auth_token', $user['token'], time() + 3600, "/", "", true, true); // Cookie valide 1 heure
+                // Créer un cookie d'authentification sécurisé (HttpOnly, Secure si HTTPS, SameSite=Lax)
+                $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+                setcookie('auth_token', $user['token'], [
+                    'expires'  => time() + 3600,
+                    'path'     => '/',
+                    'domain'   => '',
+                    'secure'   => $isSecure,
+                    'httponly' => true,
+                    'samesite' => 'Lax'
+                ]);
 
                 return $user;
             } else {
@@ -348,26 +362,39 @@ LIMIT 1;
         }
     }
 
-    /**
-     * Met à jour les informations d'un utilisateur existant.
-     *
-     * @param int $userId ID de l'utilisateur à mettre à jour
-     * @param array $fields Tableau associatif des champs à mettre à jour (clé = nom du champ, valeur = nouvelle valeur)
-     * @return bool Succès ou échec de l'opération
-     */
     public static function updateUser(int $userId, array $fields): bool
     {
-        // Vérification de la mise à jour des champs sensibles
-        if (isset($fields['login']) || isset($fields['mail'])) {
-            $checkSql = "SELECT COUNT(*) as count FROM Users__users WHERE (login = :login OR mail = :mail) AND id != :userId";
+        // Liste blanche des colonnes modifiables
+        $allowedColumns = ['firstname', 'lastname', 'login', 'password', 'mail', 'status', 'perm', 'default_compagny'];
+
+        // Filtrer les champs pour ne garder que ceux autorisés
+        $filteredFields = [];
+        foreach ($fields as $field => $value) {
+            if (in_array($field, $allowedColumns, true)) {
+                $filteredFields[$field] = $value;
+            }
+        }
+
+        if (empty($filteredFields)) {
+            return false;
+        }
+
+        // Si le mot de passe est mis à jour, le hacher proprement
+        if (isset($filteredFields['password']) && !empty($filteredFields['password'])) {
+            $filteredFields['password'] = password_hash($filteredFields['password'], PASSWORD_BCRYPT);
+        }
+
+        // Vérification de la mise à jour des champs sensibles (login / mail)
+        if (isset($filteredFields['login']) || isset($filteredFields['mail'])) {
+            $checkSql = "SELECT COUNT(*) as count FROM Users__users WHERE (login = :login OR mail = :mail) AND Id_users != :userId";
             $checkParams = [
-                ':login' => [$fields['login'], PDO::PARAM_STR],
-                ':mail' => [$fields['mail'], PDO::PARAM_STR],
+                ':login' => [$filteredFields['login'] ?? '', PDO::PARAM_STR],
+                ':mail' => [$filteredFields['mail'] ?? '', PDO::PARAM_STR],
                 ':userId' => [$userId, PDO::PARAM_INT]
             ];
-            $existingUser = DatabaseConnection::executeQuery($checkSql, $checkParams);
-            if ($existingUser['count'] > 0) {
-                echo "Le login ou l'email existe déjà pour un autre utilisateur.";
+            $existingUser = DatabaseConnection::executeQuery($checkSql, $checkParams, 'fetch');
+            if ($existingUser && ($existingUser['count'] ?? 0) > 0) {
+                error_log("Le login ou l'email existe déjà pour un autre utilisateur.");
                 return false;
             }
         }
@@ -375,18 +402,18 @@ LIMIT 1;
         $setClause = [];
         $params = [':userId' => [$userId, PDO::PARAM_INT]];
 
-        foreach ($fields as $field => $value) {
-            $setClause[] = "$field = :$field";
-            $params[":$field"] = [$value, PDO::PARAM_STR];
+        foreach ($filteredFields as $field => $value) {
+            $setClause[] = "`$field` = :$field";
+            $params[":$field"] = [$value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR];
         }
 
-        $sql = "UPDATE Users__users SET " . implode(', ', $setClause) . ", date_last_modified = NOW() WHERE id = :userId";
+        $sql = "UPDATE Users__users SET " . implode(', ', $setClause) . ", date_last_modified = NOW() WHERE Id_users = :userId";
 
         try {
             DatabaseConnection::executeQuery($sql, $params);
             return true;
         } catch (PDOException $e) {
-            echo "Erreur lors de la mise à jour de l'utilisateur : " . $e->getMessage();
+            error_log("Erreur lors de la mise à jour de l'utilisateur : " . $e->getMessage());
             return false;
         }
     }
@@ -401,7 +428,15 @@ LIMIT 1;
         session_destroy();
 
         // Supprimer les cookies d'authentification
-        setcookie("auth_token", "", time() - 3600, "/");
+        $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443);
+        setcookie("auth_token", "", [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => $isSecure,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
     }
     public static function getModuleUser($userId = 0): array
     {

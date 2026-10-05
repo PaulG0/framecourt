@@ -107,7 +107,13 @@ if ($isAjaxRequest) {
             $moduleName = $pageInfo['moduleName'];
         } else {
 
-            $bodyClass = isset($_COOKIE['PageActive']) ? $_COOKIE['PageActive'] : $pageInfo['page_class'];
+            $rawPageActive = $_COOKIE['PageActive'] ?? '';
+            // Validation stricte du nom de classe pour empêcher l'injection XSS via Cookie
+            if (!empty($rawPageActive) && preg_match('/^[A-Za-z0-9_]+$/', $rawPageActive)) {
+                $bodyClass = $rawPageActive;
+            } else {
+                $bodyClass = $pageInfo['page_class'];
+            }
 
             $moduleUser = ConfigUser::getModuleUser();
             foreach ($moduleUser as $module) {
@@ -127,7 +133,6 @@ if ($isAjaxRequest) {
             <meta charset='UTF-8'>
             <meta name='viewport' content='width=device-width, initial-scale=1.0'>
             <link rel="preload" href="public/style/style.css" as="style" onload="this.rel='stylesheet'">
-            <script src="node_modules/flowbite/dist/flowbite.min.js"></script>
             <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js" integrity="sha512-8LENNbXmzI/Gbj+OwXmqR6V4QaUAw0/porPzy1+dQoJqC0JPHedWoe0DDOTL2uHA5XXJyIsPtiMHH86pVlay6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
             <link rel="stylesheet" href="vendor/fortawesome/font-awesome/css/all.min.css">
@@ -207,7 +212,7 @@ if ($isAjaxRequest) {
                             <!-- Menu latéral fixé à gauche -->
                             <aside class="fixed inset-y-0 left-0 w-64 bg-gray-200 text-gray-800 p-6 h-screen shadow-lg">
                                 <h2 class="text-3xl margin-bottom font-semibold mt-8">
-                                    <?php echo $_SESSION['firstname'] . ' ' . $_SESSION['lastname']; ?>
+                                    <?php echo htmlspecialchars(($_SESSION['firstname'] ?? '') . ' ' . ($_SESSION['lastname'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
                                 </h2>
                                 <button class="btn circle medium" data-popover-target="popover-default" onclick="Logout()">
                                     <i class="fa-sharp fa-solid fa-right-from-bracket"></i>

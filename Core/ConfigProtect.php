@@ -91,14 +91,22 @@ class ConfigProtect
      */
     public static function encryptData($data)
     {
+        if (!isset(self::$encryptionKey)) {
+            self::init();
+        }
+
         $ivLength = openssl_cipher_iv_length(self::$encryptionMethod);
-        $iv = openssl_random_pseudo_bytes($ivLength);
-        $encrypted = openssl_encrypt(serialize($data), self::$encryptionMethod, self::$encryptionKey, 0, $iv);
-        return base64_encode($encrypted . '::' . $iv);
+        $iv = random_bytes($ivLength);
+        $payloadJson = json_encode($data);
+        $encrypted = openssl_encrypt($payloadJson, self::$encryptionMethod, self::$encryptionKey, 0, $iv);
+        
+        // Calcul du HMAC d'intégrité
+        $mac = hash_hmac('sha256', $encrypted . $iv, self::$encryptionKey);
+        return base64_encode($encrypted . '::' . base64_encode($iv) . '::' . $mac);
     }
 
     /**
-     * Déchiffre une donnée chiffrée avec AES-256-CBC.
+     * Déchiffre une donnée chiffrée avec AES-256-CBC et vérification HMAC.
      *
      * @param string $encryptedData Donnée chiffrée en base64.
      * @return mixed Donnée déchiffrée.
@@ -122,13 +130,20 @@ class ConfigProtect
             throw new \Exception("Impossible de décoder la donnée Base64.");
         }
 
-        // ✅ Découpe en deux parties : contenu chiffré et IV
-        $parts = explode('::', $decoded, 2);
-        if (count($parts) !== 2) {
-            throw new \Exception("Format de donnée chiffrée invalide (séparateur manquant).");
+        // ✅ Découpe en trois parties : contenu chiffré, IV et MAC (ou 2 parties pour rétro-compatibilité)
+        $parts = explode('::', $decoded);
+        if (count($parts) === 3) {
+            [$encrypted, $encodedIv, $mac] = $parts;
+            $iv = base64_decode($encodedIv);
+            $expectedMac = hash_hmac('sha256', $encrypted . $iv, self::$encryptionKey);
+            if (!hash_equals($expectedMac, $mac)) {
+                throw new \Exception("Intégrité compromise : signature HMAC invalide.");
+            }
+        } elseif (count($parts) === 2) {
+            [$encrypted, $iv] = $parts;
+        } else {
+            throw new \Exception("Format de donnée chiffrée invalide.");
         }
-
-        [$encrypted, $iv] = $parts;
 
         // ✅ Vérifie la longueur du vecteur d’initialisation (IV)
         if (strlen($iv) !== openssl_cipher_iv_length(self::$encryptionMethod)) {
@@ -148,13 +163,13 @@ class ConfigProtect
             throw new \Exception("Échec du déchiffrement. Clé incorrecte ou données corrompues.");
         }
 
-        // ✅ Désérialise proprement
-        $data = @unserialize($decrypted);
-        if ($data === false && $decrypted !== 'b:0;') {
-            throw new \Exception("Erreur lors de la désérialisation des données.");
+        // ✅ Décodage JSON sécurisé (au lieu de unserialize)
+        $jsonData = json_decode($decrypted, true);
+        if (json_last_error() === JSON_ERROR_NONE) {
+            return $jsonData;
         }
 
-        return $data;
+        return $decrypted;
     }
 
 

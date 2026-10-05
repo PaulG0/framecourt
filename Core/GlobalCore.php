@@ -16,7 +16,7 @@ class GlobalCore
     private static $autoloaderDirectories = [];
     // Tableau pour stocker les variables d'environnement à définir en tant que cookies
     private static $envCookies = ['SITE_TITLE', 'API_URL', 'APP_NAME', 'AJAX_URL', 'DOWNLOAD_URL'];
-    public static $ignoredLibraries = ["tailwindcss", "postcss-scss"];
+    public static $ignoredLibraries = ["tailwindcss", "postcss-scss", "saas", "autoprefixer", "postcss", "sass"];
     /**
      * Configure l'autoloading PSR-4 avec priorités et ajout automatique des dossiers.
      *
@@ -602,61 +602,90 @@ class GlobalCore
                 throw new Exception('Le dossier node_modules n\'existe pas.');
             }
 
+            // Définition explicite des fichiers de distribution pour les librairies connues
+            $knownLibraries = [
+                'boxicons' => [
+                    'css' => ['css/boxicons.min.css'],
+                    'js' => ['dist/boxicons.js']
+                ],
+                'apexcharts' => [
+                    'css' => ['dist/apexcharts.css'],
+                    'js' => ['dist/apexcharts.min.js']
+                ],
+                'crypto-js' => [
+                    'js' => ['crypto-js.js']
+                ],
+                'flowbite' => [
+                    'css' => ['dist/flowbite.min.css'],
+                    'js' => ['dist/flowbite.min.js']
+                ]
+            ];
+
             $output = '';
 
             // Parcourir les dépendances pour importer les fichiers correspondants
             foreach ($dependencies as $library => $version) {
                 // Vérifier si la bibliothèque fait partie de la liste à ignorer
                 if (in_array($library, self::$ignoredLibraries)) {
-                    continue; // Passer à la bibliothèque suivante si elle est ignorée
+                    continue;
                 }
 
                 $libraryPath = $fullPath . '/' . $library;
-
-                // Cherche des fichiers .min.js ou .js dans la bibliothèque
-                $jsFiles = glob($libraryPath . '/**/*.min.js') ?: glob($libraryPath . '/**/*.js');
-                $cssFiles = glob($libraryPath . '/**/*.min.css') ?: glob($libraryPath . '/**/*.css');
-
-                // Si des fichiers JS sont trouvés, ajouter les balises <script>
-                foreach ($jsFiles as $jsFile) {
-                    $relativePath = str_replace(BASE_DIR, '', $jsFile);
-                    $output .= '<script type="text/javascript" src="' . $relativePath . '"></script>' . PHP_EOL;
+                if (!is_dir($libraryPath)) {
+                    continue;
                 }
 
-                // Si des fichiers CSS sont trouvés, ajouter les balises <link>
-                foreach ($cssFiles as $cssFile) {
-                    $relativePath = str_replace(BASE_DIR, '', $cssFile);
-                    $output .= '<link rel="stylesheet" href="' . $relativePath . '">' . PHP_EOL;
-                }
-
-                // Gérer les exceptions pour les bibliothèques sans fichiers minifiés comme crypto-js
-                if (empty($jsFiles) && $library === 'crypto-js') {
-                    $cryptoJsPath = $libraryPath . '/crypto-js.js';
-                    if (file_exists($cryptoJsPath)) {
-                        $relativePath = str_replace(BASE_DIR, '', $cryptoJsPath);
-                        $output .= '<script type="text/javascript" src="' . $relativePath . '"></script>' . PHP_EOL;
-                    } else {
-                        $output .= 'Aucun fichier JS trouvé pour crypto-js.' . PHP_EOL;
+                if (isset($knownLibraries[$library])) {
+                    if (isset($knownLibraries[$library]['css'])) {
+                        foreach ($knownLibraries[$library]['css'] as $cssRel) {
+                            $cssFilePath = $libraryPath . '/' . $cssRel;
+                            if (file_exists($cssFilePath)) {
+                                $rel = ltrim(str_replace('\\', '/', str_replace(BASE_DIR, '', $cssFilePath)), '/');
+                                $output .= '<link rel="stylesheet" href="' . htmlspecialchars($rel, ENT_QUOTES, 'UTF-8') . '">' . PHP_EOL;
+                            }
+                        }
                     }
-                }
+                    if (isset($knownLibraries[$library]['js'])) {
+                        foreach ($knownLibraries[$library]['js'] as $jsRel) {
+                            $jsFilePath = $libraryPath . '/' . $jsRel;
+                            if (file_exists($jsFilePath)) {
+                                $rel = ltrim(str_replace('\\', '/', str_replace(BASE_DIR, '', $jsFilePath)), '/');
+                                $output .= '<script type="text/javascript" src="' . htmlspecialchars($rel, ENT_QUOTES, 'UTF-8') . '"></script>' . PHP_EOL;
+                            }
+                        }
+                    }
+                } else {
+                    // Recherche sécurisée de bundles dans dist/ ou à la racine
+                    $jsCandidates = glob($libraryPath . '/dist/*.min.js') ?: glob($libraryPath . '/*.min.js');
+                    if (empty($jsCandidates)) {
+                        $jsCandidates = glob($libraryPath . '/dist/' . $library . '.js') ?: glob($libraryPath . '/' . $library . '.js');
+                    }
+                    $cssCandidates = glob($libraryPath . '/dist/*.min.css') ?: glob($libraryPath . '/dist/*.css') ?: glob($libraryPath . '/css/*.min.css');
 
-                // Gérer Tailwind CSS si pas de fichier minifié trouvé
-                if (empty($cssFiles) && $library === 'tailwindcss') {
-                    $tailwindCssPath = $libraryPath . '/dist/tailwind.css'; // Chemin à ajuster si nécessaire
-                    if (file_exists($tailwindCssPath)) {
-                        $relativePath = str_replace(BASE_DIR, '', $tailwindCssPath);
-                        $output .= '<link rel="stylesheet" href="' . $relativePath . '">' . PHP_EOL;
-                    } else {
-                        $output .= 'Aucun fichier CSS trouvé pour tailwindcss.' . PHP_EOL;
+                    if (!empty($jsCandidates)) {
+                        foreach ($jsCandidates as $jsFile) {
+                            // Ignorer les modules ESM / build spécifiques
+                            if (preg_match('/(\.esm|\.module|\.phoenix|\.turbo)\.js$/i', $jsFile)) {
+                                continue;
+                            }
+                            $rel = ltrim(str_replace('\\', '/', str_replace(BASE_DIR, '', $jsFile)), '/');
+                            $output .= '<script type="text/javascript" src="' . htmlspecialchars($rel, ENT_QUOTES, 'UTF-8') . '"></script>' . PHP_EOL;
+                        }
+                    }
+
+                    if (!empty($cssCandidates)) {
+                        foreach ($cssCandidates as $cssFile) {
+                            $rel = ltrim(str_replace('\\', '/', str_replace(BASE_DIR, '', $cssFile)), '/');
+                            $output .= '<link rel="stylesheet" href="' . htmlspecialchars($rel, ENT_QUOTES, 'UTF-8') . '">' . PHP_EOL;
+                        }
                     }
                 }
             }
 
             return $output;
         } catch (Exception $e) {
-            // Gérer les erreurs de manière centralisée
             error_log($e->getMessage());
-            return 'Erreur lors de l\'import des bibliothèques : ' . $e->getMessage();
+            return '<!-- Erreur import node_modules: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . ' -->' . PHP_EOL;
         }
     }
 }

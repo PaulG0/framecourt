@@ -96,7 +96,13 @@ class ConfigDownload
         }
 
         // Vérification signature
-        $secret = $_ENV['PROTECT_KEY'] ?? 'default_secret_key';
+        ConfigProtect::boot();
+        $secret = ConfigProtect::getEncryptionKey();
+        if (empty($secret)) {
+            error_log("Clé secrète de signature introuvable.");
+            return null;
+        }
+
         $expectedSig = hash_hmac('sha256', json_encode([
             'key' => $data['key'],
             'ts'  => $data['ts'],
@@ -255,7 +261,8 @@ class ConfigDownload
         ];
 
         // Signature HMAC pour éviter la falsification
-        $secret = $_ENV['PROTECT_KEY'] ?? 'default_secret_key';
+        ConfigProtect::boot();
+        $secret = ConfigProtect::getEncryptionKey();
         $payload['sig'] = hash_hmac('sha256', json_encode($payload), $secret);
 
         // Encodage final
