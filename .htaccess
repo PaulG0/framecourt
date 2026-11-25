@@ -10,7 +10,7 @@ RewriteRule (^|/)\. - [F,L]
 </FilesMatch>
 
 # 3. Bloquer l'accès direct aux répertoires strictement internes
-RewriteRule ^(Core|Data|database|cache|scripts)/ - [F,L]
+RewriteRule ^(Core|Data|database|cache|scripts|docker|bin|Test)/ - [F,L]
 
 # 4. Interdire l'appel direct aux fichiers PHP internes (seul index.php est le point d'entrée public)
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^/]+/)*[^/]+\.php [NC]

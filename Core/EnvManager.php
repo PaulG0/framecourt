@@ -61,7 +61,17 @@ class EnvManager
             }
 
             $this->envData[$name] = $value;
-            if (!array_key_exists($name, $_SERVER) && !array_key_exists($name, $_ENV)) {
+            $existing = getenv($name);
+            if ($existing !== false) {
+                $_ENV[$name] = $existing;
+                $_SERVER[$name] = $existing;
+            } elseif (array_key_exists($name, $_SERVER)) {
+                $_ENV[$name] = $_SERVER[$name];
+                putenv(sprintf('%s=%s', $name, $_SERVER[$name]));
+            } elseif (array_key_exists($name, $_ENV)) {
+                $_SERVER[$name] = $_ENV[$name];
+                putenv(sprintf('%s=%s', $name, $_ENV[$name]));
+            } else {
                 putenv(sprintf('%s=%s', $name, $value));
                 $_ENV[$name] = $value;
                 $_SERVER[$name] = $value;

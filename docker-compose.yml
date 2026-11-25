@@ -1,0 +1,114 @@
+services:
+  # -------------------------------------------------------------
+  # Serveur Web Apache + PHP 8.3 avec msmtp & SSL
+  # -------------------------------------------------------------
+  web:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    container_name: framecourt-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_NAME=framecourt
+      - DB_USER=admin
+      - DB_PASS=admin
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      framecourt-net:
+        aliases:
+          - framecourt.dev.local
+
+  # -------------------------------------------------------------
+  # Base de données MySQL 8.0 (initialisation auto avec dev.sql)
+  # -------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: framecourt-db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: framecourt
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+    volumes:
+      - framecourt_db_data:/var/lib/mysql
+      - ./database/dev.sql:/docker-entrypoint-initdb.d/01-dev.sql:ro
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uadmin", "-padmin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - framecourt-net
+
+  # -------------------------------------------------------------
+  # Serveur DNS local (Dnsmasq) pour framecourt.dev.local
+  # -------------------------------------------------------------
+  dns:
+    image: 4km3/dnsmasq:latest
+    container_name: framecourt-dns
+    restart: unless-stopped
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./docker/dns/dnsmasq.conf:/etc/dnsmasq.conf:ro
+    cap_add:
+      - NET_ADMIN
+    networks:
+      - framecourt-net
+
+  # -------------------------------------------------------------
+  # Service de Mail & Boîte de réception de test (Mailpit)
+  # -------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: framecourt-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # Interface Web Mailpit (visualisation des emails)
+      - "1025:1025"   # Serveur SMTP pour les envois PHP
+    networks:
+      - framecourt-net
+
+  # -------------------------------------------------------------
+  # phpMyAdmin pour l'administration visuelle de la base de données
+  # -------------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: framecourt-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"     # Interface phpMyAdmin
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: admin
+      PMA_PASSWORD: admin
+    depends_on:
+      - db
+    networks:
+      - framecourt-net
+
+networks:
+  framecourt-net:
+    name: framecourt-net
+    driver: bridge
+
+volumes:
+  framecourt_db_data:
+    name: framecourt_db_data
