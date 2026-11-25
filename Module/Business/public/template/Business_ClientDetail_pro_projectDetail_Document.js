@@ -20,22 +20,27 @@ export class Business_ClientDetail_pro_projectDetail_Document {
     getHtml() {
         return `
       <div class="drive-documents space-y-4">
-        <div class="flex justify-between items-center">
-          <div class="flex gap-2">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div class="flex flex-wrap gap-2">
             <button class="btn btn-sm back-folder hidden"><i class="fa-solid fa-arrow-left"></i> Retour</button>
             <button class="btn btn-sm add-folder"><i class="fa-solid fa-folder-plus"></i> Nouveau dossier</button>
             <button class="btn btn-sm add-file"><i class="fa-solid fa-upload"></i> Ajouter un fichier</button>
           </div>
+          <div class="relative w-full sm:w-64">
+            <input type="text" id="doc-search-input" class="w-full border border-gray-300 rounded-md pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Rechercher un dossier ou fichier...">
+            <i class="fa-solid fa-magnifying-glass text-gray-400 absolute left-2.5 top-2.5 text-xs"></i>
+          </div>
         </div>
 
-        <div class="folder-path text-sm text-gray-500 mb-2"></div>
+        <div class="folder-path text-sm text-gray-600 mb-2 flex flex-wrap items-center gap-1"></div>
 
         <!-- Zone drag & drop -->
-        <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400">
-          Glissez vos fichiers ici ou cliquez sur “Ajouter un fichier”
+        <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-lg p-5 text-center text-gray-500 cursor-pointer hover:border-blue-400 transition">
+          <i class="fa-solid fa-cloud-arrow-up text-xl mb-1 text-blue-500"></i>
+          <div>Glissez vos fichiers ici ou cliquez sur « Ajouter un fichier » <span class="text-xs text-gray-400">(PDF, images, DOCX, XLSX, CSV, TXT, ZIP — max 25 Mo)</span></div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4" id="folder-list">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-4" id="folder-list">
           <!-- Dossiers et fichiers ici -->
         </div>
       </div>`;
@@ -90,6 +95,34 @@ this.container.on("click", ".add-folder", function () {
         this.container.on("click", ".back-folder", function () {
             self.folderStack.pop();
             self.loadData();
+        });
+
+        // Fil d'Ariane cliquable
+        this.container.on("click", ".breadcrumb-item", function () {
+            const level = parseInt($(this).attr("data-level"), 10);
+            if (level < 0) {
+                self.folderStack = [];
+            } else {
+                self.folderStack = self.folderStack.slice(0, level + 1);
+            }
+            self.loadData();
+        });
+
+        // Filtrage instantané
+        this.container.on("input", "#doc-search-input", function () {
+            const q = $(this).val().trim().toLowerCase();
+            self.container.find("#folder-list .file-item").each(function () {
+                const name = ($(this).attr("data-search-name") || "").toLowerCase();
+                $(this).toggle(!q || name.includes(q));
+            });
+        });
+
+        // Visualisation fichier
+        this.container.on("click", ".file-preview", function (e) {
+            e.stopPropagation();
+            const fileKey = $(this).attr("data-key");
+            const fileName = $(this).attr("data-name");
+            self.previewFile(fileKey, fileName);
         });
 
         // Téléchargement fichier
@@ -152,36 +185,36 @@ this.container.on("click", ".add-folder", function () {
         const currentFolderId =
             this.folderStack.length ? this.folderStack[this.folderStack.length - 1].id : 0;
 
-        const pathHtml = this.folderStack.map(f => f.name).join(" / ") || "Racine";
-        this.container.find(".folder-path").html(`<strong>Emplacement :</strong> ${pathHtml}`);
+        let breadcrumb = `<button type="button" class="breadcrumb-item text-blue-600 hover:underline font-medium" data-level="-1">Racine</button>`;
+        this.folderStack.forEach((f, idx) => {
+            breadcrumb += ` <span class="text-gray-400">/</span> <button type="button" class="breadcrumb-item text-blue-600 hover:underline font-medium" data-level="${idx}">${this.escapeHtml(f.name)}</button>`;
+        });
+        this.container.find(".folder-path").html(`<strong>Emplacement :</strong> ${breadcrumb}`);
         this.container.find(".back-folder").toggleClass("hidden", this.folderStack.length === 0);
        
-        const container = $("#folder-list");
+        const container = this.container.find("#folder-list");
         container.empty();
 
         this.getProjectFolderList(currentFolderId, function (folders) {
-            folders.forEach(folder => {
+            (folders || []).forEach(folder => {
                 
 container.append(`
-  <div class="file-item p-4 border rounded-lg bg-white  shadow hover:shadow-md transition folder-item"
-       data-id="${folder.Id_Business__project_folder}" data-name="${folder.name}">
+  <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition cursor-pointer folder-item"
+       data-id="${folder.Id_Business__project_folder}" data-name="${self.escapeHtml(folder.name)}" data-search-name="${self.escapeHtml(folder.name)}">
     
     <div class="flex justify-between items-center">
-      <div class="text-yellow-600"><i class="fa-solid fa-folder fa-2x"></i></div>
+      <div class="text-yellow-500"><i class="fa-solid fa-folder fa-2x"></i></div>
       <div class="flex gap-2">
-        <button class="folder-delete text-red-500" data-idFolder="${folder.Id_Business__project_folder}" title="Supprimer">
+        <button class="folder-delete text-red-500 hover:text-red-700" data-idFolder="${folder.Id_Business__project_folder}" title="Supprimer">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
     </div>
 
-    <div class="mt-2 text-gray-700 font-semibold text-sm truncate">${folder.name}</div>
-    <div class="text-xs text-gray-3400">${folder.description || "Sans description"}</div>
+    <div class="mt-2 text-gray-700 font-semibold text-sm truncate" title="${self.escapeHtml(folder.name)}">${self.escapeHtml(folder.name)}</div>
+    <div class="text-xs text-gray-400 truncate">${self.escapeHtml(folder.description || "Sans description")}</div>
   </div>
 `);
-
-
-
             });
 
             // Charger les fichiers du dossier
@@ -197,27 +230,31 @@ container.append(`
     // AFFICHAGE DES FICHIERS
     // =========================
     displayFiles(files) {
-        const container = $("#folder-list");
+        const container = this.container.find("#folder-list");
 
         if (!files || files.length === 0) return;
 
         files.forEach(file => {
             const icon = this.getFileIcon(file.name);
+            const safeName = this.escapeHtml(file.name);
             container.append(`
-        <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition">
+        <div class="file-item p-4 border rounded-lg bg-white shadow hover:shadow-md transition" data-search-name="${safeName}">
           <div class="flex justify-between items-center">
-            <div class="text-blue-600">${icon}</div>
+            <div class="text-blue-600 cursor-pointer file-preview" data-key="${file.file_key}" data-name="${safeName}" title="Visualiser">${icon}</div>
             <div class="flex gap-2">
-              <button class="file-download text-green-600" data-key="${file.file_key}" title="Télécharger">
+              <button class="file-preview text-blue-600 hover:text-blue-800" data-key="${file.file_key}" data-name="${safeName}" title="Visualiser">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+              <button class="file-download text-green-600 hover:text-green-800" data-key="${file.file_key}" title="Télécharger">
                 <i class="fa-solid fa-download"></i>
               </button>
-              <button class="file-delete text-red-500" data-idFile="${file.Id_Business__project_file}" title="Supprimer">
+              <button class="file-delete text-red-500 hover:text-red-700" data-idFile="${file.Id_Business__project_file}" title="Supprimer">
                 <i class="fa-solid fa-trash"></i>
               </button>
             </div>
           </div>
-          <div class="mt-2 font-semibold text-sm truncate">${file.name}</div>
-          <div class="text-xs text-gray-500">${file.date_creation}</div>
+          <div class="mt-2 font-semibold text-sm truncate cursor-pointer file-preview" data-key="${file.file_key}" data-name="${safeName}" title="${safeName}">${safeName}</div>
+          <div class="text-xs text-gray-500">${file.date_creation || ""}</div>
         </div>
       `);
         });
@@ -271,8 +308,10 @@ container.append(`
             "uploadProjectFiles",
             formData,
             (err, data) => {
-                if (err) {
-                    new Module_popup_error("Erreur", "Échec de l’upload.");
+                if (err || (data && data.success === false)) {
+                    const msg = (data && data.message) || "Échec de l’upload.";
+                    const errPopup = new Module_popup_error("Erreur d'upload", msg);
+                    errPopup.show();
                 } else {
                     self.loadData();
                 }
@@ -464,6 +503,111 @@ validAddFolder($formData) {
 
     windowRemove.show();
 }
+
+    escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src}"]`)) {
+                resolve();
+                return;
+            }
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+    }
+
+    previewFile(fileKey, fileName) {
+        this.getDownloadSecureLink(fileKey, (secureUrl) => {
+            const ext = (fileName.split(".").pop() || "").toLowerCase();
+            const inlineUrl = secureUrl + (secureUrl.includes("?") ? "&" : "?") + "inline=1";
+            const containerId = "doc-preview-" + Date.now();
+            const contentHtml = `<div id="${containerId}" style="width:100%;height:72vh;overflow:auto;display:flex;align-items:center;justify-content:center;" class="text-gray-500 text-sm">
+                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Chargement de l'aperçu...
+            </div>`;
+
+            const popup = new Module_popup(`Aperçu : ${this.escapeHtml(fileName)}`, contentHtml);
+            popup.width("width12");
+            popup.addFooterButtons([
+                {
+                    label: "Télécharger",
+                    classes: ["btn", "success"],
+                    onClick: () => window.open(secureUrl, "_blank"),
+                },
+                {
+                    label: "Fermer",
+                    classes: ["btn", "cancel"],
+                    onClick: () => popup.remove(),
+                },
+            ]);
+            popup.show();
+
+            const $target = $(`#${containerId}`);
+
+            if (ext === "pdf") {
+                $target.html(`<iframe src="${inlineUrl}" style="width:100%;height:100%;border:none;border-radius:0.375rem;"></iframe>`);
+            } else if (["png", "jpg", "jpeg", "gif", "webp"].includes(ext)) {
+                $target.html(`<img src="${inlineUrl}" alt="${this.escapeHtml(fileName)}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:0.375rem;box-shadow:0 2px 8px rgba(0,0,0,0.15);">`);
+            } else if (["txt", "csv"].includes(ext)) {
+                fetch(inlineUrl)
+                    .then((r) => r.text())
+                    .then((text) => {
+                        if (ext === "csv") {
+                            const rows = text.split(/\r?\n/).filter(Boolean).slice(0, 200);
+                            const tableHtml = rows
+                                .map((row, idx) => {
+                                    const cells = row.split(/[;,]/).map((c) => `<${idx === 0 ? "th" : "td"} class="border px-2 py-1 text-left text-xs">${this.escapeHtml(c)}</${idx === 0 ? "th" : "td"}>`).join("");
+                                    return `<tr class="${idx === 0 ? "bg-gray-100 font-semibold" : ""}">${cells}</tr>`;
+                                })
+                                .join("");
+                            $target.html(`<div style="width:100%;height:100%;overflow:auto;"><table class="w-full border-collapse border">${tableHtml}</table></div>`);
+                        } else {
+                            $target.html(`<pre style="width:100%;height:100%;overflow:auto;" class="bg-gray-50 p-4 rounded text-xs text-gray-800 whitespace-pre-wrap">${this.escapeHtml(text)}</pre>`);
+                        }
+                    })
+                    .catch(() => $target.html(`<p class="text-red-500">Impossible de lire le fichier.</p>`));
+            } else if (ext === "docx") {
+                this.loadScriptOnce("/public/vendor/mammoth.browser.min.js")
+                    .then(() => fetch(inlineUrl))
+                    .then((r) => r.arrayBuffer())
+                    .then((buf) => window.mammoth.convertToHtml({ arrayBuffer: buf }))
+                    .then((res) => {
+                        $target.html(`<div style="width:100%;height:100%;overflow:auto;" class="bg-white p-6 rounded border prose max-w-none text-gray-800">${res.value || "<em>Document vide</em>"}</div>`);
+                    })
+                    .catch(() => {
+                        $target.html(`<p class="text-gray-600">Aperçu DOCX indisponible. Utilisez le bouton <strong>Télécharger</strong> ci-dessous.</p>`);
+                    });
+            } else if (["xlsx", "xls"].includes(ext)) {
+                this.loadScriptOnce("/public/vendor/xlsx.full.min.js")
+                    .then(() => fetch(inlineUrl))
+                    .then((r) => r.arrayBuffer())
+                    .then((buf) => {
+                        const wb = window.XLSX.read(buf, { type: "array" });
+                        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                        const html = window.XLSX.utils.sheet_to_html(firstSheet);
+                        $target.html(`<div style="width:100%;height:100%;overflow:auto;" class="bg-white p-4 rounded border text-xs">${html}</div>`);
+                    })
+                    .catch(() => {
+                        $target.html(`<p class="text-gray-600">Aperçu Excel indisponible. Utilisez le bouton <strong>Télécharger</strong> ci-dessous.</p>`);
+                    });
+            } else {
+                $target.html(`<div class="text-center space-y-2">
+                    <p class="text-gray-600">L'aperçu direct n'est pas disponible pour les fichiers <strong>.${this.escapeHtml(ext)}</strong>.</p>
+                    <p class="text-xs text-gray-400">Cliquez sur « Télécharger » ci-dessous pour ouvrir le fichier.</p>
+                </div>`);
+            }
+        });
+    }
 
 }
 

@@ -75,37 +75,37 @@ class ConfigUser
     {
         // Requête SQL pour récupérer les informations utilisateur
         $sql = "SELECT u.Id_users,
-       u.firstname,
-       u.lastname,
-       u.token,
-       u.mail,
-       u.password,
-       u.perm,
-       u.mail,
-       COALESCE(
-           -- Vérifie si l'utilisateur a défini un default_compagny et est lié directement à la compagnie
-           CASE WHEN EXISTS (
-               SELECT 1
-               FROM Users__work uw
-               WHERE uw.Id_users = u.Id_users
-                 AND uw.Id_compagny = u.default_compagny
-           ) THEN u.default_compagny
-           -- Sinon, on vérifie si un groupe de l'utilisateur a un default_compagny et est lié à la compagnie
-           ELSE (
-               SELECT g.default_compagny
-               FROM Users__userMember um
-               JOIN Users__user_groupe g ON g.Id_user_groupe = um.Id_user_groupe
-               JOIN Users__compagnyUserGroup cug ON cug.Id_user_groupe = g.Id_user_groupe
-               WHERE um.Id_users = u.Id_users
-                 AND g.default_compagny IS NOT NULL
-                 AND cug.Id_compagny = g.default_compagny
-               LIMIT 1
-           )
-           END, 0) AS default_compagny
-FROM Users__users u
-WHERE u.login = :login AND u.status = 1
-LIMIT 1;
-";
+                   u.firstname,
+                   u.lastname,
+                   u.token,
+                   u.mail,
+                   u.password,
+                   u.perm,
+                   u.mail,
+                   COALESCE(
+                       -- Vérifie si l'utilisateur a défini un default_compagny et est lié directement à la compagnie
+                       CASE WHEN EXISTS (
+                           SELECT 1
+                           FROM Users__work uw
+                           WHERE uw.Id_users = u.Id_users
+                             AND uw.Id_compagny = u.default_compagny
+                       ) THEN u.default_compagny
+                       -- Sinon, on vérifie si un groupe de l'utilisateur a un default_compagny et est lié à la compagnie
+                       ELSE (
+                           SELECT g.default_compagny
+                           FROM Users__userMember um
+                           JOIN Users__user_groupe g ON g.Id_user_groupe = um.Id_user_groupe
+                           JOIN Users__compagnyUserGroup cug ON cug.Id_user_groupe = g.Id_user_groupe
+                           WHERE um.Id_users = u.Id_users
+                             AND g.default_compagny IS NOT NULL
+                             AND cug.Id_compagny = g.default_compagny
+                           LIMIT 1
+                       )
+                       END, 0) AS default_compagny
+            FROM Users__users u
+            WHERE u.login = :login AND u.status = 1
+            LIMIT 1;
+            ";
         $params = [':login' => [$login, PDO::PARAM_STR]];
 
         // Exécution de la requête

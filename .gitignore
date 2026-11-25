@@ -27,3 +27,7 @@ yarn-error.log*
 /node_modules/*
 CHANGELOG.md
 CHANGELOG.md
+/database
+/database
+database/prod.sql
+/Data

@@ -27,10 +27,18 @@ export class Business_ClientDetail_pro {
                 <h1 class="text-2xl font-bold text-gray-800">Détails client : <span class="nameCustomers"><span> </h1>
                 <p class="text-sm text-gray-500">Date création: <span id="Creation_date"><span></p>
             </div>
-            <button 
-                class="text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 focus:ring-2 focus:ring-blue-300 px-4 py-2 rounded-md">
-                Modifier le client
-            </button>
+            <div class="flex items-center gap-2">
+                <button 
+                    id="syncWebClientBtn"
+                    class="text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-300 px-4 py-2 rounded-md">
+                    <i class="fa-solid fa-rotate mr-1"></i> Synchro web
+                </button>
+                <button 
+                    id="editClientDetailProBtn"
+                    class="text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 focus:ring-2 focus:ring-blue-300 px-4 py-2 rounded-md">
+                    Modifier le client
+                </button>
+            </div>
         </div>
         
         <div class="info-grid grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -66,23 +74,59 @@ export class Business_ClientDetail_pro {
   // Liaison des événements
   bindEvents() {
     let self = this;
+
+    $("#editClientDetailProBtn").on("click", function () {
+      if (!self.customerData) {
+        return;
+      }
+      let form = self.formEditCustomer(self.customerData);
+      let windowEdit = new Module_popup("Modifier le client", form);
+      windowEdit.width("width10");
+      windowEdit.addFooterButtons([
+        {
+          label: "Annuler",
+          classes: ["btn", "cancel"],
+          onClick: () => {
+            windowEdit.remove();
+          },
+        },
+        {
+          label: "Confirmer",
+          classes: ["btn", "success"],
+          onClick: () => {
+            if (self.submitEditCustomer($(".customer-formEdit"))) {
+              windowEdit.remove();
+            }
+          },
+        },
+      ]);
+      windowEdit.show();
+    });
+
+    $("#syncWebClientBtn").on("click", function () {
+      self.syncWebClient($(this));
+    });
+
     let myTabs = new Module_Tab($(".tabTest"));
-    //let tableAdresseCustomer = tableAdresseCustomer();
+    this.addressTab = new Business_ClientDetail_pro_Address(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
+    this.memberTab = new Business_ClientDetail_pro_MemberList(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
+    this.projectTab = new Business_ClientDetail_pro_project(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
+
     myTabs.addTabClass(
       "AdressCustomer",
       '<i class="fa-solid fa-map"></i>&nbsp;Adresse ',
-      new Business_ClientDetail_pro_Address(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro)
+      this.addressTab
     );
     myTabs.addTabClass(
       "ContactList",
       ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre',
-      new Business_ClientDetail_pro_MemberList(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro)
+      this.memberTab
     );    
-   myTabs.addTabClass(
-        "ProjectList",
-        ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
-        new Business_ClientDetail_pro_project(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro)
-      );
+    myTabs.addTabClass(
+      "ProjectList",
+      ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
+      this.projectTab
+    );
       
     myTabs.show();
   }
@@ -92,6 +136,10 @@ export class Business_ClientDetail_pro {
     // Implémenter la méthode pour charger des données
     let self = this;
     this.getDataCustomers_pro(this.id_customer, function (data) {
+      if (!data) {
+        return;
+      }
+      self.customerData = data;
       $(".nameCustomers").html(data.pro_name);
       $("#SiretNumber").html(data.siret);
       $("#SirenNumber").html(data.siren);
@@ -104,6 +152,211 @@ export class Business_ClientDetail_pro {
       $("#default_address").html(data.default_address);
       $("#default_additional_address").html(data.default_additional_address);
     });
+  }
+
+  formEditCustomer(data) {
+    const idCustomerPro = data.Id_Business__customers_pro ?? this.id_customer_pro ?? "";
+    const formHtml = `
+      <div>
+        <form id="customer-form" class="customer-formEdit">
+          <div id="content-form" class="content-form">
+            <input type="hidden" name="client_type_form" id="client_type_form" value="pro">
+            <input type="hidden" name="id_customer" id="id_customer" value="${idCustomerPro}">
+            <div class="space-y-4">
+              <div>
+                <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise:</label>
+                <input type="text" value="${data.pro_name ?? ""}" id="name" name="name" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nom de l'entreprise">
+              </div>
+              <div>
+                <label for="vat_number" class="block text-sm font-medium text-gray-700">Numéro de TVA:</label>
+                <input type="text" value="${data.vat_number ?? ""}" id="vat_number" name="vat_number" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro de TVA">
+              </div>
+              <div>
+                <label for="siret" class="block text-sm font-medium text-gray-700">Numéro SIRET:</label>
+                <input type="text" value="${data.siret ?? ""}" id="siret" name="siret" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIRET">
+              </div>
+              <div>
+                <label for="siren" class="block text-sm font-medium text-gray-700">Numéro SIREN:</label>
+                <input type="text" value="${data.siren ?? ""}" id="siren" name="siren" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIREN">
+              </div>
+              <div>
+                <label for="Id_Business__customers_pro_type" class="block text-sm font-medium text-gray-700">Type de client professionnel:</label>
+                <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full Id_Business__customers_pro_type p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    `;
+
+    const currentType = data.Id_Business__customers_pro_type;
+    this.ajax.get("Business", "CustomerProTypeList", {}, (error, types) => {
+      if (error || !Array.isArray(types)) {
+        return;
+      }
+      let optionsHtml = "";
+      types.forEach((organisationType) => {
+        if (organisationType.name !== undefined) {
+          const selected = currentType == organisationType.id ? "selected" : "";
+          optionsHtml += `<option ${selected} value="${organisationType.id}">${organisationType.name}</option>`;
+        }
+      });
+      $(".Id_Business__customers_pro_type").html(optionsHtml);
+    });
+
+    return formHtml;
+  }
+
+  submitEditCustomer($form) {
+    if (!$form.length) {
+      return false;
+    }
+
+    let isValid = true;
+    ["#name", "#vat_number", "#siret", "#siren", ".Id_Business__customers_pro_type"].forEach((selector) => {
+      const $field = $form.find(selector);
+      if (!$field.length || !Core_Form.validateNotEmpty($field)) {
+        isValid = false;
+      }
+    });
+
+    if (!isValid) {
+      const warningPopup = new Module_popup_error("Validation échouée", "Validation échouée. Corrigez les erreurs !");
+      warningPopup.show();
+      return false;
+    }
+
+    const formDataToJson = {};
+    $form.serializeArray().forEach(({ name, value }) => {
+      formDataToJson[name] = value;
+    });
+
+    this.ajax.post(
+      "Business",
+      "CustomerEditForm",
+      { dataToSave: JSON.stringify(formDataToJson) },
+      (error) => {
+        if (error) {
+          console.error("Erreur lors de la modification du client :", error);
+          return;
+        }
+        this.loadData();
+      }
+    );
+
+    return true;
+  }
+
+  syncWebClient($btn) {
+    if (!this.customerData) {
+      return;
+    }
+    const hasCode =
+      (this.customerData.siret && String(this.customerData.siret).trim() !== "") ||
+      (this.customerData.siren && String(this.customerData.siren).trim() !== "");
+    if (!hasCode) {
+      const errPopup = new Module_popup_error(
+        "SIRET / SIREN manquant",
+        "Veuillez d'abord renseigner un numéro SIRET ou SIREN via « Modifier le client »."
+      );
+      errPopup.show();
+      return;
+    }
+
+    const originalHtml = $btn.html();
+    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin mr-1"></i> Synchro...');
+
+    this.ajax.post(
+      "Business",
+      "syncWebCustomerPro",
+      {
+        id_customer: this.id_customer,
+        id_customer_pro: this.id_customer_pro || this.customerData.Id_Business__customers_pro || 0,
+      },
+      (error, data) => {
+        $btn.prop("disabled", false).html(originalHtml);
+        if (error || !data || !data.success) {
+          const msg = (data && data.message) || "Impossible de synchroniser les informations depuis l'annuaire officiel.";
+          const errPopup = new Module_popup_error("Erreur Synchro web", msg);
+          errPopup.show();
+          return;
+        }
+
+        this.loadData();
+        if (this.addressTab && typeof this.addressTab.loadData === "function") {
+          this.addressTab.loadData();
+        }
+        if (this.memberTab && typeof this.memberTab.loadData === "function") {
+          this.memberTab.loadData();
+        }
+        const summaryHtml = this.buildSyncSummaryHtml(data);
+        const summaryPopup = new Module_popup("Résultat de la synchronisation web", summaryHtml);
+        summaryPopup.width("width10");
+        summaryPopup.addFooterButtons([
+          {
+            label: "Fermer",
+            classes: ["btn", "success"],
+            onClick: () => {
+              summaryPopup.remove();
+            },
+          },
+        ]);
+        summaryPopup.show();
+      }
+    );
+  }
+
+  buildSyncSummaryHtml(data) {
+    const c = data.company || {};
+    const a = data.address;
+    const dirigeants = data.dirigeants || [];
+    const related = data.related_companies || [];
+
+    const dirigeantRows = dirigeants.length
+      ? dirigeants
+          .map((d) => {
+            if (d.type === "personne morale") {
+              return `<li class="py-1 border-b border-gray-100"><strong>${d.denomination}</strong> (Personne morale — SIREN ${d.siren || "-"}) ${d.qualite ? `— <em>${d.qualite}</em>` : ""}</li>`;
+            }
+            return `<li class="py-1 border-b border-gray-100"><strong>${d.firstname} ${d.lastname}</strong> ${d.qualite ? `— <em>${d.qualite}</em>` : ""} ${d.annee_de_naissance ? `(né en ${d.annee_de_naissance})` : ""}</li>`;
+          })
+          .join("")
+      : '<li class="text-gray-500">Aucun dirigeant public trouvé.</li>';
+
+    const relatedRows = related.length
+      ? related
+          .map((r) => {
+            const badge =
+              r.status === "created"
+                ? '<span class="px-2 py-0.5 text-xs rounded bg-green-100 text-green-800">Créée</span>'
+                : '<span class="px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700">Déjà existante</span>';
+            return `<li class="py-1.5 border-b border-gray-100 flex items-center justify-between gap-2">
+              <span><strong>${r.name}</strong> — SIREN ${r.siren}${r.city ? ` (${r.city})` : ""}</span>
+              ${badge}
+            </li>`;
+          })
+          .join("")
+      : '<li class="text-gray-500">Aucune autre entreprise associée trouvée.</li>';
+
+    return `
+      <div class="space-y-4 text-sm text-gray-700">
+        <div class="bg-gray-50 p-3 rounded-md">
+          <h3 class="font-semibold text-gray-800 mb-1">Entreprise mise à jour</h3>
+          <p><strong>Nom :</strong> ${c.name || "-"}</p>
+          <p><strong>SIREN :</strong> ${c.siren || "-"} | <strong>SIRET :</strong> ${c.siret || "-"}</p>
+          <p><strong>TVA :</strong> ${c.vat_number || "-"}</p>
+          ${a ? `<p><strong>Siège :</strong> ${a.address}, ${a.cp} ${a.city} (${a.country})</p>` : ""}
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-800 mb-1">Dirigeants identifiés (${dirigeants.length})</h3>
+          <ul class="pl-1">${dirigeantRows}</ul>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-800 mb-1">Arborescence — Autres entreprises des dirigeants (${related.length})</h3>
+          <ul class="pl-1">${relatedRows}</ul>
+        </div>
+      </div>
+    `;
   }
 
 

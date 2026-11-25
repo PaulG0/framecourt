@@ -84,10 +84,10 @@ WHERE clc.Id_compagny IN (
     $id = DatabaseConnection::getLastInsertId();
     $sql = "INSERT INTO `Business__customers_pro` (`name`, `vat_number`, `siret`, `siren`, `Id_Business__customers_pro_type`, `Id_Business__customers`) VALUES (:name, :vat_number, :siret, :siren, :Id_Business__customers_pro_type, :Id_Business__customers)";
     $params = [
-      ':name' => [$name, PDO::PARAM_INT],
-      ':vat_number' => [$vat_number, PDO::PARAM_INT],
-      ':siret' => [$siret, PDO::PARAM_INT],
-      ':siren' => [$siren, PDO::PARAM_INT],
+      ':name' => [$name, PDO::PARAM_STR],
+      ':vat_number' => [$vat_number, PDO::PARAM_STR],
+      ':siret' => [$siret, PDO::PARAM_STR],
+      ':siren' => [$siren, PDO::PARAM_STR],
       ':Id_Business__customers_pro_type' => [$Id_Business__customers_pro_type, PDO::PARAM_INT],
       ':Id_Business__customers' => [$id, PDO::PARAM_INT]
     ];
@@ -190,16 +190,71 @@ WHERE clc.Id_compagny IN (
             WHERE 
               Id_Business__customers_pro = :Id_Business__customers_pro";
     $params = [
-      ':name' => [$name, PDO::PARAM_INT],
-      ':vat_number' => [$vat_number, PDO::PARAM_INT],
-      ':siret' => [$siret, PDO::PARAM_INT],
-      ':siren' => [$siren, PDO::PARAM_INT],
+      ':name' => [$name, PDO::PARAM_STR],
+      ':vat_number' => [$vat_number, PDO::PARAM_STR],
+      ':siret' => [$siret, PDO::PARAM_STR],
+      ':siren' => [$siren, PDO::PARAM_STR],
       ':Id_Business__customers_pro_type' => [$Id_Business__customers_pro_type, PDO::PARAM_INT],
       ':Id_Business__customers_pro' => [$id, PDO::PARAM_INT]
     ];
 
 
     $result = DatabaseConnection::executeQuery($sql, $params);
+  }
+
+  public static function findCustomerProBySiren(string $siren): ?array
+  {
+    $sql = "SELECT Id_Business__customers_pro, Id_Business__customers, name, siren, siret
+            FROM Business__customers_pro
+            WHERE siren = :siren
+            LIMIT 1";
+    $result = DatabaseConnection::executeQuery($sql, [':siren' => [$siren, PDO::PARAM_STR]], 'fetch');
+    return is_array($result) && !empty($result) ? $result : null;
+  }
+
+  public static function ensureProContactLinked(int $id_customer_pro, string $firstname, string $lastname): int
+  {
+    $sqlFind = "SELECT Id_Business__customers_pro_contact
+                FROM Business__customers_pro_contact
+                WHERE LOWER(firstname) = LOWER(:firstname) AND LOWER(lastname) = LOWER(:lastname)
+                LIMIT 1";
+    $existing = DatabaseConnection::executeQuery($sqlFind, [
+      ':firstname' => [$firstname, PDO::PARAM_STR],
+      ':lastname' => [$lastname, PDO::PARAM_STR]
+    ], 'fetch');
+
+    if (is_array($existing) && !empty($existing['Id_Business__customers_pro_contact'])) {
+      $contactId = (int)$existing['Id_Business__customers_pro_contact'];
+    } else {
+      $sqlInsert = "INSERT INTO Business__customers_pro_contact (firstname, lastname, mail, phone)
+                    VALUES (:firstname, :lastname, '', '')";
+      DatabaseConnection::executeQuery($sqlInsert, [
+        ':firstname' => [$firstname, PDO::PARAM_STR],
+        ':lastname' => [$lastname, PDO::PARAM_STR]
+      ]);
+      $contactId = (int)DatabaseConnection::getLastInsertId();
+    }
+
+    if ($contactId > 0) {
+      $sqlCheckLink = "SELECT COUNT(*) AS cnt
+                       FROM Business__customers_pro_contact_info
+                       WHERE Id_Business__customers_pro = :id_pro AND Id_Business__customers_pro_contact = :id_contact";
+      $link = DatabaseConnection::executeQuery($sqlCheckLink, [
+        ':id_pro' => [$id_customer_pro, PDO::PARAM_INT],
+        ':id_contact' => [$contactId, PDO::PARAM_INT]
+      ], 'fetch');
+
+      if (empty($link['cnt'])) {
+        $sqlLink = "INSERT INTO Business__customers_pro_contact_info (Id_Business__customers_pro, Id_Business__customers_pro_contact)
+                    VALUES (:id_pro, :id_contact)";
+        DatabaseConnection::executeQuery($sqlLink, [
+          ':id_pro' => [$id_customer_pro, PDO::PARAM_INT],
+          ':id_contact' => [$contactId, PDO::PARAM_INT]
+        ]);
+      }
+    }
+
+    return $contactId;
   }
 
   public static function CustomerEditPrivate(int $id, string $firstname, string $lastname, string $birthday, string $mail, string $phone): void
@@ -1255,6 +1310,31 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     ];
 
     return DatabaseConnection::executeQuery($sql, $params);
+  }
+
+  /**
+   * Met à jour le nom et/ou le statut d'un projet.
+   */
+  public static function updateProject(int $projectId, ?string $name, ?string $status): void
+  {
+    $sets   = [];
+    $params = [':project_id' => [$projectId, PDO::PARAM_INT]];
+
+    if ($name !== null) {
+      $sets[]             = 'name = :name';
+      $params[':name']    = [$name, PDO::PARAM_STR];
+    }
+    if ($status !== null) {
+      $sets[]             = 'status = :status';
+      $params[':status']  = [$status, PDO::PARAM_STR];
+    }
+
+    if (empty($sets)) return;
+
+    $sql = "UPDATE Business__project SET " . implode(', ', $sets)
+         . " WHERE Id_Business__project = :project_id";
+
+    DatabaseConnection::executeQuery($sql, $params);
   }
 
 

@@ -1,311 +1,332 @@
 /* Use Strict */
 
 export class Business_ClientDetail_pro_project {
+
+  static PROJECT_STATUSES = [
+    { code: "NEW", label: "Nouveau",     color: "bg-blue-100 text-blue-800" },
+    { code: "WIP", label: "En cours",    color: "bg-yellow-100 text-yellow-800" },
+    { code: "WAI", label: "En attente",  color: "bg-gray-100 text-gray-700" },
+    { code: "REV", label: "En révision", color: "bg-purple-100 text-purple-800" },
+    { code: "END", label: "Terminé",     color: "bg-green-100 text-green-800" },
+    { code: "CAN", label: "Annulé",      color: "bg-red-100 text-red-800" },
+  ];
+
   constructor(container, cookie, ajax, id_customer, id_customer_pro) {
-    this.container = container;
-    this.cookie = cookie;
-    this.ajax = ajax;
-    this.id_customer = id_customer;
+    this.container       = container;
+    this.cookie          = cookie;
+    this.ajax            = ajax;
+    this.id_customer     = id_customer;
     this.id_customer_pro = id_customer_pro;
   }
 
-  // Initialisation de la classe
+  /** Retourne un badge HTML coloré pour un code statut */
+  statusBadge(code) {
+    const s     = Business_ClientDetail_pro_project.PROJECT_STATUSES.find(x => x.code === code);
+    const label = s ? s.label : (code || "—");
+    const color = s ? s.color : "bg-gray-100 text-gray-600";
+    return `<span class="inline-block px-2 py-0.5 rounded text-xs font-semibold ${color}">${label}</span>`;
+  }
+
+  escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // ── Cycle de vie ──────────────────────────────────────────────
   initialize() {
     this.html = this.getHtml();
     this.container.html(this.html);
-
     this.loadData();
     this.bindEvents();
   }
 
-  // Génération du HTML pour le composant
   getHtml() {
     return this.tablelistProject();
   }
 
-  // Liaison des événements
+  loadData() {
+    this.getDataCustomers_pro(this.id_customer, () => {
+      this.tablelistProject();
+    });
+  }
+
+  // ── Événements ───────────────────────────────────────────────
   bindEvents() {
-    let self = this;
+    const self = this;
 
-    $("#AddProject").click((e) => {
-      let form = self.formAddProject();
-      let windowAdded = new Module_popup("Ajouter un projet ", form);
+    // Ajouter un projet
+    $(document).on("click", "#AddProject", (e) => {
+      const form        = self.formAddProject();
+      const windowAdded = new Module_popup("Ajouter un projet", form);
       windowAdded.width("width10");
-
-      // Ajouter des boutons au footer
       windowAdded.addFooterButtons([
-        {
-          label: "Annuler",
-          classes: ["btn", "cancel"],
-          onClick: () => {
-            windowAdded.remove(); // Fermer la popup
-          },
-        },
-        {
-          label: "Confirmer",
-          classes: ["btn", "success"],
-          onClick: () => {
-            let form = $(".customer-form-add-project");
-            let result = self.validFormProject(form);
-            if (result != false) {
-              self.loadData();
-              windowAdded.remove(); // Fermer la popup
-            }
-          },
-        },
+        { label: "Annuler",   classes: ["btn","cancel"],  onClick: () => windowAdded.remove() },
+        { label: "Confirmer", classes: ["btn","success"], onClick: () => {
+          const $form = $(".customer-form-add-project");
+          if (self.validFormProject($form) !== false) {
+            windowAdded.remove();
+            self.tablelistProject();
+          }
+        }},
       ]);
-
       windowAdded.show();
     });
 
-    
-
-
-    $("#table-project-body").on("click", ".delete-project", (e) => {
-      let id_project = $(e.currentTarget).attr("attr-project");
-      let windowsremove = new Module_popup_warning(
+    // Supprimer un projet
+    $(document).on("click", ".delete-project", (e) => {
+      const id_project   = $(e.currentTarget).attr("attr-project");
+      const confirmPopup = new Module_popup_warning(
         "Supprimer le projet",
         "<p>Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.</p>"
       );
-      windowsremove.width("width8");
-
-      // Ajouter des boutons au footer
-      windowsremove.addFooterButtons([
-        {
-          label: "Annuler",
-          classes: ["btn", "cancel"],
-          onClick: () => {
-            windowsremove.remove(); // Fermer la popup
-          },
-        },
-        {
-          label: "Confirmer",
-          classes: ["btn", "success"],
-          onClick: () => {
-            self.removeProjectSend(id_project, (data) => {});
-            self.loadData(); // Recharger les données après la suppression
-            windowsremove.remove(); // Fermer la popup
-          },
-        },
+      confirmPopup.width("width8");
+      confirmPopup.addFooterButtons([
+        { label: "Annuler",   classes: ["btn","cancel"],  onClick: () => confirmPopup.remove() },
+        { label: "Confirmer", classes: ["btn","success"], onClick: () => {
+          self.removeProjectSend(id_project, () => {});
+          confirmPopup.remove();
+          self.tablelistProject();
+        }},
       ]);
-
-      windowsremove.show();
+      confirmPopup.show();
     });
 
-    $("#table-project-body").on("click", ".spec-info-project", (e) => {
-      let id_project = $(e.currentTarget).attr("attr-project");
-      let oldContainer=Core_Display.getContainer();
-      let newbodyClass = new Business_ClientDetail_pro_projectDetail(oldContainer,self.cookie, self.ajax,id_project,self.id_customer,self.id_customer_pro);
-    
-            Core_Display.initialize(newbodyClass);
-            Core_Display.display();
+    // Voir le détail du projet
+    $(document).on("click", ".spec-info-project", (e) => {
+      const id_project  = $(e.currentTarget).attr("attr-project");
+      const oldContainer = Core_Display.getContainer();
+      const newbodyClass = new Business_ClientDetail_pro_projectDetail(
+        oldContainer, self.cookie, self.ajax,
+        id_project, self.id_customer, self.id_customer_pro
+      );
+      Core_Display.initialize(newbodyClass);
+      Core_Display.display();
     });
-    
-    
+
+    // Renommer un projet
+    $(document).on("click", ".rename-project", (e) => {
+      const id_project  = $(e.currentTarget).attr("attr-project");
+      const currentName = $(e.currentTarget).attr("attr-name") || "";
+      const form = `
+        <form class="form-rename-project space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Nom / Référence</label>
+            <input type="text" id="rename_project_name"
+              value="${self.escapeHtml(currentName)}"
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+          </div>
+        </form>`;
+      const popup = new Module_popup("Renommer le projet", form);
+      popup.width("width8");
+      popup.addFooterButtons([
+        { label: "Annuler",   classes: ["btn","cancel"],  onClick: () => popup.remove() },
+        { label: "Confirmer", classes: ["btn","success"], onClick: () => {
+          const newName = $("#rename_project_name").val().trim();
+          if (!newName) return;
+          self.updateProject(id_project, { name: newName }, () => {
+            popup.remove();
+            self.tablelistProject();
+          });
+        }},
+      ]);
+      popup.show();
+    });
+
+    // Changer le statut d'un projet
+    $(document).on("click", ".change-status-project", (e) => {
+      const id_project  = $(e.currentTarget).attr("attr-project");
+      const currentCode = $(e.currentTarget).attr("attr-status") || "";
+      const options = Business_ClientDetail_pro_project.PROJECT_STATUSES
+        .map(s => `<option value="${s.code}" ${s.code === currentCode ? "selected" : ""}>${s.label}</option>`)
+        .join("");
+      const form = `
+        <form class="form-status-project space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Nouveau statut</label>
+            <select id="project_new_status"
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+              ${options}
+            </select>
+          </div>
+        </form>`;
+      const popup = new Module_popup("Changer le statut", form);
+      popup.width("width8");
+      popup.addFooterButtons([
+        { label: "Annuler",   classes: ["btn","cancel"],  onClick: () => popup.remove() },
+        { label: "Confirmer", classes: ["btn","success"], onClick: () => {
+          const newStatus = $("#project_new_status").val();
+          self.updateProject(id_project, { status: newStatus }, () => {
+            popup.remove();
+            self.tablelistProject();
+          });
+        }},
+      ]);
+      popup.show();
+    });
   }
 
-  // Charger les données si nécessaire
-  loadData() {
-    // Implémenter la méthode pour charger des données
-    let self = this;
-    this.getDataCustomers_pro(this.id_customer, function (data) {
-      self.tablelistProject();
-
-    });
-  }
-
-
-  tablelistProject(){
-    let self = this;
-    let tablelist = `
-            <button class="btn circle" id="AddProject"> Ajouter un projet</button>
-            <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
-                <thead>
-                    <tr class="text-white">
-                        <th class="p-3 border border-gray-300">Nom / Référence</th>
-                        <th class="p-3 border border-gray-300">Date creation</th>
-                        <th class="p-3 border border-gray-300">Suivi</th>
-                        <th class="p-3 border border-gray-300">Estimation</th>
-                        <th class="p-3 border border-gray-300">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="table-project-body">
-                    <!-- Les lignes seront insérées ici dynamiquement -->
-                </tbody>
-            </table>
-        `;
+  // ── Rendu tableau ────────────────────────────────────────────
+  tablelistProject() {
+    const self = this;
+    const tablelist = `
+      <button class="btn circle" id="AddProject">Ajouter un projet</button>
+      <table class="table table-auto w-full border-collapse border border-gray-300 shadow-lg">
+        <thead>
+          <tr class="text-white">
+            <th class="p-3 border border-gray-300">Nom / Référence</th>
+            <th class="p-3 border border-gray-300">Date création</th>
+            <th class="p-3 border border-gray-300">Statut</th>
+            <th class="p-3 border border-gray-300">Estimation</th>
+            <th class="p-3 border border-gray-300">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-project-body">
+          <!-- Les lignes seront insérées ici dynamiquement -->
+        </tbody>
+      </table>`;
 
     $(".tableprojectListCustomer").html(tablelist);
-this.getProjectListCustomerDetail_pro(this.id_customer, function (data) {
 
+    this.getProjectListCustomerDetail_pro(this.id_customer, (data) => {
       if (!data) return;
-      let tbody = $("#table-project-body");
+      const tbody = $("#table-project-body");
       tbody.empty();
-
-   
       data.forEach((item) => {
+        const name       = self.escapeHtml(item.name || "");
+        const idProject  = item.Id_Business__project;
+        const statusCode = item.status || "";
         tbody.append(`
-                    <tr class="bg-white hover:bg-gray-100">
-                        <td class="p-3 border border-gray-300">${item.name}</td>
-                        <td class="p-3 border border-gray-300">${item.date_creation}</td>
-                        <td class="p-3 border border-gray-300">${item.status}</td>
-                        <td class="p-3 border border-gray-300">${Standard_money.format(item.estimate)}</td>
-                        <td class="p-3 border border-gray-300 text-center">
-                            <button class="btn circle btn-danger delete-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-trash"></i></button>
-                            <button class="btn circle spec-info-project" attr-project="${item.Id_Business__project}"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        </td>
-                    </tr>
-                `);
+          <tr class="bg-white hover:bg-gray-50">
+            <td class="p-3 border border-gray-300 font-medium">${name}</td>
+            <td class="p-3 border border-gray-300 text-gray-500 text-sm">${item.date_creation || ""}</td>
+            <td class="p-3 border border-gray-300">${self.statusBadge(statusCode)}</td>
+            <td class="p-3 border border-gray-300">${Standard_money.format(item.estimate)}</td>
+            <td class="p-3 border border-gray-300">
+              <div class="flex gap-1 justify-center flex-wrap">
+                <button class="btn circle spec-info-project"
+                  attr-project="${idProject}"
+                  title="Voir le détail">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+                <button class="btn circle rename-project"
+                  attr-project="${idProject}"
+                  attr-name="${name}"
+                  title="Renommer">
+                  <i class="fa-solid fa-pencil"></i>
+                </button>
+                <button class="btn circle change-status-project"
+                  attr-project="${idProject}"
+                  attr-status="${self.escapeHtml(statusCode)}"
+                  title="Changer le statut">
+                  <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button class="btn circle btn-danger delete-project"
+                  attr-project="${idProject}"
+                  title="Supprimer">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>`);
       });
     });
+
     return tablelist;
   }
 
-
+  // ── Formulaire d'ajout ───────────────────────────────────────
   formAddProject() {
+    const statusOptions = Business_ClientDetail_pro_project.PROJECT_STATUSES
+      .map(s => `<option value="${s.code}">${s.label}</option>`)
+      .join("");
     return `
       <form id="customer-form-add-project" class="customer-form-add-project space-y-4">
         <div class="grid grid-cols-1 gap-4">
           <div>
-            <label for="date_creation_project" class="block text-sm font-medium text-gray-700">Date de création</label>
-            <input type="date" id="date_creation_project" name="date_creation_project" class="date_creation_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            <label for="Name_project" class="block text-sm font-medium text-gray-700">Nom / Référence</label>
+            <input type="text" id="Name_project" name="Name_project" placeholder="Ex : Dossier 2025-001"
+              class="Name_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
           </div>
           <div>
-            <label for="Name_project" class="block text-sm font-medium text-gray-700">Statut</label>
-            <input type="text" id="Name_project" name="Name_project" placeholder="EX: NEW" class="Name_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            <label for="status_project" class="block text-sm font-medium text-gray-700">Statut initial</label>
+            <select id="status_project" name="status_project"
+              class="status_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+              ${statusOptions}
+            </select>
+          </div>
+          <div>
+            <label for="date_creation_project" class="block text-sm font-medium text-gray-700">Date de création</label>
+            <input type="date" id="date_creation_project" name="date_creation_project"
+              class="date_creation_project mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
           </div>
         </div>
-      </form>
-    `;
+      </form>`;
   }
+
   validFormProject(formData) {
-    let isValid = true;
-    let errorMessages = [];
-    let date_creation = formData.find(".date_creation_project").val().trim();
-    let name = formData.find(".Name_project").val().trim();
-  
-    if (!date_creation) {
-      isValid = false;
-      errorMessages.push("La date de création est obligatoire.");
-    }
-  
-    if (!name) {
-      isValid = false;
-      errorMessages.push("Le statut est obligatoire.");
-    } else if (name.length < 1) {
-      isValid = false;
-      errorMessages.push("Le nom doit contenir minimum 2 caractères.");
-    }
-  
-    if (!isValid) {
-      let errorPopup = new Module_popup_error(
-        "Validation échouée",
-        errorMessages.join("<br>")
-      );
-      errorPopup.show();
-      console.warn("Validation échouée:", errorMessages);
+    const errors        = [];
+    const date_creation = formData.find(".date_creation_project").val().trim();
+    const name          = formData.find(".Name_project").val().trim();
+
+    if (!date_creation) errors.push("La date de création est obligatoire.");
+    if (!name)          errors.push("Le nom / référence est obligatoire.");
+
+    if (errors.length > 0) {
+      new Module_popup_error("Validation échouée", errors.join("<br>")).show();
       return false;
     }
-  
-    // Construction du JSON à envoyer
-    let formDataToJson = {};
-    formData.serializeArray().forEach(({ name, value }) => {
-      formDataToJson[name] = value;
-    });
-  
-    formDataToJson["id_customer"] = this.id_customer;
-  
-    this.AddProjectCustomer(JSON.stringify(formDataToJson), (data) => {
-      // Action post-soumission (rafraîchissement, message, etc.)
-    });
-  
+
+    const payload = {};
+    formData.serializeArray().forEach(({ name, value }) => { payload[name] = value; });
+    payload["id_customer"] = this.id_customer;
+
+    this.AddProjectCustomer(JSON.stringify(payload), () => {});
     return true;
   }
-  
 
+  // ── Appels AJAX ──────────────────────────────────────────────
   getDataCustomers_pro(id_customer, callback) {
-    this.ajax.post(
-      "Business",
-      "getDataCustomers_pro",
-      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de la récupération des informations d'entreprise :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
-        }
-      }
-    );
+    this.ajax.post("Business", "getDataCustomers_pro", { id_customer }, (error, data) => {
+      if (error) { console.error("getDataCustomers_pro:", error); callback(null); }
+      else        callback(data);
+    });
   }
 
- 
+  getProjectListCustomerDetail_pro(id_customer, callback) {
+    this.ajax.post("Business", "getProjectListCustomerDetail_pro", { id_customer }, (error, data) => {
+      if (error) { console.error("getProjectListCustomerDetail_pro:", error); callback(null); }
+      else        callback(data);
+    });
+  }
 
-  removeProjectSend(id_project, callback){
-    this.ajax.post(
-      "Business",
-      "removeProjectSend",
-      {
-        id_project: id_project,
-      }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de la suppression du projet :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
-        }
-      }
-    );
+  removeProjectSend(id_project, callback) {
+    this.ajax.post("Business", "removeProjectSend", { id_project }, (error, data) => {
+      if (error) { console.error("removeProjectSend:", error); callback(null); }
+      else        callback(data);
+    });
   }
 
   AddProjectCustomer(dataJson, callback) {
-    this.ajax.post(
-      "Business",
-      "AddProjectCustomer",
-      { dataJson: dataJson }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de la récupération des type legaux d'entreprise :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
-        }
-      }
-    );
-  }
-  
-
-  getProjectListCustomerDetail_pro(id_customer,callback){
-    this.ajax.post(
-      "Business",
-      "getProjectListCustomerDetail_pro",
-      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de l'acces au projet d'entreprise :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
-        }
-      }
-    );
+    this.ajax.post("Business", "AddProjectCustomer", { dataJson }, (error, data) => {
+      if (error) { console.error("AddProjectCustomer:", error); callback(null); }
+      else        callback(data);
+    });
   }
 
+  /** Met à jour le nom et/ou le statut d'un projet */
+  updateProject(id_project, fields, callback) {
+    this.ajax.post("Business", "updateProject", { id_project, ...fields }, (error, data) => {
+      if (error) { console.error("updateProject:", error); callback(null); }
+      else        callback(data);
+    });
+  }
 }
+
 // Export de la classe pour utilisation dans d'autres modules
 export default Business_ClientDetail_pro_project;
-
 window.Business_ClientDetail_pro_project = Business_ClientDetail_pro_project;

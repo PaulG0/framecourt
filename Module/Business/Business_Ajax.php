@@ -44,6 +44,14 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'syncWebCustomerPro' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']],
+                    ['id_customer_pro', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
             'getAdresseListCustomerDetail_pro' => [
                 'argument' => [
                     ['id_customer', ['type' => 'Int']]
@@ -91,7 +99,17 @@ class Business_Ajax extends ConfigAjax
             'removeProjectSend' => [
                 'argument' => [
                     ['id_project', ['type' => 'Int']]
-                ], // Aucun argument requis
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+
+            'updateProject' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']],
+                    ['name',       ['type' => 'String', 'optional' => true]],
+                    ['status',     ['type' => 'String', 'optional' => true]],
+                ],
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
@@ -262,6 +280,12 @@ class Business_Ajax extends ConfigAjax
         $result = Business_Controller::getDataCustomers_pro($id_customer);
         return new Standard_statusCode(200, $result);
     }
+
+    public function syncWebCustomerPro(Int $id_customer, Int $id_customer_pro): Standard_statusCode
+    {
+        $result = Business_Controller::syncWebCustomerPro($id_customer, $id_customer_pro);
+        return new Standard_statusCode(200, $result);
+    }
     public function getAdresseListCustomerDetail_pro(Int $id_customer): Standard_statusCode
     {
         $result = Business_Controller::getAdresseListCustomerDetail_pro($id_customer);
@@ -294,6 +318,12 @@ class Business_Ajax extends ConfigAjax
     {
         Business_Controller::removeProjectSend($id_project);
         return new Standard_statusCode(200);
+    }
+
+    public function updateProject(Int $id_project, ?String $name = null, ?String $status = null): Standard_statusCode
+    {
+        $result = Business_Controller::updateProject($id_project, $name, $status);
+        return new Standard_statusCode(200, $result);
     }
 
 

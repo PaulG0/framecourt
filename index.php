@@ -401,7 +401,8 @@ if ($isAjaxRequest) {
         // ===============================
 
 
-        $requestUri = $_SERVER['REQUEST_URI'];
+        $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $inline = isset($_GET['inline']) && $_GET['inline'] === '1';
 
         // Vérifie si l'URL commence par /download/
         if (preg_match('#^/download/([^/]+)/([^/]+)$#', $requestUri, $matches)) {
@@ -416,7 +417,7 @@ if ($isAjaxRequest) {
             }
 
             // 🔥 Passe le module au téléchargement
-            ConfigDownload::downloadFile($fileKey, $moduleName);
+            ConfigDownload::downloadFile($fileKey, $moduleName, $inline);
             exit;
         }
 

@@ -167,7 +167,7 @@ class ConfigDownload
         exit;
     }*/
 
-    public static function downloadFile(string $fileKey, string $moduleName = 'Global')
+    public static function downloadFile(string $fileKey, string $moduleName = 'Global', bool $inline = false)
     {
         // Vérifie session utilisateur
         if (!ConfigUser::validateSessionAndCookie()) {
@@ -210,10 +210,31 @@ class ConfigDownload
             exit;
         }
 
-        // 🔽 Force le téléchargement
-        header('Content-Description: File Transfer');
-        header('Content-Type: application/octet-stream');
-        header('Content-Disposition: attachment; filename="' . basename($stmt['name']) . '"');
+        $safeFilename = basename($stmt['name']);
+        if ($inline) {
+            $ext = strtolower(pathinfo($safeFilename, PATHINFO_EXTENSION));
+            $mimeMap = [
+                'pdf'  => 'application/pdf',
+                'png'  => 'image/png',
+                'jpg'  => 'image/jpeg',
+                'jpeg' => 'image/jpeg',
+                'gif'  => 'image/gif',
+                'webp' => 'image/webp',
+                'txt'  => 'text/plain; charset=utf-8',
+                'csv'  => 'text/csv; charset=utf-8',
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'xls'  => 'application/vnd.ms-excel',
+            ];
+            $contentType = $mimeMap[$ext] ?? (function_exists('mime_content_type') ? (mime_content_type($filePath) ?: 'application/octet-stream') : 'application/octet-stream');
+            header('Content-Type: ' . $contentType);
+            header('Content-Disposition: inline; filename="' . $safeFilename . '"');
+        } else {
+            // 🔽 Force le téléchargement
+            header('Content-Description: File Transfer');
+            header('Content-Type: application/octet-stream');
+            header('Content-Disposition: attachment; filename="' . $safeFilename . '"');
+        }
         header('Content-Length: ' . filesize($filePath));
 
         // Lecture du fichier par bloc

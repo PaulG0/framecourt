@@ -99,7 +99,8 @@ export class Business_client {
 
         $('#CustomerList').on("click", '.editCustomerClient', function () {
 
-            let data = JSON.parse($(this).attr('attr-data'));
+            let index = $(this).attr('data-index');
+            let data = self.clientsList && self.clientsList[index] ? self.clientsList[index] : JSON.parse($(this).attr('attr-data'));
             // Crée le formulaire de base
             let form = self.formEditCustomer($(this).attr('attr-type'), data);
             
@@ -122,8 +123,9 @@ export class Business_client {
                     classes: ['btn', 'success'],
                     onClick: () => {
                         let formData = $(".customer-formEdit");
-                        self.formControleEditCustomers(formData);
-                        windowEdit.remove(); // Fermer la popup
+                        if (self.formControleEditCustomers(formData)) {
+                            windowEdit.remove(); // Fermer la popup
+                        }
 
                     }
                 }
@@ -485,21 +487,23 @@ export class Business_client {
 
         if (isValid) {
             let formDataToJson = {};
-        // Parcourir tous les champs du formulaire
-        formData.serializeArray().forEach(({ name, value }) => {
-            // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
-            formDataToJson[name] = value;
-        });
-            
+            // Parcourir tous les champs du formulaire
+            formData.serializeArray().forEach(({ name, value }) => {
+                // Ajouter chaque champ au JSON (en utilisant son attribut 'name')
+                formDataToJson[name] = value;
+            });
+
             formDataToJson = JSON.stringify(formDataToJson);
-            this.CustomerEditForm(formDataToJson, (data) => { });
-            let value = $("#typeCustomer").val();
-            this.loadData(value);
-            
+            this.CustomerEditForm(formDataToJson, () => {
+                let value = $("#typeCustomer").val();
+                this.loadData(value);
+            });
+            return true;
         } else {
             let warningFormAddCustomer = new Module_popup_error("Validation échouée", "Validation échouée. Corrigez les erreurs !");
             warningFormAddCustomer.show();
             console.warn("Validation échouée. Corrigez les erreurs !");
+            return false;
         }
     }
 
@@ -518,15 +522,16 @@ export class Business_client {
                 return;
             }
 
+            this.clientsList = data;
             let finalContent = "";
-            data.forEach((client) => {
+            data.forEach((client, index) => {
                 if (client.pro_name && (type == "all" || type == "pro")) {
 
                     finalContent += `<tr>
                     <td>${client.pro_name}</td>
                     <td>pro</td>
                     <td>
-                        <button class="btn circle editCustomerClient" attr-data='${JSON.stringify(client)}'  attr-type="pro"><i class="fa-solid fa-user-pen black"></i></button>\
+                        <button class="btn circle editCustomerClient" data-index="${index}" attr-type="pro"><i class="fa-solid fa-user-pen black"></i></button>\
                         <button class="btn circle viewDetailCustomersPro" attr-data_pro='${client.id_customer_pro}' attr-data='${client.Id_Business__customers}'  attr-type="pro"><i class="fa-solid fa-magnifying-glass "></i></button>\
                     
                         </td>
@@ -537,7 +542,7 @@ export class Business_client {
                     <td>${client.firstname || ''} ${client.lastname}</td>
                     <td>particulier</td>
                     <td>
-                        <button class="btn circle editCustomerClient" attr-data='${JSON.stringify(client)}'  attr-type="par"><i class="fa-solid fa-user-pen black"></i></button>\
+                        <button class="btn circle editCustomerClient" data-index="${index}" attr-type="par"><i class="fa-solid fa-user-pen black"></i></button>\
                     </td>
                     </tr>`;
                     }
