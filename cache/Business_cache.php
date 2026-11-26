@@ -18,7 +18,7 @@ return [
         'Module/Business/public/template/Business_ClientDetail_pro_projectDetail_Product.js',
         'Module/Business/public/template/Business_ClientDetail_pro_projectDetail_Document.js',
         'Module/Business/public/template/Business_ClientDetail_pro_projectDetail_Solution.js',
-
+        'Module/Business/public/template/Business_ClientDetail_pro_Financial.js'
     ],
     'widget' => [],
 ];

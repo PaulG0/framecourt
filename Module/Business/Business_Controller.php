@@ -5,6 +5,8 @@ namespace Module_Business;
 
 use Core\ConfigUser;
 
+use Global\Global_EntrepriseApi;
+use Global\Global_StringInteract;
 class Business_Controller
 {
 
@@ -66,192 +68,11 @@ class Business_Controller
       throw new \InvalidArgumentException("'typeCustomer' key is missing in the data.");
     }
   }
-  public static function getDataCustomers_pro(int $id_customers): array
-  {
 
-    $id_user = ConfigUser::getUserId();
-    $result = Business_Request::getInfoCustomerDetail_pro($id_customers, $id_user);
 
-    return $result;
-  }
 
-  public static function syncWebCustomerPro(int $id_customer, int $id_customer_pro): array
-  {
-    $id_user = ConfigUser::getUserId();
-    $customerInfo = Business_Request::getInfoCustomerDetail_pro($id_customer, $id_user);
-    if (empty($customerInfo)) {
-      return ['success' => false, 'message' => 'Client introuvable.'];
-    }
 
-    $rawSiret = preg_replace('/\D+/', '', (string)($customerInfo['siret'] ?? ''));
-    $rawSiren = preg_replace('/\D+/', '', (string)($customerInfo['siren'] ?? ''));
-    $queryCode = strlen($rawSiret) === 14 ? $rawSiret : (strlen($rawSiren) === 9 ? $rawSiren : ($rawSiret ?: $rawSiren));
 
-    if ($queryCode === '') {
-      return ['success' => false, 'message' => 'Veuillez renseigner un numéro SIRET ou SIREN avant de synchroniser.'];
-    }
-
-    $apiData = self::fetchGovEntrepriseApi(['q' => $queryCode, 'per_page' => 5]);
-    if (empty($apiData['results'])) {
-      return ['success' => false, 'message' => "Aucune entreprise trouvée sur l'annuaire officiel pour {$queryCode}."];
-    }
-
-    $targetSiren = strlen($queryCode) >= 9 ? substr($queryCode, 0, 9) : $queryCode;
-    $company = $apiData['results'][0];
-    foreach ($apiData['results'] as $candidate) {
-      if (($candidate['siren'] ?? '') === $targetSiren) {
-        $company = $candidate;
-        break;
-      }
-    }
-
-    $siren = (string)($company['siren'] ?? $targetSiren);
-    $siege = $company['siege'] ?? [];
-    $siret = (string)($siege['siret'] ?? ($rawSiret ?: $siren . '00000'));
-    $name = (string)($company['nom_complet'] ?? $company['nom_raison_sociale'] ?? $customerInfo['pro_name'] ?? '');
-    $vatNumber = !empty($company['tva'][0]) ? (string)$company['tva'][0] : self::computeFrenchVat($siren);
-    $legalTypeId = self::mapNatureJuridiqueToTypeId((string)($company['nature_juridique'] ?? ''), (int)($customerInfo['Id_Business__customers_pro_type'] ?? 5));
-
-    $targetProId = $id_customer_pro > 0 ? $id_customer_pro : (int)($customerInfo['Id_Business__customers_pro'] ?? 0);
-    if ($targetProId > 0) {
-      Business_Request::CustomerEditPro($targetProId, $name, $vatNumber, $siret, $siren, $legalTypeId);
-    }
-
-    $syncedAddress = self::syncSiegeAddress($id_customer, $siege);
-
-    $dirigeants = [];
-    $relatedCompanies = [];
-    $seenSirens = [$siren => true];
-    $compagnyChoice = ConfigUser::getUserCompagnyChoice();
-
-    foreach (($company['dirigeants'] ?? []) as $dirigeant) {
-      $typeDirigeant = $dirigeant['type_dirigeant'] ?? '';
-      if ($typeDirigeant === 'personne physique') {
-        $lastName = trim((string)($dirigeant['nom'] ?? ''));
-        $firstName = trim((string)($dirigeant['prenoms'] ?? ''));
-        $birthYear = (string)($dirigeant['annee_de_naissance'] ?? '');
-        $qualite = (string)($dirigeant['qualite'] ?? '');
-
-        if ($targetProId > 0 && ($firstName !== '' || $lastName !== '')) {
-          Business_Request::ensureProContactLinked($targetProId, $firstName, $lastName);
-        }
-
-        $dirigeants[] = [
-          'type' => 'personne physique',
-          'firstname' => $firstName,
-          'lastname' => $lastName,
-          'qualite' => $qualite,
-          'annee_de_naissance' => $birthYear,
-        ];
-
-        if ($lastName !== '' && $firstName !== '') {
-          $otherSearch = self::fetchGovEntrepriseApi([
-            'nom_personne' => $lastName,
-            'prenoms_personne' => $firstName,
-            'etat_administratif' => 'A',
-            'per_page' => 10,
-          ]);
-          foreach (($otherSearch['results'] ?? []) as $other) {
-            $otherSiren = (string)($other['siren'] ?? '');
-            if ($otherSiren === '' || isset($seenSirens[$otherSiren])) {
-              continue;
-            }
-            if (!self::matchesDirigeantPerson($other['dirigeants'] ?? [], $lastName, $firstName, $birthYear)) {
-              continue;
-            }
-            $seenSirens[$otherSiren] = true;
-            $relatedCompanies[] = self::ensureRelatedProCompany($other, $compagnyChoice, $firstName, $lastName);
-            if (count($relatedCompanies) >= 15) {
-              break;
-            }
-          }
-        }
-      } elseif ($typeDirigeant === 'personne morale') {
-        $pmSiren = preg_replace('/\D+/', '', (string)($dirigeant['siren'] ?? ''));
-        $pmName = (string)($dirigeant['denomination'] ?? '');
-        $dirigeants[] = [
-          'type' => 'personne morale',
-          'denomination' => $pmName,
-          'siren' => $pmSiren,
-          'qualite' => (string)($dirigeant['qualite'] ?? ''),
-        ];
-        if ($pmSiren !== '' && !isset($seenSirens[$pmSiren])) {
-          $pmSearch = self::fetchGovEntrepriseApi(['q' => $pmSiren, 'per_page' => 3]);
-          foreach (($pmSearch['results'] ?? []) as $pmCompany) {
-            if (($pmCompany['siren'] ?? '') === $pmSiren) {
-              $seenSirens[$pmSiren] = true;
-              $relatedCompanies[] = self::ensureRelatedProCompany($pmCompany, $compagnyChoice);
-              break;
-            }
-          }
-        }
-      }
-    }
-
-    return [
-      'success' => true,
-      'company' => [
-        'name' => $name,
-        'siren' => $siren,
-        'siret' => $siret,
-        'vat_number' => $vatNumber,
-        'legal_type_id' => $legalTypeId,
-        'date_creation' => (string)($company['date_creation'] ?? ''),
-        'activite_principale' => (string)($company['activite_principale'] ?? ''),
-      ],
-      'address' => $syncedAddress,
-      'dirigeants' => $dirigeants,
-      'related_companies' => $relatedCompanies,
-    ];
-  }
-
-  private static function fetchGovEntrepriseApi(array $queryParams): array
-  {
-    $url = 'https://recherche-entreprises.api.gouv.fr/search?' . http_build_query($queryParams);
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-      CURLOPT_RETURNTRANSFER => true,
-      CURLOPT_TIMEOUT => 10,
-      CURLOPT_CONNECTTIMEOUT => 5,
-      CURLOPT_HTTPHEADER => ['Accept: application/json', 'User-Agent: FrameCourt-ERP/1.0'],
-    ]);
-    $raw = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($raw === false || $httpCode < 200 || $httpCode >= 300) {
-      return [];
-    }
-    $decoded = json_decode($raw, true);
-    return is_array($decoded) ? $decoded : [];
-  }
-
-  private static function computeFrenchVat(string $siren): string
-  {
-    if (strlen($siren) !== 9 || !ctype_digit($siren)) {
-      return '';
-    }
-    $key = (12 + 3 * ((int)$siren % 97)) % 97;
-    return sprintf('FR%02d%s', $key, $siren);
-  }
-
-  private static function mapNatureJuridiqueToTypeId(string $natureJuridique, int $fallback = 5): int
-  {
-    $code = (int)$natureJuridique;
-    if ($code === 1000) return 2; // EI
-    if ($code === 5498) return 3; // EURL
-    if ($code >= 5410 && $code <= 5499) return 4; // SARL
-    if ($code === 5710) return 5; // SAS
-    if ($code === 5720) return 6; // SASU
-    if ($code >= 5505 && $code <= 5599) return 7; // SA
-    if ($code >= 5605 && $code <= 5699) return 8; // SCA
-    if ($code >= 5306 && $code <= 5399) return 9; // SCS
-    if ($code >= 5202 && $code <= 5203) return 10; // SNC
-    if ($code >= 6540 && $code <= 6544) return 11; // SCM
-    if ($code >= 6551 && $code <= 6599) return 12; // SCP
-    if ($code === 5800 || ($code >= 6210 && $code <= 6220)) return 16; // GIE
-    return $fallback > 0 ? $fallback : 5;
-  }
 
   private static function syncSiegeAddress(int $id_customer, array $siege): ?array
   {
@@ -265,7 +86,7 @@ class Business_Controller
     ]);
     $street = !empty($streetParts) ? implode(' ', $streetParts) : trim((string)($siege['adresse'] ?? ''));
     $city = trim((string)($siege['libelle_commune'] ?? ''));
-    $cp = (int)preg_replace('/\D+/', '', (string)($siege['code_postal'] ?? '0'));
+    $cp = (int)Global_StringInteract::onlyDigits((string)($siege['code_postal'] ?? '0'));
     $country = trim((string)($siege['libelle_pays_etranger'] ?? '')) ?: 'France';
     $additional = trim((string)($siege['complement_adresse'] ?? ''));
 
@@ -321,8 +142,8 @@ class Business_Controller
     $siege = $company['siege'] ?? [];
     $siret = (string)($siege['siret'] ?? ($siren . '00000'));
     $name = (string)($company['nom_complet'] ?? $company['nom_raison_sociale'] ?? $siren);
-    $vat = !empty($company['tva'][0]) ? (string)$company['tva'][0] : self::computeFrenchVat($siren);
-    $typeId = self::mapNatureJuridiqueToTypeId((string)($company['nature_juridique'] ?? ''), 5);
+    $vat    = !empty($company['tva'][0]) ? (string)$company['tva'][0] : Global_EntrepriseApi::computeFrenchVat($siren);
+    $typeId = Global_EntrepriseApi::mapNatureJuridiqueToTypeId((string)($company['nature_juridique'] ?? ''), 5);
 
     $existing = Business_Request::findCustomerProBySiren($siren);
     if ($existing) {
@@ -568,7 +389,7 @@ class Business_Controller
   public static function createProductAndLinkToProject(String $productData): array
   {
     $productData = json_decode($productData, true);
-    var_dump($productData);
+
     // Vérification des clés requises
     $requiredKeys = [
       'name',
@@ -907,4 +728,166 @@ class Business_Controller
 
     return true;
   }
+
+    public static function getDataCustomers_pro(int $id_customers): array
+    {
+        $id_user = ConfigUser::getUserId();
+        $result = Business_Request::getInfoCustomerDetail_pro($id_customers, $id_user);
+
+        if (!empty($result['Id_Business__customers_pro'])) {
+            $addons = Business_Request::getCustomerProDataAddons((int)$result['Id_Business__customers_pro']);
+            foreach ($addons as $addon) {
+                if ($addon['name'] === 'web_financial_profile') {
+                    $decoded = json_decode((string)$addon['data_value'], true);
+                    if (is_array($decoded)) {
+                        $result['financial_profile'] = $decoded;
+                        $result['financial_last_sync'] = $addon['date_creation'];
+                    }
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    public static function syncWebCustomerPro(int $id_customer, int $id_customer_pro): array
+    {
+        $id_user      = ConfigUser::getUserId();
+        $customerInfo = Business_Request::getInfoCustomerDetail_pro($id_customer, $id_user);
+        if (empty($customerInfo)) {
+            return ['success' => false, 'message' => 'Client introuvable.'];
+        }
+
+        $rawSiret  = Global_StringInteract::onlyDigits((string)($customerInfo['siret'] ?? ''));
+        $rawSiren  = Global_StringInteract::onlyDigits((string)($customerInfo['siren'] ?? ''));
+        $queryCode = strlen($rawSiret) === 14 ? $rawSiret : (strlen($rawSiren) === 9 ? $rawSiren : ($rawSiret ?: $rawSiren));
+
+        if ($queryCode === '') {
+            return ['success' => false, 'message' => 'Veuillez renseigner un numéro SIRET ou SIREN avant de synchroniser.'];
+        }
+
+        $company = Global_EntrepriseApi::findByCode($queryCode);
+        if (!$company) {
+            return ['success' => false, 'message' => "Aucune entreprise trouvée sur l'annuaire officiel pour {$queryCode}."];
+        }
+
+        $siren       = (string)($company['siren'] ?? substr($queryCode, 0, 9));
+        $siege       = $company['siege'] ?? [];
+        $siret       = (string)($siege['siret'] ?? ($rawSiret ?: $siren . '00000'));
+        $name        = (string)($company['nom_complet'] ?? $company['nom_raison_sociale'] ?? $customerInfo['pro_name'] ?? '');
+        $vatNumber   = !empty($company['tva'][0]) ? (string)$company['tva'][0] : Global_EntrepriseApi::computeFrenchVat($siren);
+        $legalTypeId = Global_EntrepriseApi::mapNatureJuridiqueToTypeId(
+            (string)($company['nature_juridique'] ?? ''),
+            (int)($customerInfo['Id_Business__customers_pro_type'] ?? 5)
+        );
+
+        $targetProId = $id_customer_pro > 0 ? $id_customer_pro : (int)($customerInfo['Id_Business__customers_pro'] ?? 0);
+        if ($targetProId > 0) {
+            Business_Request::CustomerEditPro($targetProId, $name, $vatNumber, $siret, $siren, $legalTypeId);
+        }
+
+        $syncedAddress = self::syncSiegeAddress($id_customer, $siege);
+        [$dirigeants, $relatedCompanies] = self::syncDirigeantsAndRelatedCompanies($company, $siren, $targetProId);
+
+        $financialProfile = Global_EntrepriseApi::buildFinancialProfile($siren, $company, $dirigeants);
+
+        if ($targetProId > 0) {
+            Business_Request::upsertCustomerProDataAddon(
+                $targetProId,
+                'web_financial_profile',
+                json_encode($financialProfile, JSON_UNESCAPED_UNICODE)
+            );
+        }
+
+        return [
+            'success'           => true,
+            'company'           => [
+                'name'                => $name,
+                'siren'               => $siren,
+                'siret'               => $siret,
+                'vat_number'          => $vatNumber,
+                'legal_type_id'       => $legalTypeId,
+                'date_creation'       => (string)($company['date_creation'] ?? ''),
+                'activite_principale' => (string)($company['activite_principale'] ?? ''),
+            ],
+            'address'           => $syncedAddress,
+            'dirigeants'        => $dirigeants,
+            'related_companies' => $relatedCompanies,
+            'financials'        => $financialProfile,
+        ];
+    }
+
+    private static function syncDirigeantsAndRelatedCompanies(array $company, string $mainSiren, int $targetProId): array
+    {
+        $dirigeants       = [];
+        $relatedCompanies = [];
+        $seenSirens       = [$mainSiren => true];
+        $compagnyChoice   = ConfigUser::getUserCompagnyChoice();
+
+        foreach (($company['dirigeants'] ?? []) as $dirigeant) {
+            $typeDirigeant = $dirigeant['type_dirigeant'] ?? '';
+
+            if ($typeDirigeant === 'personne physique') {
+                $lastName  = trim((string)($dirigeant['nom'] ?? ''));
+                $firstName = trim((string)($dirigeant['prenoms'] ?? ''));
+                $birthYear = (string)($dirigeant['annee_de_naissance'] ?? '');
+                $qualite   = (string)($dirigeant['qualite'] ?? '');
+
+                if ($targetProId > 0 && ($firstName !== '' || $lastName !== '')) {
+                    Business_Request::ensureProContactLinked($targetProId, $firstName, $lastName);
+                }
+
+                $dirigeants[] = [
+                    'type'               => 'personne physique',
+                    'firstname'          => $firstName,
+                    'lastname'           => $lastName,
+                    'qualite'            => $qualite,
+                    'annee_de_naissance' => $birthYear,
+                ];
+
+                if ($lastName !== '' && $firstName !== '') {
+                    $otherSearch = Global_EntrepriseApi::searchEntreprise([
+                        'nom_personne'       => $lastName,
+                        'prenoms_personne'   => $firstName,
+                        'etat_administratif' => 'A',
+                        'per_page'           => 10,
+                    ]);
+                    foreach (($otherSearch['results'] ?? []) as $other) {
+                        $otherSiren = (string)($other['siren'] ?? '');
+                        if ($otherSiren === '' || isset($seenSirens[$otherSiren])) {
+                            continue;
+                        }
+                        if (!self::matchesDirigeantPerson($other['dirigeants'] ?? [], $lastName, $firstName, $birthYear)) {
+                            continue;
+                        }
+                        $seenSirens[$otherSiren] = true;
+                        $relatedCompanies[] = self::ensureRelatedProCompany($other, $compagnyChoice, $firstName, $lastName);
+                        if (count($relatedCompanies) >= 15) {
+                            break;
+                        }
+                    }
+                }
+            } elseif ($typeDirigeant === 'personne morale') {
+                $pmSiren = Global_StringInteract::onlyDigits((string)($dirigeant['siren'] ?? ''));
+                $pmName  = (string)($dirigeant['denomination'] ?? '');
+
+                $dirigeants[] = [
+                    'type'         => 'personne morale',
+                    'denomination' => $pmName,
+                    'siren'        => $pmSiren,
+                    'qualite'      => (string)($dirigeant['qualite'] ?? ''),
+                ];
+
+                if ($pmSiren !== '' && !isset($seenSirens[$pmSiren])) {
+                    $pmCompany = Global_EntrepriseApi::findByCode($pmSiren);
+                    if ($pmCompany && ($pmCompany['siren'] ?? '') === $pmSiren) {
+                        $seenSirens[$pmSiren] = true;
+                        $relatedCompanies[] = self::ensureRelatedProCompany($pmCompany, $compagnyChoice);
+                    }
+                }
+            }
+        }
+
+        return [$dirigeants, $relatedCompanies];
+    }
 }

@@ -109,30 +109,66 @@ class ConfigAPI {
     }
 
     /**
-     * Effectue une requête GET statique vers une URL donnée.
+     * Effectue une requête GET statique vers une URL donnée (interne ou externe).
      * @param string $url L'URL de l'API à appeler.
-     * @return array|false Les données retournées par l'API ou false en cas d'erreur.
+     * @param array $headers En-têtes HTTP supplémentaires optionnels.
+     * @param int $timeout Délai d'expiration en secondes.
+     * @return array Les données retournées par l'API ou un tableau d'erreur.
      */
-    public static function sendGet($url) {
-        $endpoint = self::$baseUrl . $url;
+    public static function sendGet($url, array $headers = [], int $timeout = 12) {
+        $isAbsolute = (bool)preg_match('#^https?://#i', $url);
+        $endpoint = $isAbsolute ? $url : (self::$baseUrl . $url);
+
+        $defaultHeaders = [
+            'Accept: application/json',
+            'User-Agent: FrameCourt-ERP/1.0',
+        ];
+        $allHeaders = array_merge($defaultHeaders, $headers);
+
+        $options = [
+            'http' => [
+                'method'        => 'GET',
+                'header'        => implode("\r\n", $allHeaders) . "\r\n",
+                'timeout'       => $timeout,
+                'ignore_errors' => true,
+            ],
+        ];
 
         try {
-            $response = file_get_contents($endpoint);
+            $context = stream_context_create($options);
+            $response = @file_get_contents($endpoint, false, $context);
 
             if ($response === false) {
                 throw new Exception('Failed to retrieve data');
             }
 
-            return json_decode($response, true);
+            // Vérification du code HTTP dans $http_response_header
+            $statusCode = 200;
+            if (!empty($http_response_header[0]) && preg_match('#HTTP/\S+\s+(\d{3})#', $http_response_header[0], $m)) {
+                $statusCode = (int)$m[1];
+            }
+
+            if ($statusCode < 200 || $statusCode >= 300) {
+                return [
+                    'error' => [
+                        'message' => 'Erreur HTTP lors de la requête GET',
+                        'code'    => $statusCode,
+                        'status'  => Standard_statusCode::getDescription($statusCode),
+                    ],
+                ];
+            }
+
+            $decoded = json_decode($response, true);
+            return is_array($decoded) ? $decoded : [];
         } catch (Exception $e) {
             error_log('Erreur lors de la requête GET: ' . $e->getMessage());
-            $http_code = http_response_code();
+            $http_code = http_response_code() ?: 500;
             return [
                 'error' => [
                     'message' => 'Erreur lors de la requête GET',
-                    'code' => $http_code,
-                    'status' => Standard_statusCode::getDescription($http_code)
-                ]
+                    'code'    => $http_code,
+                    'status'  => Standard_statusCode::getDescription($http_code),
+                ],
             ];
         }
     }

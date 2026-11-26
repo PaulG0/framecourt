@@ -339,8 +339,8 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
       ':userId1' => [$id_user, PDO::PARAM_INT],
       ':userId' => [$id_user, PDO::PARAM_INT]
     ];
-    $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
-    return $result;
+      $result = DatabaseConnection::executeQuery($sql, $params, 'fetch');
+      return $result ?: [];
   }
 
   public static function getAdresseListCustomerDetail_pro(int $id_customers, int $id_user): array
@@ -1844,4 +1844,47 @@ WHERE bc.Id_Business__customers = :Id_Business__customers
     $params = [':folderId' => [$folderId, \PDO::PARAM_INT]];
     DatabaseConnection::executeQuery($sql, $params);
   }
+
+    public static function upsertCustomerProDataAddon(int $id_customer_pro, string $name, string $dataValue, ?int $typeId = null): void
+    {
+        $sqlCheck = "SELECT Id_Business__customers_pro_data__addon
+                 FROM Business__customers_pro_data_addon
+                 WHERE Id_Business__customers_pro = :id_pro AND name = :name
+                 LIMIT 1";
+        $existing = DatabaseConnection::executeQuery($sqlCheck, [
+            ':id_pro' => [$id_customer_pro, PDO::PARAM_INT],
+            ':name'   => [$name, PDO::PARAM_STR],
+        ], 'fetch');
+
+        if (is_array($existing) && !empty($existing['Id_Business__customers_pro_data__addon'])) {
+            $sqlUpdate = "UPDATE Business__customers_pro_data_addon
+                    SET data_value = :data_value, date_creation = CURDATE()
+                    WHERE Id_Business__customers_pro_data__addon = :id_addon";
+            DatabaseConnection::executeQuery($sqlUpdate, [
+                ':data_value' => [$dataValue, PDO::PARAM_STR],
+                ':id_addon'   => [(int)$existing['Id_Business__customers_pro_data__addon'], PDO::PARAM_INT],
+            ]);
+        } else {
+            $sqlInsert = "INSERT INTO Business__customers_pro_data_addon
+                    (name, data_value, date_creation, Id_Business__type_data_addon, Id_Business__customers_pro)
+                    VALUES (:name, :data_value, CURDATE(), :type_id, :id_pro)";
+            DatabaseConnection::executeQuery($sqlInsert, [
+                ':name'       => [$name, PDO::PARAM_STR],
+                ':data_value' => [$dataValue, PDO::PARAM_STR],
+                ':type_id'    => [$typeId, $typeId !== null ? PDO::PARAM_INT : PDO::PARAM_NULL],
+                ':id_pro'     => [$id_customer_pro, PDO::PARAM_INT],
+            ]);
+        }
+    }
+
+    public static function getCustomerProDataAddons(int $id_customer_pro): array
+    {
+        $sql = "SELECT Id_Business__customers_pro_data__addon, name, data_value, date_creation
+            FROM Business__customers_pro_data_addon
+            WHERE Id_Business__customers_pro = :id_pro
+            ORDER BY name ASC";
+        return DatabaseConnection::executeQuery($sql, [
+            ':id_pro' => [$id_customer_pro, PDO::PARAM_INT],
+        ], 'fetchAll') ?: [];
+    }
 }

@@ -54,7 +54,6 @@ export class Business_ClientDetail_pro {
             <div class="info-card bg-gray-50 p-4 rounded-md shadow-sm">
                 <h2 class="text-lg font-semibold text-gray-700">Adresse</h2>
                 <ul class="mt-2 text-sm text-gray-600 space-y-1">
-
                     <li><strong>Pays:</strong> <span id="default_country"><span></li>
                     <li><strong>Ville:</strong> <span id="default_city"><span></li>
                     <li><strong>Code Postal:</strong> <span id="default_cp"><span></li>
@@ -108,32 +107,37 @@ export class Business_ClientDetail_pro {
     });
 
     let myTabs = new Module_Tab($(".tabTest"));
-    this.addressTab = new Business_ClientDetail_pro_Address(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
-    this.memberTab = new Business_ClientDetail_pro_MemberList(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
-    this.projectTab = new Business_ClientDetail_pro_project(null,self.cookie,self.ajax,self.id_customer,self.id_customer_pro);
+    this.addressTab = new Business_ClientDetail_pro_Address(null, self.cookie, self.ajax, self.id_customer, self.id_customer_pro);
+    this.memberTab = new Business_ClientDetail_pro_MemberList(null, self.cookie, self.ajax, self.id_customer, self.id_customer_pro);
+    this.financialTab = new Business_ClientDetail_pro_Financial(null, self.cookie, self.ajax, self.id_customer, self.id_customer_pro, self.customerData);
+    this.projectTab = new Business_ClientDetail_pro_project(null, self.cookie, self.ajax, self.id_customer, self.id_customer_pro);
 
     myTabs.addTabClass(
-      "AdressCustomer",
-      '<i class="fa-solid fa-map"></i>&nbsp;Adresse ',
-      this.addressTab
+        "AdressCustomer",
+        '<i class="fa-solid fa-map"></i>&nbsp;Adresse ',
+        this.addressTab
     );
     myTabs.addTabClass(
-      "ContactList",
-      ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre',
-      this.memberTab
-    );    
-    myTabs.addTabClass(
-      "ProjectList",
-      ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
-      this.projectTab
+        "ContactList",
+        ' <i class="fa-solid fa-people-group"></i>&nbsp;Membre',
+        this.memberTab
     );
-      
+    myTabs.addTabClass(
+        "FinancialInfo",
+        ' <i class="fa-solid fa-chart-line"></i>&nbsp;Finances',
+        this.financialTab
+    );
+    myTabs.addTabClass(
+        "ProjectList",
+        ' <i class="fa-solid fa-briefcase"></i>&nbsp;Projet',
+        this.projectTab
+    );
+
     myTabs.show();
   }
 
   // Charger les données si nécessaire
   loadData() {
-    // Implémenter la méthode pour charger des données
     let self = this;
     this.getDataCustomers_pro(this.id_customer, function (data) {
       if (!data) {
@@ -151,6 +155,13 @@ export class Business_ClientDetail_pro {
       $("#default_cp").html(data.default_cp);
       $("#default_address").html(data.default_address);
       $("#default_additional_address").html(data.default_additional_address);
+
+      if (self.financialTab) {
+        self.financialTab.customerData = data;
+        if (self.financialTab.container) {
+          self.financialTab.loadData(data);
+        }
+      }
     });
   }
 
@@ -232,16 +243,16 @@ export class Business_ClientDetail_pro {
     });
 
     this.ajax.post(
-      "Business",
-      "CustomerEditForm",
-      { dataToSave: JSON.stringify(formDataToJson) },
-      (error) => {
-        if (error) {
-          console.error("Erreur lors de la modification du client :", error);
-          return;
+        "Business",
+        "CustomerEditForm",
+        { dataToSave: JSON.stringify(formDataToJson) },
+        (error) => {
+          if (error) {
+            console.error("Erreur lors de la modification du client :", error);
+            return;
+          }
+          this.loadData();
         }
-        this.loadData();
-      }
     );
 
     return true;
@@ -252,12 +263,12 @@ export class Business_ClientDetail_pro {
       return;
     }
     const hasCode =
-      (this.customerData.siret && String(this.customerData.siret).trim() !== "") ||
-      (this.customerData.siren && String(this.customerData.siren).trim() !== "");
+        (this.customerData.siret && String(this.customerData.siret).trim() !== "") ||
+        (this.customerData.siren && String(this.customerData.siren).trim() !== "");
     if (!hasCode) {
       const errPopup = new Module_popup_error(
-        "SIRET / SIREN manquant",
-        "Veuillez d'abord renseigner un numéro SIRET ou SIREN via « Modifier le client »."
+          "SIRET / SIREN manquant",
+          "Veuillez d'abord renseigner un numéro SIRET ou SIREN via « Modifier le client »."
       );
       errPopup.show();
       return;
@@ -267,42 +278,42 @@ export class Business_ClientDetail_pro {
     $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin mr-1"></i> Synchro...');
 
     this.ajax.post(
-      "Business",
-      "syncWebCustomerPro",
-      {
-        id_customer: this.id_customer,
-        id_customer_pro: this.id_customer_pro || this.customerData.Id_Business__customers_pro || 0,
-      },
-      (error, data) => {
-        $btn.prop("disabled", false).html(originalHtml);
-        if (error || !data || !data.success) {
-          const msg = (data && data.message) || "Impossible de synchroniser les informations depuis l'annuaire officiel.";
-          const errPopup = new Module_popup_error("Erreur Synchro web", msg);
-          errPopup.show();
-          return;
-        }
+        "Business",
+        "syncWebCustomerPro",
+        {
+          id_customer: this.id_customer,
+          id_customer_pro: this.id_customer_pro || this.customerData.Id_Business__customers_pro || 0,
+        },
+        (error, data) => {
+          $btn.prop("disabled", false).html(originalHtml);
+          if (error || !data || !data.success) {
+            const msg = (data && data.message) || "Impossible de synchroniser les informations depuis l'annuaire officiel.";
+            const errPopup = new Module_popup_error("Erreur Synchro web", msg);
+            errPopup.show();
+            return;
+          }
 
-        this.loadData();
-        if (this.addressTab && typeof this.addressTab.loadData === "function") {
-          this.addressTab.loadData();
-        }
-        if (this.memberTab && typeof this.memberTab.loadData === "function") {
-          this.memberTab.loadData();
-        }
-        const summaryHtml = this.buildSyncSummaryHtml(data);
-        const summaryPopup = new Module_popup("Résultat de la synchronisation web", summaryHtml);
-        summaryPopup.width("width10");
-        summaryPopup.addFooterButtons([
-          {
-            label: "Fermer",
-            classes: ["btn", "success"],
-            onClick: () => {
-              summaryPopup.remove();
+          this.loadData();
+          if (this.addressTab && typeof this.addressTab.loadData === "function") {
+            this.addressTab.loadData();
+          }
+          if (this.memberTab && typeof this.memberTab.loadData === "function") {
+            this.memberTab.loadData();
+          }
+          const summaryHtml = this.buildSyncSummaryHtml(data);
+          const summaryPopup = new Module_popup("Résultat de la synchronisation web", summaryHtml);
+          summaryPopup.width("width10");
+          summaryPopup.addFooterButtons([
+            {
+              label: "Fermer",
+              classes: ["btn", "success"],
+              onClick: () => {
+                summaryPopup.remove();
+              },
             },
-          },
-        ]);
-        summaryPopup.show();
-      }
+          ]);
+          summaryPopup.show();
+        }
     );
   }
 
@@ -313,30 +324,30 @@ export class Business_ClientDetail_pro {
     const related = data.related_companies || [];
 
     const dirigeantRows = dirigeants.length
-      ? dirigeants
-          .map((d) => {
-            if (d.type === "personne morale") {
-              return `<li class="py-1 border-b border-gray-100"><strong>${d.denomination}</strong> (Personne morale — SIREN ${d.siren || "-"}) ${d.qualite ? `— <em>${d.qualite}</em>` : ""}</li>`;
-            }
-            return `<li class="py-1 border-b border-gray-100"><strong>${d.firstname} ${d.lastname}</strong> ${d.qualite ? `— <em>${d.qualite}</em>` : ""} ${d.annee_de_naissance ? `(né en ${d.annee_de_naissance})` : ""}</li>`;
-          })
-          .join("")
-      : '<li class="text-gray-500">Aucun dirigeant public trouvé.</li>';
+        ? dirigeants
+            .map((d) => {
+              if (d.type === "personne morale") {
+                return `<li class="py-1 border-b border-gray-100"><strong>${d.denomination}</strong> (Personne morale — SIREN ${d.siren || "-"}) ${d.qualite ? `— <em>${d.qualite}</em>` : ""}</li>`;
+              }
+              return `<li class="py-1 border-b border-gray-100"><strong>${d.firstname} ${d.lastname}</strong> ${d.qualite ? `— <em>${d.qualite}</em>` : ""} ${d.annee_de_naissance ? `(né en ${d.annee_de_naissance})` : ""}</li>`;
+            })
+            .join("")
+        : '<li class="text-gray-500">Aucun dirigeant public trouvé.</li>';
 
     const relatedRows = related.length
-      ? related
-          .map((r) => {
-            const badge =
-              r.status === "created"
-                ? '<span class="px-2 py-0.5 text-xs rounded bg-green-100 text-green-800">Créée</span>'
-                : '<span class="px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700">Déjà existante</span>';
-            return `<li class="py-1.5 border-b border-gray-100 flex items-center justify-between gap-2">
+        ? related
+            .map((r) => {
+              const badge =
+                  r.status === "created"
+                      ? '<span class="px-2 py-0.5 text-xs rounded bg-green-100 text-green-800">Créée</span>'
+                      : '<span class="px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700">Déjà existante</span>';
+              return `<li class="py-1.5 border-b border-gray-100 flex items-center justify-between gap-2">
               <span><strong>${r.name}</strong> — SIREN ${r.siren}${r.city ? ` (${r.city})` : ""}</span>
               ${badge}
             </li>`;
-          })
-          .join("")
-      : '<li class="text-gray-500">Aucune autre entreprise associée trouvée.</li>';
+            })
+            .join("")
+        : '<li class="text-gray-500">Aucune autre entreprise associée trouvée.</li>';
 
     return `
       <div class="space-y-4 text-sm text-gray-700">
@@ -359,44 +370,45 @@ export class Business_ClientDetail_pro {
     `;
   }
 
-
   getDataCustomers_pro(id_customer, callback) {
     this.ajax.post(
-      "Business",
-      "getDataCustomers_pro",
-      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de la récupération des informations d'entreprise :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
+        "Business",
+        "getDataCustomers_pro",
+        { id_customer: id_customer },
+        (error, data) => {
+          if (error) {
+            console.error(
+                "Erreur lors de la récupération des informations d'entreprise :",
+                error
+            );
+            callback(null);
+          } else {
+            callback(data);
+          }
         }
-      }
     );
   }
-  getListServiceProCustomers_pro(id_customer,callback){
+
+  getListServiceProCustomers_pro(id_customer, callback) {
     this.ajax.post(
-      "Business",
-      "getListServiceProCustomers_pro",
-      { id_customer: id_customer }, // Passer null ou omettre complètement l'argument
-      (error, data) => {
-        if (error) {
-          console.error(
-            "Erreur lors de l'acces au service d'entreprise :",
-            error
-          );
-          callback(null); // Passe `null` comme donnée en cas d'erreur
-        } else {
-          callback(data); // Passe les données en cas de succès
+        "Business",
+        "getListServiceProCustomers_pro",
+        { id_customer: id_customer },
+        (error, data) => {
+          if (error) {
+            console.error(
+                "Erreur lors de l'acces au service d'entreprise :",
+                error
+            );
+            callback(null);
+          } else {
+            callback(data);
+          }
         }
-      }
     );
   }
 }
+
 // Export de la classe pour utilisation dans d'autres modules
 export default Business_ClientDetail_pro;
 

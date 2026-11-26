@@ -133,5 +133,41 @@
         "crypto_ops_sec": 153716,
         "json_ops_sec": 162581,
         "memory_mb": 6
+    },
+    {
+        "timestamp": "2026-11-25 20:24:27",
+        "score": 100,
+        "total_duration_ms": 181.65,
+        "db_query_time_ms": 0.363,
+        "crypto_ops_sec": 223714,
+        "json_ops_sec": 212331,
+        "memory_mb": 4
+    },
+    {
+        "timestamp": "2026-11-25 20:24:31",
+        "score": 100,
+        "total_duration_ms": 146.75,
+        "db_query_time_ms": 0.365,
+        "crypto_ops_sec": 202389,
+        "json_ops_sec": 232168,
+        "memory_mb": 4
+    },
+    {
+        "timestamp": "2026-11-25 20:24:34",
+        "score": 100,
+        "total_duration_ms": 154.46,
+        "db_query_time_ms": 0.366,
+        "crypto_ops_sec": 203296,
+        "json_ops_sec": 191873,
+        "memory_mb": 4
+    },
+    {
+        "timestamp": "2026-11-25 20:24:35",
+        "score": 100,
+        "total_duration_ms": 150.14,
+        "db_query_time_ms": 0.349,
+        "crypto_ops_sec": 199084,
+        "json_ops_sec": 230256,
+        "memory_mb": 4
     }
 ]
