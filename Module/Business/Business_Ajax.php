@@ -107,8 +107,8 @@ class Business_Ajax extends ConfigAjax
             'updateProject' => [
                 'argument' => [
                     ['id_project', ['type' => 'Int']],
-                    ['name',       ['type' => 'String', 'optional' => true]],
-                    ['status',     ['type' => 'String', 'optional' => true]],
+                    ['name',       ['type' => 'String', 'default' => '']],
+                    ['status',     ['type' => 'String', 'default' => '']],
                 ],
                 'Perm' => 1,
                 'Receive' => 'POST'
@@ -243,6 +243,85 @@ class Business_Ajax extends ConfigAjax
                 'Perm' => 1,
                 'Receive' => 'POST'
             ],
+            'getRelatedCompaniesByCustomer' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']],
+                    ['siren',       ['type' => 'String', 'default' => '']],
+                    ['firstname',   ['type' => 'String', 'default' => '']],
+                    ['lastname',    ['type' => 'String', 'default' => '']],
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'getDataCustomers_private' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'getProjectSolutionList' => [
+                'argument' => [
+                    ['id_project', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'addProjectSolution' => [
+                'argument' => [
+                    ['dataJson', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'deleteProjectSolution' => [
+                'argument' => [
+                    ['id_solution', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'deleteCustomer' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'searchCompanyWeb' => [
+                'argument' => [
+                    ['query', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'importCompanyBySiren' => [
+                'argument' => [
+                    ['siren', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'saveStakeholderShare' => [
+                'argument' => [
+                    ['id_customer_pro', ['type' => 'Int']],
+                    ['entity_type', ['type' => 'String']],
+                    ['id_contact', ['type' => 'Int']],
+                    ['siren', ['type' => 'String']],
+                    ['label', ['type' => 'String']],
+                    ['percent', ['type' => 'String']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
+            'getStakeholdersSummary' => [
+                'argument' => [
+                    ['id_customer', ['type' => 'Int']],
+                    ['id_customer_pro', ['type' => 'Int']]
+                ],
+                'Perm' => 1,
+                'Receive' => 'POST'
+            ],
 
 
 
@@ -266,8 +345,8 @@ class Business_Ajax extends ConfigAjax
     }
     public function CustomerSaveForm($dataToSave): Standard_statusCode
     {
-        Business_Controller::CustomerSaveForm($dataToSave);
-        return new Standard_statusCode(200);
+        $result = Business_Controller::CustomerSaveForm($dataToSave);
+        return new Standard_statusCode(200, $result);
     }
     public function CustomerEditForm($dataToSave): Standard_statusCode
     {
@@ -316,8 +395,8 @@ class Business_Ajax extends ConfigAjax
     }
     public function removeProjectSend(Int $id_project): Standard_statusCode
     {
-        Business_Controller::removeProjectSend($id_project);
-        return new Standard_statusCode(200);
+        $result = Business_Controller::removeProjectSend($id_project);
+        return new Standard_statusCode(200, ['success' => (bool)$result]);
     }
 
     public function updateProject(Int $id_project, ?String $name = null, ?String $status = null): Standard_statusCode
@@ -455,5 +534,81 @@ class Business_Ajax extends ConfigAjax
         } else {
             return new Standard_statusCode(500, ['success' => false, 'error' => 'Impossible de supprimer le dossier']);
         }
+    }
+
+    public function getRelatedCompaniesByCustomer(
+        Int $id_customer,
+        ?String $siren = null,
+        ?String $firstname = null,
+        ?String $lastname = null
+    ): Standard_statusCode {
+        $result = Business_Controller::getRelatedCompaniesByCustomer($id_customer, $siren, $firstname, $lastname);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function getDataCustomers_private(Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::getDataCustomers_private($id_customer);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function getProjectSolutionList(Int $id_project): Standard_statusCode
+    {
+        $result = Business_Controller::getProjectSolutionList($id_project);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function addProjectSolution(String $dataJson): Standard_statusCode
+    {
+        $result = Business_Controller::addProjectSolution($dataJson);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function deleteProjectSolution(Int $id_solution): Standard_statusCode
+    {
+        $result = Business_Controller::deleteProjectSolution($id_solution);
+        return new Standard_statusCode(200, $result);
+    }
+    public function deleteCustomer(Int $id_customer): Standard_statusCode
+    {
+        $result = Business_Controller::deleteCustomer($id_customer);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function searchCompanyWeb(String $query): Standard_statusCode
+    {
+        $result = Business_Controller::searchCompanyWeb($query);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function importCompanyBySiren(String $siren): Standard_statusCode
+    {
+        $result = Business_Controller::importCompanyBySiren($siren);
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function saveStakeholderShare(
+        Int $id_customer_pro,
+        String $entity_type,
+        Int $id_contact,
+        String $siren,
+        String $label,
+        String $percent
+    ): Standard_statusCode {
+        $result = Business_Controller::saveStakeholderShare(
+            $id_customer_pro,
+            $entity_type,
+            $id_contact,
+            $siren,
+            $label,
+            (float)str_replace(',', '.', $percent)
+        );
+        return new Standard_statusCode(200, $result);
+    }
+
+    public function getStakeholdersSummary(Int $id_customer, Int $id_customer_pro): Standard_statusCode
+    {
+        $result = Business_Controller::getStakeholdersSummary($id_customer, $id_customer_pro);
+        return new Standard_statusCode(200, $result);
     }
 }

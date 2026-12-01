@@ -22,7 +22,7 @@ class Business_Controller
     return $result;
   }
 
-  public static function CustomerSaveForm($dataToSave): void
+  public static function CustomerSaveForm($dataToSave): array
   {
     // Décoder les données JSON en tableau associatif
     $jsondata = json_decode($dataToSave, true);
@@ -35,10 +35,38 @@ class Business_Controller
     // Vérifier si 'typeCustomer' existe dans le tableau
     if (isset($jsondata['client_type_form'])) {
       if ($jsondata['client_type_form'] === 'pro') {
-        Business_Request::CustomerSavePro($jsondata['name'], $jsondata['vat_number'], $jsondata['siret'], $jsondata['siren'], $jsondata['Id_Business__customers_pro_type'], ConfigUser::getUserCompagnyChoice());
+        $created = Business_Request::CustomerSavePro(
+          (string)($jsondata['name'] ?? ''),
+          (string)($jsondata['vat_number'] ?? ''),
+          (string)($jsondata['siret'] ?? ''),
+          (string)($jsondata['siren'] ?? ''),
+          (int)($jsondata['Id_Business__customers_pro_type'] ?? 5),
+          ConfigUser::getUserCompagnyChoice()
+        );
+
+        $autoSync = !isset($jsondata['auto_sync']) || (string)$jsondata['auto_sync'] !== '0';
+        $hasCode  = !empty($jsondata['siren']) || !empty($jsondata['siret']);
+        $syncRes  = null;
+        if ($autoSync && $hasCode && !empty($created['id_customer']) && !empty($created['id_customer_pro'])) {
+          $syncRes = self::syncWebCustomerPro((int)$created['id_customer'], (int)$created['id_customer_pro']);
+        }
+
+        return [
+          'success'         => true,
+          'id_customer'     => (int)($created['id_customer'] ?? 0),
+          'id_customer_pro' => (int)($created['id_customer_pro'] ?? 0),
+          'synced'          => !empty($syncRes['success']),
+        ];
       } else {
-        // Appeler une méthode pour enregistrer un client particulier (non encore définie)
-        Business_Request::CustomerSavePrivate($jsondata['firstname'], $jsondata['lastname'], $jsondata['birthday'], $jsondata['mail'], $jsondata['phone'], ConfigUser::getUserCompagnyChoice());
+        Business_Request::CustomerSavePrivate(
+          (string)($jsondata['firstname'] ?? ''),
+          (string)($jsondata['lastname'] ?? ''),
+          (string)($jsondata['birthday'] ?? ''),
+          (string)($jsondata['mail'] ?? ''),
+          (string)($jsondata['phone'] ?? ''),
+          ConfigUser::getUserCompagnyChoice()
+        );
+        return ['success' => true];
       }
     } else {
       throw new \InvalidArgumentException("'typeCustomer' key is missing in the data.");
@@ -74,7 +102,7 @@ class Business_Controller
 
 
 
-  private static function syncSiegeAddress(int $id_customer, array $siege): ?array
+  private static function syncSiegeAddress(int $id_customer, array $siege, bool $isDefault = true): ?array
   {
     if (empty($siege)) {
       return null;
@@ -97,13 +125,12 @@ class Business_Controller
     $existing = Business_Request::checkExistingCustomerAddress($country, $city, $cp, $street, $additional, $id_customer);
     if ($existing == 0) {
       $newAddrId = Business_Request::createAddress($country, $city, $cp, $street, $additional);
-      Business_Request::linkAddressToCustomer($newAddrId, $id_customer, true);
-    } elseif ($existing == 1) {
+      Business_Request::linkAddressToCustomer($newAddrId, $id_customer, $isDefault);
+    } elseif ($existing == 1 || $existing == 2) {
       $addrId = Business_Request::getAddressId($country, $city, $cp, $street, $additional);
-      Business_Request::linkAddressToCustomer($addrId, $id_customer, true);
-    } elseif ($existing == 2) {
-      $addrId = Business_Request::getAddressId($country, $city, $cp, $street, $additional);
-      Business_Request::linkAddressToCustomer($addrId, $id_customer, true);
+      if ($isDefault || $existing == 1) {
+        Business_Request::linkAddressToCustomer($addrId, $id_customer, $isDefault);
+      }
     }
 
     return [
@@ -112,7 +139,43 @@ class Business_Controller
       'cp' => $cp,
       'address' => $street,
       'additional_address' => $additional,
+      'is_siege' => $isDefault,
     ];
+  }
+
+  /**
+   * Synchronise le siège ET tous les établissements secondaires du client pro.
+   */
+  private static function syncAllCompanyAddresses(int $id_customer, array $company): array
+  {
+    $synced = [];
+    $seenKeys = [];
+
+    $siege = $company['siege'] ?? [];
+    if (!empty($siege)) {
+      $res = self::syncSiegeAddress($id_customer, $siege, true);
+      if ($res) {
+        $key = mb_strtolower($res['address'] . '|' . $res['cp'] . '|' . $res['city']);
+        $seenKeys[$key] = true;
+        $synced[] = $res;
+      }
+    }
+
+    $siegeSiret = (string)($siege['siret'] ?? '');
+    foreach (($company['matching_etablissements'] ?? []) as $etab) {
+      $siret = (string)($etab['siret'] ?? '');
+      $isSiege = !empty($etab['est_siege']) || ($siegeSiret !== '' && $siret === $siegeSiret);
+      $res = self::syncSiegeAddress($id_customer, $etab, $isSiege);
+      if ($res) {
+        $key = mb_strtolower($res['address'] . '|' . $res['cp'] . '|' . $res['city']);
+        if (!isset($seenKeys[$key])) {
+          $seenKeys[$key] = true;
+          $synced[] = $res;
+        }
+      }
+    }
+
+    return $synced;
   }
 
   private static function matchesDirigeantPerson(array $dirigeants, string $lastName, string $firstName, string $birthYear): bool
@@ -156,7 +219,7 @@ class Business_Controller
       $proId = (int)($created['Id_Business__customers_pro'] ?? 0);
       $custId = (int)($created['Id_Business__customers'] ?? 0);
       if ($custId > 0) {
-        self::syncSiegeAddress($custId, $siege);
+        self::syncAllCompanyAddresses($custId, $company);
       }
       $status = 'created';
     }
@@ -288,30 +351,25 @@ class Business_Controller
   }
 
 
-  public static function removeProjectSend(int $idProject)
+  private static function deletePhysicalFiles(array $privateNames): void
   {
-    $deleteOffers = Business_Request::deleteOffersByProject($idProject);
-
-    // 2. Récupérer les product_tier liés au projet
-    $productTiers = Business_Request::getProductTiersByProject($idProject);
-
-    // 3. Supprimer les liaisons project ↔ produits
-    $deleteProjectProducts = Business_Request::deleteProjectProducts($idProject);
-
-    // 4. Pour chaque product_tier, vérifier s’il est encore utilisé ailleurs et le supprimer s’il est orphelin
-    $deletedTiers = true;
-    foreach ($productTiers as $tier) {
-      $tierId = $tier['Id_Business__product_tier'];
-      $stillUsed = Business_Request::isProductTierStillUsed($tierId);
-      if (!$stillUsed) {
-        $deletedTiers = $deletedTiers && Business_Request::deleteProductTier($tierId);
+    $uploadDir = BASE_DIR . 'Data/Business/Files/';
+    foreach ($privateNames as $privateName) {
+      if (empty($privateName)) {
+        continue;
+      }
+      $filePath = $uploadDir . basename((string)$privateName);
+      if (is_file($filePath)) {
+        @unlink($filePath);
       }
     }
+  }
 
-    // 5. Supprimer enfin le projet
-    $deleteProject = Business_Request::deleteProject($idProject);
-
-    return $deleteOffers && $deleteProjectProducts && $deletedTiers && $deleteProject;
+  public static function removeProjectSend(int $idProject)
+  {
+    $res = Business_Request::deleteProjectCascade($idProject);
+    self::deletePhysicalFiles($res['physical_files'] ?? []);
+    return $res['success'] ?? false;
   }
 
   /**
@@ -693,12 +751,7 @@ class Business_Controller
       return ['status' => 'error', 'message' => 'Fichier introuvable'];
     }
 
-    $uploadDir = BASE_DIR . 'Data/Business/Files/';
-    $path = $uploadDir . $file['private_name'];
-
-    if (file_exists($path)) {
-      unlink($path);
-    }
+    self::deletePhysicalFiles([$file['private_name'] ?? '']);
 
     Business_Request::deleteProjectFile($idFile);
     return ['status' => 'success', 'message' => 'Fichier supprimé'];
@@ -708,19 +761,17 @@ class Business_Controller
 
   public static function deleteProjectFolderRecursive(int $folderId): bool
   {
-    // 1️⃣ Supprimer tous les fichiers du dossier
-    $files = Business_Request::getProjectFilesByFolder(0, $folderId); // le 0 si id_project n'est pas nécessaire ici
+    // 1️⃣ Supprimer tous les fichiers du dossier (physiques + BDD)
+    $files = Business_Request::getFilesDirectInFolder($folderId);
     foreach ($files as $file) {
-      $uploadDir = BASE_DIR . 'Data/Business/Files/';
-      $filePath = $uploadDir . $file['private_name'];
-      if (file_exists($filePath)) unlink($filePath); // supprime le fichier physique
-      Business_Request::deleteProjectFile($file['Id_Business__project_file']);
+      self::deletePhysicalFiles([$file['private_name'] ?? '']);
+      Business_Request::deleteProjectFile((int)$file['Id_Business__project_file']);
     }
 
     // 2️⃣ Supprimer tous les sous-dossiers récursivement
     $subfolders = Business_Request::getSubFolders($folderId);
     foreach ($subfolders as $sub) {
-      self::deleteProjectFolderRecursive($sub['Id_Business__project_folder']);
+      self::deleteProjectFolderRecursive((int)$sub['Id_Business__project_folder']);
     }
 
     // 3️⃣ Supprimer le dossier lui-même
@@ -786,12 +837,15 @@ class Business_Controller
             Business_Request::CustomerEditPro($targetProId, $name, $vatNumber, $siret, $siren, $legalTypeId);
         }
 
-        $syncedAddress = self::syncSiegeAddress($id_customer, $siege);
+        $syncedAddresses = self::syncAllCompanyAddresses($id_customer, $company);
+        $syncedAddress   = $syncedAddresses[0] ?? null;
         [$dirigeants, $relatedCompanies] = self::syncDirigeantsAndRelatedCompanies($company, $siren, $targetProId);
 
         $financialProfile = Global_EntrepriseApi::buildFinancialProfile($siren, $company, $dirigeants);
 
+        // Fusionner les parts sociales manuelles / auto déjà enregistrées
         if ($targetProId > 0) {
+            self::applyStoredSharesToProfile($targetProId, $company, $financialProfile);
             Business_Request::upsertCustomerProDataAddon(
                 $targetProId,
                 'web_financial_profile',
@@ -811,6 +865,7 @@ class Business_Controller
                 'activite_principale' => (string)($company['activite_principale'] ?? ''),
             ],
             'address'           => $syncedAddress,
+            'addresses_count'   => count($syncedAddresses),
             'dirigeants'        => $dirigeants,
             'related_companies' => $relatedCompanies,
             'financials'        => $financialProfile,
@@ -871,23 +926,607 @@ class Business_Controller
                 $pmSiren = Global_StringInteract::onlyDigits((string)($dirigeant['siren'] ?? ''));
                 $pmName  = (string)($dirigeant['denomination'] ?? '');
 
-                $dirigeants[] = [
-                    'type'         => 'personne morale',
-                    'denomination' => $pmName,
-                    'siren'        => $pmSiren,
-                    'qualite'      => (string)($dirigeant['qualite'] ?? ''),
-                ];
+                $pmCustId = 0;
+                $pmProId  = 0;
 
                 if ($pmSiren !== '' && !isset($seenSirens[$pmSiren])) {
                     $pmCompany = Global_EntrepriseApi::findByCode($pmSiren);
                     if ($pmCompany && ($pmCompany['siren'] ?? '') === $pmSiren) {
                         $seenSirens[$pmSiren] = true;
-                        $relatedCompanies[] = self::ensureRelatedProCompany($pmCompany, $compagnyChoice);
+                        $ensured = self::ensureRelatedProCompany($pmCompany, $compagnyChoice);
+                        $pmCustId = (int)($ensured['id_customer'] ?? 0);
+                        $pmProId  = (int)($ensured['id_customer_pro'] ?? 0);
+                        $relatedCompanies[] = $ensured;
+                    }
+                } elseif ($pmSiren !== '') {
+                    $existingPm = Business_Request::findCustomerProBySiren($pmSiren);
+                    if ($existingPm) {
+                        $pmCustId = (int)($existingPm['Id_Business__customers'] ?? 0);
+                        $pmProId  = (int)($existingPm['Id_Business__customers_pro'] ?? 0);
                     }
                 }
+
+                $dirigeants[] = [
+                    'type'            => 'personne morale',
+                    'denomination'    => $pmName,
+                    'siren'           => $pmSiren,
+                    'qualite'         => (string)($dirigeant['qualite'] ?? ''),
+                    'id_customer'     => $pmCustId,
+                    'id_customer_pro' => $pmProId,
+                ];
             }
         }
 
         return [$dirigeants, $relatedCompanies];
     }
+
+    public static function getRelatedCompaniesByCustomer(
+        int $id_customer,
+        ?string $targetSiren = null,
+        ?string $targetFirstname = null,
+        ?string $targetLastname = null
+    ): array {
+        try {
+            $cleanTargetSiren = $targetSiren ? Global_StringInteract::onlyDigits($targetSiren) : '';
+            $cleanFirst       = trim((string)$targetFirstname);
+            $cleanLast        = trim((string)$targetLastname);
+
+            $customer = $id_customer > 0 ? Business_Request::getCustomerIdentityForRelatedSearch($id_customer) : [];
+            if (empty($customer) && $cleanTargetSiren === '' && $cleanFirst === '' && $cleanLast === '') {
+                return ['success' => false, 'message' => 'Client introuvable.', 'companies' => []];
+            }
+
+            $isPro                 = !empty($customer['Id_Business__customers_pro']);
+            $companiesBySiren      = [];
+            $companiesWithoutSiren = [];
+            $mainSiren             = $isPro ? Global_StringInteract::onlyDigits((string)($customer['siren'] ?? '')) : '';
+
+            // Cas 1 : Ciblage direct d'une personne morale (actionnaire / dirigeant société via SIREN)
+            if ($cleanTargetSiren !== '') {
+                $local = Business_Request::findCustomerProBySiren($cleanTargetSiren);
+                if ($local) {
+                    $companiesBySiren[$cleanTargetSiren] = [
+                        'name'            => (string)($local['name'] ?? $cleanTargetSiren),
+                        'siren'           => $cleanTargetSiren,
+                        'siret'           => (string)($local['siret'] ?? ''),
+                        'role'            => 'Personne morale liée (ERP)',
+                        'city'            => '',
+                        'in_erp'          => true,
+                        'id_customer'     => (int)$local['Id_Business__customers'],
+                        'id_customer_pro' => (int)$local['Id_Business__customers_pro'],
+                    ];
+                } else {
+                    $apiCompany = Global_EntrepriseApi::findByCode($cleanTargetSiren);
+                    if ($apiCompany) {
+                        $siege = $apiCompany['siege'] ?? [];
+                        $companiesBySiren[$cleanTargetSiren] = [
+                            'name'            => (string)($apiCompany['nom_complet'] ?? $apiCompany['nom_raison_sociale'] ?? $cleanTargetSiren),
+                            'siren'           => $cleanTargetSiren,
+                            'siret'           => (string)($siege['siret'] ?? ''),
+                            'role'            => 'Personne morale liée',
+                            'city'            => (string)($siege['libelle_commune'] ?? ''),
+                            'in_erp'          => false,
+                            'id_customer'     => 0,
+                            'id_customer_pro' => 0,
+                        ];
+                    }
+                }
+
+                return [
+                    'success'        => true,
+                    'customer_label' => $cleanTargetSiren,
+                    'is_pro'         => $isPro,
+                    'companies'      => array_values($companiesBySiren),
+                ];
+            }
+
+            // Cas 2 : Ciblage direct d'une personne physique (actionnaire, dirigeant ou membre)
+            if ($cleanFirst !== '' || $cleanLast !== '') {
+                if ($cleanFirst !== '' && $cleanLast !== '') {
+                    foreach (Business_Request::getLocalCompaniesByPersonName($cleanFirst, $cleanLast) as $localRow) {
+                        $s = Global_StringInteract::onlyDigits((string)($localRow['siren'] ?? ''));
+                        $entry = [
+                            'name'            => (string)$localRow['name'],
+                            'siren'           => $s,
+                            'siret'           => (string)($localRow['siret'] ?? ''),
+                            'role'            => "Contact / Dirigeant ({$cleanFirst} {$cleanLast})",
+                            'city'            => '',
+                            'in_erp'          => true,
+                            'id_customer'     => (int)$localRow['Id_Business__customers'],
+                            'id_customer_pro' => (int)$localRow['Id_Business__customers_pro'],
+                        ];
+                        if ($s !== '') {
+                            $companiesBySiren[$s] = $entry;
+                        } else {
+                            $companiesWithoutSiren[] = $entry;
+                        }
+                    }
+
+                    $apiRes = Global_EntrepriseApi::searchEntreprise([
+                        'nom_personne'       => $cleanLast,
+                        'prenoms_personne'   => $cleanFirst,
+                        'etat_administratif' => 'A',
+                        'per_page'           => 15,
+                    ]);
+                    foreach (($apiRes['results'] ?? []) as $other) {
+                        $s = Global_StringInteract::onlyDigits((string)($other['siren'] ?? ''));
+                        if ($s === '' || isset($companiesBySiren[$s])) {
+                            continue;
+                        }
+                        if (!self::matchesDirigeantPerson($other['dirigeants'] ?? [], $cleanLast, $cleanFirst, '')) {
+                            continue;
+                        }
+                        $local = Business_Request::findCustomerProBySiren($s);
+                        $siege = $other['siege'] ?? [];
+                        $qualite = 'Dirigeant';
+                        foreach (($other['dirigeants'] ?? []) as $d) {
+                            if (($d['type_dirigeant'] ?? '') === 'personne physique'
+                                && mb_strtolower(trim((string)($d['nom'] ?? ''))) === mb_strtolower($cleanLast)) {
+                                $qualite = (string)($d['qualite'] ?? 'Dirigeant');
+                                break;
+                            }
+                        }
+
+                        $companiesBySiren[$s] = [
+                            'name'            => (string)($other['nom_complet'] ?? $other['nom_raison_sociale'] ?? $s),
+                            'siren'           => $s,
+                            'siret'           => (string)($siege['siret'] ?? ''),
+                            'role'            => "{$qualite} ({$cleanFirst} {$cleanLast})",
+                            'city'            => (string)($siege['libelle_commune'] ?? ''),
+                            'in_erp'          => !empty($local),
+                            'id_customer'     => (int)($local['Id_Business__customers'] ?? 0),
+                            'id_customer_pro' => (int)($local['Id_Business__customers_pro'] ?? 0),
+                        ];
+                    }
+                }
+
+                return [
+                    'success'        => true,
+                    'customer_label' => trim("{$cleanFirst} {$cleanLast}"),
+                    'is_pro'         => $isPro,
+                    'companies'      => array_merge(array_values($companiesBySiren), $companiesWithoutSiren),
+                ];
+            }
+
+            // Cas 3 : Recherche globale sur toute la fiche client (comportement existant)
+            if ($isPro) {
+                $proId = (int)$customer['Id_Business__customers_pro'];
+
+                $addons = Business_Request::getCustomerProDataAddons($proId);
+                foreach ($addons as $addon) {
+                    if ($addon['name'] === 'web_financial_profile') {
+                        $profile = json_decode((string)$addon['data_value'], true);
+                        foreach (($profile['dirigeants'] ?? []) as $dir) {
+                            if (($dir['type'] ?? '') === 'personne morale' && !empty($dir['siren'])) {
+                                $s = Global_StringInteract::onlyDigits((string)$dir['siren']);
+                                if ($s !== '' && $s !== $mainSiren) {
+                                    $local = Business_Request::findCustomerProBySiren($s);
+                                    $companiesBySiren[$s] = [
+                                        'name'            => (string)($dir['denomination'] ?? ($local['name'] ?? $s)),
+                                        'siren'           => $s,
+                                        'siret'           => (string)($local['siret'] ?? ''),
+                                        'role'            => (string)($dir['qualite'] ?? 'Dirigeant (Personne morale)'),
+                                        'city'            => '',
+                                        'in_erp'          => !empty($local),
+                                        'id_customer'     => (int)($local['Id_Business__customers'] ?? 0),
+                                        'id_customer_pro' => (int)($local['Id_Business__customers_pro'] ?? 0),
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                $members = Business_Request::getMemberListCustomerDetail_pro($id_customer) ?: [];
+                foreach ($members as $member) {
+                    $fName = trim((string)($member['prenom'] ?? ''));
+                    $lName = trim((string)($member['nom'] ?? ''));
+                    if ($fName === '' || $lName === '') {
+                        continue;
+                    }
+
+                    foreach (Business_Request::getLocalCompaniesByPersonName($fName, $lName) as $localRow) {
+                        $s = Global_StringInteract::onlyDigits((string)($localRow['siren'] ?? ''));
+                        if ($s !== '' && $s === $mainSiren) {
+                            continue;
+                        }
+                        $entry = [
+                            'name'            => (string)$localRow['name'],
+                            'siren'           => $s,
+                            'siret'           => (string)($localRow['siret'] ?? ''),
+                            'role'            => "Via {$fName} {$lName}",
+                            'city'            => '',
+                            'in_erp'          => true,
+                            'id_customer'     => (int)$localRow['Id_Business__customers'],
+                            'id_customer_pro' => (int)$localRow['Id_Business__customers_pro'],
+                        ];
+                        if ($s !== '') {
+                            $companiesBySiren[$s] = $entry;
+                        } else {
+                            $companiesWithoutSiren[] = $entry;
+                        }
+                    }
+
+                    $apiRes = Global_EntrepriseApi::searchEntreprise([
+                        'nom_personne'       => $lName,
+                        'prenoms_personne'   => $fName,
+                        'etat_administratif' => 'A',
+                        'per_page'           => 10,
+                    ]);
+                    foreach (($apiRes['results'] ?? []) as $other) {
+                        $s = Global_StringInteract::onlyDigits((string)($other['siren'] ?? ''));
+                        if ($s === '' || $s === $mainSiren || isset($companiesBySiren[$s])) {
+                            continue;
+                        }
+                        if (!self::matchesDirigeantPerson($other['dirigeants'] ?? [], $lName, $fName, '')) {
+                            continue;
+                        }
+                        $local = Business_Request::findCustomerProBySiren($s);
+                        $siege = $other['siege'] ?? [];
+                        $companiesBySiren[$s] = [
+                            'name'            => (string)($other['nom_complet'] ?? $other['nom_raison_sociale'] ?? $s),
+                            'siren'           => $s,
+                            'siret'           => (string)($siege['siret'] ?? ''),
+                            'role'            => "Dirigeant ({$fName} {$lName})",
+                            'city'            => (string)($siege['libelle_commune'] ?? ''),
+                            'in_erp'          => !empty($local),
+                            'id_customer'     => (int)($local['Id_Business__customers'] ?? 0),
+                            'id_customer_pro' => (int)($local['Id_Business__customers_pro'] ?? 0),
+                        ];
+                    }
+                }
+
+                $label = (string)($customer['pro_name'] ?? 'Entreprise');
+            } else {
+                $fName = trim((string)($customer['firstname'] ?? ''));
+                $lName = trim((string)($customer['lastname'] ?? ''));
+                $label = trim("{$fName} {$lName}");
+
+                if ($fName !== '' && $lName !== '') {
+                    foreach (Business_Request::getLocalCompaniesByPersonName($fName, $lName) as $localRow) {
+                        $s = Global_StringInteract::onlyDigits((string)($localRow['siren'] ?? ''));
+                        $entry = [
+                            'name'            => (string)$localRow['name'],
+                            'siren'           => $s,
+                            'siret'           => (string)($localRow['siret'] ?? ''),
+                            'role'            => 'Contact / Dirigeant (ERP)',
+                            'city'            => '',
+                            'in_erp'          => true,
+                            'id_customer'     => (int)$localRow['Id_Business__customers'],
+                            'id_customer_pro' => (int)$localRow['Id_Business__customers_pro'],
+                        ];
+                        if ($s !== '') {
+                            $companiesBySiren[$s] = $entry;
+                        } else {
+                            $companiesWithoutSiren[] = $entry;
+                        }
+                    }
+
+                    $apiRes = Global_EntrepriseApi::searchEntreprise([
+                        'nom_personne'       => $lName,
+                        'prenoms_personne'   => $fName,
+                        'etat_administratif' => 'A',
+                        'per_page'           => 15,
+                    ]);
+                    foreach (($apiRes['results'] ?? []) as $other) {
+                        $s = Global_StringInteract::onlyDigits((string)($other['siren'] ?? ''));
+                        if ($s === '' || isset($companiesBySiren[$s])) {
+                            continue;
+                        }
+                        if (!self::matchesDirigeantPerson($other['dirigeants'] ?? [], $lName, $fName, '')) {
+                            continue;
+                        }
+                        $local = Business_Request::findCustomerProBySiren($s);
+                        $siege = $other['siege'] ?? [];
+                        $qualite = 'Dirigeant';
+                        foreach (($other['dirigeants'] ?? []) as $d) {
+                            if (($d['type_dirigeant'] ?? '') === 'personne physique'
+                                && mb_strtolower(trim((string)($d['nom'] ?? ''))) === mb_strtolower($lName)) {
+                                $qualite = (string)($d['qualite'] ?? 'Dirigeant');
+                                break;
+                            }
+                        }
+
+                        $companiesBySiren[$s] = [
+                            'name'            => (string)($other['nom_complet'] ?? $other['nom_raison_sociale'] ?? $s),
+                            'siren'           => $s,
+                            'siret'           => (string)($siege['siret'] ?? ''),
+                            'role'            => $qualite,
+                            'city'            => (string)($siege['libelle_commune'] ?? ''),
+                            'in_erp'          => !empty($local),
+                            'id_customer'     => (int)($local['Id_Business__customers'] ?? 0),
+                            'id_customer_pro' => (int)($local['Id_Business__customers_pro'] ?? 0),
+                        ];
+                    }
+                }
+            }
+
+            $companies = array_merge(array_values($companiesBySiren), $companiesWithoutSiren);
+
+            return [
+                'success'        => true,
+                'customer_label' => $label,
+                'is_pro'         => $isPro,
+                'companies'      => $companies,
+            ];
+        } catch (\Throwable $e) {
+            error_log('getRelatedCompaniesByCustomer error: ' . $e->getMessage());
+            return [
+                'success'   => false,
+                'message'   => 'Erreur lors de la recherche des entreprises liées.',
+                'companies' => [],
+            ];
+        }
+    }
+    public static function getDataCustomers_private(int $id_customers): array
+    {
+        $id_user = ConfigUser::getUserId();
+        return Business_Request::getInfoCustomerDetail_private($id_customers, $id_user);
+    }
+
+    public static function deleteCustomer(int $id_customer): array
+    {
+        if ($id_customer <= 0) {
+            return ['success' => false, 'message' => 'Identifiant client invalide.'];
+        }
+
+        $id_user = ConfigUser::getUserId();
+        $customerInfo = Business_Request::getInfoCustomerDetail_pro($id_customer, $id_user);
+        if (empty($customerInfo)) {
+            return ['success' => false, 'message' => 'Client introuvable ou accès non autorisé.'];
+        }
+
+        $res = Business_Request::deleteCustomerCascade($id_customer);
+
+        // Supprimer les fichiers physiques associés sur le disque
+        self::deletePhysicalFiles($res['physical_files'] ?? []);
+
+        return [
+            'success' => $res['success'],
+            'message' => $res['success'] ? 'Client et toutes ses données associées supprimés.' : 'Erreur lors de la suppression du client.'
+        ];
+    }
+
+    /**
+     * Applique les parts sociales enregistrées (et auto-détecte 100% pour EURL/SASU unipersonnelles).
+     */
+    private static function applyStoredSharesToProfile(int $id_customer_pro, array $company, array &$financialProfile): void
+    {
+        $nature = (string)($company['nature_juridique'] ?? '');
+        $isUnipersonnelle = in_array($nature, ['5498', '5720'], true);
+
+        $addons = Business_Request::getCustomerProDataAddons($id_customer_pro);
+        $storedShares = [];
+        foreach ($addons as $addon) {
+            if ($addon['name'] === 'shareholders_ownership') {
+                $decoded = json_decode((string)$addon['data_value'], true);
+                if (is_array($decoded)) {
+                    $storedShares = $decoded;
+                }
+            }
+        }
+
+        // Si unipersonnelle et 1 seul dirigeant, pré-remplir 100% si non déjà défini
+        $dirigeants = $financialProfile['dirigeants'] ?? [];
+        if ($isUnipersonnelle && count($dirigeants) === 1 && empty($storedShares)) {
+            $d = $dirigeants[0];
+            $isMorale = ($d['type'] ?? '') === 'personne morale';
+            $key = $isMorale
+                ? ('pm_' . ($d['siren'] ?? mb_strtolower((string)($d['denomination'] ?? ''))))
+                : ('pp_' . mb_strtolower(trim(($d['firstname'] ?? '') . ' ' . ($d['lastname'] ?? ''))));
+
+            $storedShares[$key] = [
+                'type'        => $d['type'] ?? 'personne physique',
+                'siren'       => (string)($d['siren'] ?? ''),
+                'firstname'   => (string)($d['firstname'] ?? ''),
+                'lastname'    => (string)($d['lastname'] ?? ''),
+                'denomination'=> (string)($d['denomination'] ?? ''),
+                'parts'       => 100.0,
+            ];
+            Business_Request::upsertCustomerProDataAddon(
+                $id_customer_pro,
+                'shareholders_ownership',
+                json_encode($storedShares, JSON_UNESCAPED_UNICODE)
+            );
+        }
+
+        if (!empty($storedShares)) {
+            $byKey = [];
+            foreach (($financialProfile['actionnaires'] ?? []) as $act) {
+                $k = (($act['type'] ?? '') === 'personne morale')
+                    ? ('pm_' . ($act['siren'] ?? mb_strtolower((string)($act['denomination'] ?? ''))))
+                    : ('pp_' . mb_strtolower(trim(($act['firstname'] ?? '') . ' ' . ($act['lastname'] ?? ''))));
+                $byKey[$k] = $act;
+            }
+            foreach ($storedShares as $k => $s) {
+                $existing = $byKey[$k] ?? [];
+                $byKey[$k] = array_merge($existing, [
+                    'type'               => $s['type'] ?? ($existing['type'] ?? 'personne physique'),
+                    'siren'              => $s['siren'] ?? ($existing['siren'] ?? ''),
+                    'firstname'          => $s['firstname'] ?? ($existing['firstname'] ?? ''),
+                    'lastname'           => $s['lastname'] ?? ($existing['lastname'] ?? ''),
+                    'denomination'       => $s['denomination'] ?? ($existing['denomination'] ?? ''),
+                    'pourcentage_parts'  => (float)($s['parts'] ?? 0),
+                ]);
+            }
+            $financialProfile['actionnaires'] = array_values($byKey);
+        }
+    }
+
+    /**
+     * Recherche multi-critères d'entreprises (SIRET, SIREN, TVA, nom, adresse) pour l'ajout rapide.
+     */
+    public static function searchCompanyWeb(string $query): array
+    {
+        $items = Global_EntrepriseApi::searchCompaniesSmart($query, 15);
+        foreach ($items as &$item) {
+            $local = Business_Request::findCustomerProBySiren((string)$item['siren']);
+            $item['in_erp']          = !empty($local);
+            $item['id_customer']     = (int)($local['Id_Business__customers'] ?? 0);
+            $item['id_customer_pro'] = (int)($local['Id_Business__customers_pro'] ?? 0);
+        }
+        unset($item);
+
+        return [
+            'success' => true,
+            'results' => $items,
+        ];
+    }
+
+    /**
+     * Importe et synchronise complètement une entreprise dans l'ERP à partir de son SIREN.
+     */
+    public static function importCompanyBySiren(string $siren): array
+    {
+        $cleanSiren = Global_StringInteract::onlyDigits($siren);
+        if (strlen($cleanSiren) !== 9) {
+            return ['success' => false, 'message' => 'Numéro SIREN invalide (9 chiffres requis).'];
+        }
+
+        $company = Global_EntrepriseApi::findByCode($cleanSiren);
+        if (!$company) {
+            return ['success' => false, 'message' => "Aucune entreprise trouvée pour le SIREN {$cleanSiren}."];
+        }
+
+        $compagnyChoice = ConfigUser::getUserCompagnyChoice();
+        $ensured = self::ensureRelatedProCompany($company, $compagnyChoice);
+
+        if (!empty($ensured['id_customer']) && !empty($ensured['id_customer_pro'])) {
+            self::syncWebCustomerPro((int)$ensured['id_customer'], (int)$ensured['id_customer_pro']);
+        }
+
+        return [
+            'success'         => true,
+            'id_customer'     => (int)($ensured['id_customer'] ?? 0),
+            'id_customer_pro' => (int)($ensured['id_customer_pro'] ?? 0),
+            'name'            => (string)($ensured['name'] ?? ''),
+            'siren'           => $cleanSiren,
+        ];
+    }
+
+    /**
+     * Enregistre le pourcentage de parts sociales pour une partie prenante (PP ou PM).
+     */
+    public static function saveStakeholderShare(
+        int $id_customer_pro,
+        string $entity_type,
+        int $id_contact,
+        string $siren,
+        string $label,
+        float $percent
+    ): array {
+        if ($id_customer_pro <= 0) {
+            return ['success' => false, 'message' => 'Identifiant client pro invalide.'];
+        }
+        $pct = max(0.0, min(100.0, $percent));
+
+        if ($entity_type === 'personne physique' && $id_contact > 0) {
+            Business_Request::upsertContactPropertyShare($id_customer_pro, $id_contact, $pct);
+        }
+
+        $addons = Business_Request::getCustomerProDataAddons($id_customer_pro);
+        $storedShares = [];
+        $profile = null;
+        foreach ($addons as $addon) {
+            if ($addon['name'] === 'shareholders_ownership') {
+                $dec = json_decode((string)$addon['data_value'], true);
+                if (is_array($dec)) $storedShares = $dec;
+            } elseif ($addon['name'] === 'web_financial_profile') {
+                $dec = json_decode((string)$addon['data_value'], true);
+                if (is_array($dec)) $profile = $dec;
+            }
+        }
+
+        $cleanSiren = Global_StringInteract::onlyDigits($siren);
+        $key = $entity_type === 'personne morale'
+            ? ('pm_' . ($cleanSiren !== '' ? $cleanSiren : mb_strtolower(trim($label))))
+            : ('pp_' . mb_strtolower(trim($label)));
+
+        $partsName = preg_split('/\s+/', trim($label), 2);
+        $storedShares[$key] = [
+            'type'         => $entity_type,
+            'siren'        => $cleanSiren,
+            'firstname'    => $entity_type === 'personne physique' ? ($partsName[0] ?? '') : '',
+            'lastname'     => $entity_type === 'personne physique' ? ($partsName[1] ?? '') : '',
+            'denomination' => $entity_type === 'personne morale' ? trim($label) : '',
+            'parts'        => $pct,
+        ];
+
+        Business_Request::upsertCustomerProDataAddon(
+            $id_customer_pro,
+            'shareholders_ownership',
+            json_encode($storedShares, JSON_UNESCAPED_UNICODE)
+        );
+
+        if (is_array($profile)) {
+            $dummyCompany = [];
+            self::applyStoredSharesToProfile($id_customer_pro, $dummyCompany, $profile);
+            Business_Request::upsertCustomerProDataAddon(
+                $id_customer_pro,
+                'web_financial_profile',
+                json_encode($profile, JSON_UNESCAPED_UNICODE)
+            );
+        }
+
+        return ['success' => true, 'percent' => $pct];
+    }
+
+    /**
+     * Retourne la liste des propriétaires / dirigeants personnes morales + parts pour l'onglet Membre.
+     */
+    public static function getStakeholdersSummary(int $id_customer, int $id_customer_pro): array
+    {
+        $addons = $id_customer_pro > 0 ? Business_Request::getCustomerProDataAddons($id_customer_pro) : [];
+        $profile = null;
+        $storedShares = [];
+        foreach ($addons as $addon) {
+            if ($addon['name'] === 'web_financial_profile') {
+                $profile = json_decode((string)$addon['data_value'], true);
+            } elseif ($addon['name'] === 'shareholders_ownership') {
+                $storedShares = json_decode((string)$addon['data_value'], true) ?: [];
+            }
+        }
+
+        $moralEntities = [];
+        $seenPm = [];
+
+        $candidates = array_merge(
+            is_array($profile['dirigeants'] ?? null) ? $profile['dirigeants'] : [],
+            is_array($profile['actionnaires'] ?? null) ? $profile['actionnaires'] : []
+        );
+
+        foreach ($candidates as $c) {
+            if (($c['type'] ?? '') !== 'personne morale') {
+                continue;
+            }
+            $siren = Global_StringInteract::onlyDigits((string)($c['siren'] ?? ''));
+            $name  = trim((string)($c['denomination'] ?? $c['nom'] ?? ''));
+            $key   = $siren !== '' ? $siren : mb_strtolower($name);
+            if ($key === '' || isset($seenPm[$key])) {
+                continue;
+            }
+            $seenPm[$key] = true;
+
+            $local = $siren !== '' ? Business_Request::findCustomerProBySiren($siren) : null;
+            $shareKey = 'pm_' . ($siren !== '' ? $siren : mb_strtolower($name));
+            $pct = $storedShares[$shareKey]['parts'] ?? ($c['pourcentage_parts'] ?? null);
+
+            $moralEntities[] = [
+                'denomination'    => $name ?: $siren,
+                'siren'           => $siren,
+                'qualite'         => (string)($c['qualite'] ?? 'Propriétaire / Dirigeant'),
+                'percent_action'  => $pct !== null ? (float)$pct : null,
+                'in_erp'          => !empty($local),
+                'id_customer'     => (int)($local['Id_Business__customers'] ?? 0),
+                'id_customer_pro' => (int)($local['Id_Business__customers_pro'] ?? 0),
+            ];
+        }
+
+        return [
+            'success'        => true,
+            'moral_entities' => $moralEntities,
+            'stored_shares'  => $storedShares,
+        ];
+    }
+
 }

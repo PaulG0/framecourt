@@ -22,12 +22,17 @@ export class Business_ClientDetail_pro {
   getHtml() {
     return `
     <div class="client-detail-container bg-white shadow-md rounded-lg p-6 m-4">
-        <div class="header-section flex items-center justify-between pb-4 border-b border-gray-200 mb-4">
+        <div class="header-section flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-200 mb-4">
             <div class="title">
-                <h1 class="text-2xl font-bold text-gray-800">Détails client : <span class="nameCustomers"><span> </h1>
-                <p class="text-sm text-gray-500">Date création: <span id="Creation_date"><span></p>
+                <h1 class="text-2xl font-bold text-gray-800">Détails client : <span class="nameCustomers"></span></h1>
+                <p class="text-sm text-gray-500">Date création: <span id="Creation_date"></span></p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button 
+                    id="viewRelatedCompaniesDetailBtn"
+                    class="text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-300 px-4 py-2 rounded-md">
+                    <i class="fa-solid fa-eye mr-1"></i> Entreprises liées
+                </button>
                 <button 
                     id="syncWebClientBtn"
                     class="text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-300 px-4 py-2 rounded-md">
@@ -45,20 +50,20 @@ export class Business_ClientDetail_pro {
             <div class="info-card bg-gray-50 p-4 rounded-md shadow-sm">
                 <h2 class="text-lg font-semibold text-gray-700">Informations Générales</h2>
                 <ul class="mt-2 text-sm text-gray-600 space-y-1">
-                    <li><strong>Nom:</strong> <span class="nameCustomers"><span></li>
-                    <li><strong>SIRET:</strong> <span id="SiretNumber"><span></li>
-                    <li><strong>SIREN:</strong> <span id="SirenNumber"><span></li>
-                    <li><strong>Numéro TVA:</strong> <span id="VATNumber"><span></li>
+                    <li><strong>Nom:</strong> <span class="nameCustomers"></span></li>
+                    <li><strong>SIRET:</strong> <span id="SiretNumber"></span></li>
+                    <li><strong>SIREN:</strong> <span id="SirenNumber"></span></li>
+                    <li><strong>Numéro TVA:</strong> <span id="VATNumber"></span></li>
                 </ul>
             </div>
             <div class="info-card bg-gray-50 p-4 rounded-md shadow-sm">
                 <h2 class="text-lg font-semibold text-gray-700">Adresse</h2>
                 <ul class="mt-2 text-sm text-gray-600 space-y-1">
-                    <li><strong>Pays:</strong> <span id="default_country"><span></li>
-                    <li><strong>Ville:</strong> <span id="default_city"><span></li>
-                    <li><strong>Code Postal:</strong> <span id="default_cp"><span></li>
-                    <li><strong>Adresse:</strong> <span id="default_address"><span></li>
-                    <li><strong>Complément d'adresse:</strong> <span id="default_additional_address"><span></li>
+                    <li><strong>Pays:</strong> <span id="default_country"></span></li>
+                    <li><strong>Ville:</strong> <span id="default_city"></span></li>
+                    <li><strong>Code Postal:</strong> <span id="default_cp"></span></li>
+                    <li><strong>Adresse:</strong> <span id="default_address"></span></li>
+                    <li><strong>Complément d'adresse:</strong> <span id="default_additional_address"></span></li>
                 </ul>
             </div>
         </div>
@@ -73,6 +78,10 @@ export class Business_ClientDetail_pro {
   // Liaison des événements
   bindEvents() {
     let self = this;
+
+    $("#viewRelatedCompaniesDetailBtn").on("click", function () {
+      self.openRelatedCompaniesModal();
+    });
 
     $("#editClientDetailProBtn").on("click", function () {
       if (!self.customerData) {
@@ -163,6 +172,124 @@ export class Business_ClientDetail_pro {
         }
       }
     });
+  }
+
+  openRelatedCompaniesModal() {
+    let self = this;
+    const customerName = (this.customerData && this.customerData.pro_name) || "Client";
+    const modalContainerId = `relatedCompaniesBody_${Date.now()}`;
+
+    const loadingHtml = `
+      <div id="${modalContainerId}" class="w-full">
+        <div class="p-6 text-center text-gray-600">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
+          <p>Recherche des entreprises liées en cours...</p>
+        </div>
+      </div>
+    `;
+
+    const popup = new Module_popup(`Entreprises liées — ${this.escapeHtml(customerName)}`, loadingHtml);
+    popup.width("width12");
+    popup.addFooterButtons([
+      {
+        label: "Fermer",
+        classes: ["btn", "cancel"],
+        onClick: () => {
+          popup.remove();
+        },
+      },
+    ]);
+    popup.show();
+
+    this.ajax.post(
+        "Business",
+        "getRelatedCompaniesByCustomer",
+        { id_customer: this.id_customer },
+        (error, response) => {
+          const $content = $(`#${modalContainerId}`);
+
+          if (error || !response || response.success === false) {
+            const errMsg = (response && response.message) || "Impossible de récupérer les entreprises liées.";
+            $content.html(`<div class="p-4 text-center text-red-600 font-medium">${this.escapeHtml(errMsg)}</div>`);
+            return;
+          }
+
+          const companies = Array.isArray(response.companies) ? response.companies : [];
+          if (companies.length === 0) {
+            $content.html(`
+            <div class="p-6 text-center text-gray-500">
+              <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
+              <p>Aucune entreprise liée trouvée pour ce client.</p>
+            </div>
+          `);
+            return;
+          }
+
+          const rowsHtml = companies
+              .map((comp) => {
+                const badgeHtml = comp.in_erp
+                    ? `<span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">Dans l'ERP</span>`
+                    : `<span class="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">Annuaire officiel</span>`;
+
+                const actionBtn =
+                    comp.in_erp && comp.id_customer > 0
+                        ? `<button type="button" class="btn small circle openRelatedProDetail" attr-data="${comp.id_customer}" attr-data_pro="${comp.id_customer_pro}" title="Ouvrir la fiche entreprise">
+                     <i class="fa-solid fa-magnifying-glass"></i>
+                   </button>`
+                        : `<span class="text-xs text-gray-400">-</span>`;
+
+                return `
+              <tr>
+                <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
+                <td>${this.escapeHtml(comp.siren || "-")}</td>
+                <td>${this.escapeHtml(comp.city || "-")}</td>
+                <td>${this.escapeHtml(comp.role || "-")}</td>
+                <td>${badgeHtml}</td>
+                <td class="text-center">${actionBtn}</td>
+              </tr>
+            `;
+              })
+              .join("");
+
+          $content.html(`
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Entreprise</th>
+                  <th>SIREN</th>
+                  <th>Ville</th>
+                  <th>Rôle / Lien</th>
+                  <th>Source</th>
+                  <th>Fiche</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `);
+
+          $content.find(".openRelatedProDetail").on("click", function () {
+            const targetCustomerId = $(this).attr("attr-data");
+            const targetProId = $(this).attr("attr-data_pro");
+            popup.remove();
+            const detailView = new Business_ClientDetail_pro(Core_Display.getContainer(), self.cookie, self.ajax, targetCustomerId, targetProId);
+            Core_Display.initialize(detailView);
+            Core_Display.display();
+          });
+        }
+    );
+  }
+
+  escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
   }
 
   formEditCustomer(data) {
