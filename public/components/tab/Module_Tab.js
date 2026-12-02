@@ -4,14 +4,17 @@ class Module_Tab {
         this.tabs = {};
         this.activeTab = null;
 
-        // Ajout de marges autour du conteneur principal
-        this.container.addClass('md:flex bg-gray-200 p-4 m-4 rounded-lg shadow-lg'); // Ajout de `m-4` pour les marges externes
+        // Colonne sur mobile (onglets empilés en haut, contenu en dessous), ligne sur desktop (onglets à gauche, contenu à droite)
+        this.container.addClass('flex flex-col md:flex-row bg-gray-200 p-2 sm:p-4 m-2 sm:m-4 rounded-lg shadow-lg');
 
+        // Liste d'onglets toujours empilée verticalement (les uns en dessous des autres)
         this.tabList = $('<ul>').addClass(
-            'flex-column space-y-4 text-sm font-medium text-gray-500 dark:text-gray-400 md:me-4 mb-4 md:mb-0'
+            'flex flex-col space-y-2 sm:space-y-3 text-sm font-medium text-gray-500 dark:text-gray-400 w-full md:w-48 md:me-4 mb-4 md:mb-0 shrink-0'
         );
+
+        // Contenu principal protégé contre les débordements horizontaux
         this.contentContainer = $('<div>').addClass(
-            'p-6 bg-gray-50 text-medium text-gray-500 dark:text-gray-400  rounded-lg w-full'
+            'p-3 sm:p-6 bg-gray-50 text-medium text-gray-500 dark:text-gray-400 rounded-lg w-full min-w-0 overflow-x-auto'
         );
 
         this.container.append(this.tabList, this.contentContainer);
@@ -24,7 +27,7 @@ class Module_Tab {
         }
 
         const tabLink = $(`
-            <a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48  ">
+            <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full transition-colors">
                 ${title}
             </a>
         `);
@@ -34,7 +37,7 @@ class Module_Tab {
             this.setActiveTab(id);
         });
 
-        const tabItem = $('<li>').append(tabLink);
+        const tabItem = $('<li>').addClass('w-full').append(tabLink);
         this.tabList.append(tabItem);
 
         const tabContent = $('<div>').addClass('hidden').html(content);
@@ -66,14 +69,14 @@ class Module_Tab {
             this.tabs[this.activeTab].content.addClass('hidden');
             this.tabs[this.activeTab].tabLink
                 .removeClass('text-white bg-royalblue-dark dark:bg-royalblue-dark active')
-                .addClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100  ');
+                .addClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100');
         }
 
         this.activeTab = id;
         this.tabs[id].content.removeClass('hidden');
         this.tabs[id].tabLink
             .addClass('text-white bg-royalblue-dark dark:bg-royalblue-dark active')
-            .removeClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100  ');
+            .removeClass('hover:text-gray-900 bg-gray-50 hover:bg-gray-100');
     }
 
     addTabClass(id, title, classInstance) {
@@ -81,37 +84,36 @@ class Module_Tab {
             console.error(`Un onglet avec l’ID '${id}' existe déjà.`);
             return;
         }
-    
-        // Création de l’onglet visuel (le bouton)
-        const tabLink = $(`<a href="#" class="inline-flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-48  ">${title}</a>`);
-    
+
+        const tabLink = $(`
+            <a href="#" class="flex items-center px-4 py-3 rounded-lg hover:text-gray-900 bg-gray-50 hover:bg-gray-100 w-full transition-colors">
+                ${title}
+            </a>
+        `);
+
         tabLink.on('click', (e) => {
             e.preventDefault();
             this.setActiveTab(id);
         });
-    
-        const tabItem = $('<li>').append(tabLink);
+
+        const tabItem = $('<li>').addClass('w-full').append(tabLink);
         this.tabList.append(tabItem);
-    
-        // Création du conteneur pour le contenu de l’onglet
+
         const tabContent = $('<div>').addClass('hidden');
         this.contentContainer.append(tabContent);
-    
-        // Enregistrement du contenu et des éléments dans l’objet
+
         this.tabs[id] = {
             title,
             content: tabContent,
             tabLink,
             classInstance
         };
-    
-        // Associer dynamiquement le container à la classe (si possible)
+
         if (typeof classInstance === 'object') {
             if ('container' in classInstance) {
                 classInstance.container = tabContent;
             }
-    
-            // Si une méthode render() ou initialize() existe, l'appeler
+
             if (typeof classInstance.render === 'function') {
                 classInstance.render();
             } else if (typeof classInstance.initialize === 'function') {
@@ -120,14 +122,11 @@ class Module_Tab {
                 tabContent.html(classInstance.getHTML());
             }
         }
-    
-        // Affiche l'onglet si c’est le premier
+
         if (!this.activeTab) {
             this.setActiveTab(id);
         }
     }
-    
-
 
     show() {
         this.container.removeClass('hidden');
@@ -135,4 +134,4 @@ class Module_Tab {
 }
 
 export default Module_Tab;
-window.Module_Tab = Module_Tab
+window.Module_Tab = Module_Tab;

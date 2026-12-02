@@ -15,6 +15,7 @@ export class Business_ClientDetail_pro_Financial {
         this.html = this.getHtml();
         this.container.html(this.html);
         this.loadData();
+        this.bindEvents();
     }
 
     getHtml() {
@@ -135,6 +136,203 @@ export class Business_ClientDetail_pro_Financial {
     `;
     }
 
+    bindEvents() {
+        let self = this;
+
+        // Clic sur l'œil d'un actionnaire ou dirigeant -> entreprises liées
+        this.container.off("click", ".viewEntityRelatedCompanies").on("click", ".viewEntityRelatedCompanies", function () {
+            const label = $(this).attr("attr-label") || "Entité";
+            const siren = $(this).attr("attr-siren") || "";
+            const firstname = $(this).attr("attr-firstname") || "";
+            const lastname = $(this).attr("attr-lastname") || "";
+            self.openEntityRelatedModal({ label, siren, firstname, lastname });
+        });
+
+        // Clic sur l'œil d'un établissement -> détails de l'établissement
+        this.container.off("click", ".viewEtablissementDetail").on("click", ".viewEtablissementDetail", function () {
+            const idx = parseInt($(this).attr("data-index"), 10);
+            const etab = Array.isArray(self.currentEtablissements) ? self.currentEtablissements[idx] : null;
+            if (!etab) return;
+
+            const isSiege = etab.est_siege || etab.is_siege;
+            const detailHtml = `
+              <div class="space-y-3 text-sm text-gray-700">
+                <div class="flex items-center justify-between border-b pb-2">
+                  <span class="font-semibold text-gray-800">SIRET : ${self.escapeHtml(etab.siret || "-")}</span>
+                  ${isSiege
+                ? '<span class="px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-800 font-semibold">Établissement Siège</span>'
+                : '<span class="px-2 py-0.5 text-xs rounded bg-gray-100 text-gray-700">Établissement Secondaire</span>'}
+                </div>
+                <p><strong>Adresse :</strong> ${self.escapeHtml(etab.adresse || etab.address || "-")}</p>
+                <p><strong>Code postal / Ville :</strong> ${self.escapeHtml(etab.code_postal || etab.cp || "-")} ${self.escapeHtml(etab.ville || etab.city || "")}</p>
+                ${etab.activite_principale || etab.naf ? `<p><strong>Code NAF / APE :</strong> ${self.escapeHtml(etab.activite_principale || etab.naf)}</p>` : ""}
+                ${etab.etat_administratif ? `<p><strong>État administratif :</strong> ${self.escapeHtml(etab.etat_administratif)}</p>` : ""}
+                ${etab.date_creation ? `<p><strong>Date de création :</strong> ${self.escapeHtml(etab.date_creation)}</p>` : ""}
+              </div>
+            `;
+
+            const popup = new Module_popup("Détails de l'établissement", detailHtml);
+            popup.width("width8");
+            popup.addFooterButtons([
+                {
+                    label: "Fermer",
+                    classes: ["btn", "cancel"],
+                    onClick: () => popup.remove(),
+                },
+            ]);
+            popup.show();
+        });
+    }
+
+    openEntityRelatedModal({ label, siren, firstname, lastname }) {
+        let self = this;
+        const modalContainerId = `entityRelatedCompaniesBody_${Date.now()}`;
+
+        const loadingHtml = `
+      <div id="${modalContainerId}" class="w-full">
+        <div class="p-6 text-center text-gray-600">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
+          <p>Recherche des entreprises liées à <strong>${this.escapeHtml(label)}</strong>...</p>
+        </div>
+      </div>
+    `;
+
+        const popup = new Module_popup(`Entreprises liées — ${this.escapeHtml(label)}`, loadingHtml);
+        popup.width("width12");
+        popup.addFooterButtons([
+            {
+                label: "Fermer",
+                classes: ["btn", "cancel"],
+                onClick: () => popup.remove(),
+            },
+        ]);
+        popup.show();
+
+        const payload = {
+            id_customer: parseInt(this.id_customer || 0, 10),
+            siren: siren || "",
+            firstname: firstname || "",
+            lastname: lastname || "",
+        };
+
+        this.ajax.post(
+            "Business",
+            "getRelatedCompaniesByCustomer",
+            payload,
+            (error, response) => {
+                const $content = $(`#${modalContainerId}`);
+
+                if (error || !response || response.success === false) {
+                    const errMsg = (response && response.message) || "Impossible de récupérer les entreprises liées.";
+                    $content.html(`<div class="p-4 text-center text-red-600 font-medium">${this.escapeHtml(errMsg)}</div>`);
+                    return;
+                }
+
+                let companies = Array.isArray(response.companies) ? response.companies : [];
+
+                if (firstname || lastname) {
+                    const fullTarget = `${firstname} ${lastname}`.trim().toLowerCase();
+                    const filtered = companies.filter((c) => {
+                        const r = String(c.role || "").toLowerCase();
+                        return r.includes(fullTarget) || (lastname && r.includes(lastname.toLowerCase()));
+                    });
+                    if (filtered.length > 0) {
+                        companies = filtered;
+                    }
+                }
+
+                if (companies.length === 0) {
+                    $content.html(`
+                  <div class="p-6 text-center text-gray-500">
+                    <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
+                    <p>Aucune autre entreprise liée trouvée pour ${this.escapeHtml(label)}.</p>
+                  </div>
+                `);
+                    return;
+                }
+
+                const rowsHtml = companies
+                    .map((comp) => {
+                        const badgeHtml = comp.in_erp
+                            ? `<span class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">Dans l'ERP</span>`
+                            : `<span class="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">Annuaire officiel</span>`;
+
+                        const actionBtn =
+                            comp.in_erp && comp.id_customer > 0
+                                ? `<button type="button" class="btn small circle openRelatedProDetail" attr-data="${comp.id_customer}" attr-data_pro="${comp.id_customer_pro}" title="Ouvrir la fiche entreprise">
+                                 <i class="fa-solid fa-magnifying-glass"></i>
+                               </button>`
+                                : (comp.siren
+                                    ? `<button type="button" class="btn small circle success importAndOpenRelatedPro" attr-siren="${this.escapeHtml(comp.siren)}" title="Ajouter à l'ERP et ouvrir la fiche">
+                                     <i class="fa-solid fa-plus"></i>
+                                   </button>`
+                                    : `<span class="text-xs text-gray-400">-</span>`);
+
+                        return `
+                      <tr>
+                        <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
+                        <td>${this.escapeHtml(comp.siren || "-")}</td>
+                        <td>${this.escapeHtml(comp.city || "-")}</td>
+                        <td>${this.escapeHtml(comp.role || "-")}</td>
+                        <td>${badgeHtml}</td>
+                        <td class="text-center">${actionBtn}</td>
+                      </tr>
+                    `;
+                    })
+                    .join("");
+
+                $content.html(`
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Entreprise</th>
+                      <th>SIREN</th>
+                      <th>Ville</th>
+                      <th>Rôle / Lien</th>
+                      <th>Source</th>
+                      <th>Fiche</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            `);
+
+                const mainContainer = typeof Core_Display.getContainer === "function"
+                    ? Core_Display.getContainer()
+                    : self.container.closest(".client-detail-container").parent();
+
+                $content.find(".openRelatedProDetail").off("click").on("click", function () {
+                    const targetCustomerId = $(this).attr("attr-data");
+                    const targetProId = $(this).attr("attr-data_pro");
+                    popup.remove();
+                    const detailView = new Business_ClientDetail_pro(mainContainer, self.cookie, self.ajax, targetCustomerId, targetProId);
+                    Core_Display.initialize(detailView);
+                    Core_Display.display();
+                });
+
+                $content.find(".importAndOpenRelatedPro").off("click").on("click", function () {
+                    const $btn = $(this);
+                    const targetSiren = $btn.attr("attr-siren") || "";
+                    if (!targetSiren) return;
+                    $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i>');
+                    self.ajax.post("Business", "importCompanyBySiren", { siren: targetSiren }, (err, res) => {
+                        if (err || !res || !res.success || !res.id_customer) {
+                            $btn.prop("disabled", false).html('<i class="fa-solid fa-plus"></i>');
+                            return;
+                        }
+                        popup.remove();
+                        const detailView = new Business_ClientDetail_pro(mainContainer, self.cookie, self.ajax, res.id_customer, res.id_customer_pro);
+                        Core_Display.initialize(detailView);
+                        Core_Display.display();
+                    });
+                });
+            }
+        );
+    }
     loadData(prefetchedData = null) {
         if (prefetchedData) {
             this.customerData = prefetchedData;
@@ -242,11 +440,9 @@ export class Business_ClientDetail_pro_Financial {
             .replace(/'/g, "&#39;");
     }
 
-    // Construit la série chronologique des effectifs à partir de l'historique dédié ou des bilans
     extractEmployeeSeries(fp, bilans) {
         const mapByYear = new Map();
 
-        // 1. Source bilans (ex: b.effectif ou b.effectifs ou b.effectif_moyen)
         [...bilans].reverse().forEach((b) => {
             const year = String(b.exercice || "").trim();
             const raw = b.effectif ?? b.effectifs ?? b.effectif_moyen;
@@ -255,7 +451,6 @@ export class Business_ClientDetail_pro_Financial {
             }
         });
 
-        // 2. Source historique dédié (ex: fp.effectifs_historique = [{ annee: 2023, effectif: 14 }, ...])
         const hist = fp.effectifs_historique || fp.historique_effectifs || fp.employees_history || [];
         if (Array.isArray(hist)) {
             hist.forEach((item) => {
@@ -300,7 +495,6 @@ export class Business_ClientDetail_pro_Financial {
         const prev = bilans[1] || {};
         const empSeries = this.extractEmployeeSeries(fp, bilans);
 
-        // 1. KPIs
         const capitalTxt =
             fp.capital_social !== null && fp.capital_social !== undefined
                 ? this.formatEuro(fp.capital_social)
@@ -312,15 +506,42 @@ export class Business_ClientDetail_pro_Financial {
                 ? `<span class="text-red-600 font-semibold">${procedures.length} alerte(s)</span>`
                 : `<span class="text-emerald-700 font-semibold">Sain (0)</span>`;
 
+        const isMaskedZero = (bilan, val) => {
+            if (val === null || val === undefined || val === "") return true;
+            const num = Number(val);
+            if (Number.isNaN(num)) return true;
+            // Si CA == 0 mais résultat net != 0 (compte de résultat déposé confidentiel INPI)
+            const caNum = Number(bilan?.chiffre_affaires || 0);
+            const rnNum = Number(bilan?.resultat_net || 0);
+            return num === 0 && caNum === 0 && rnNum !== 0;
+        };
+
+        const formatKpiMoney = (bilan, val) => {
+            if (isMaskedZero(bilan, val)) {
+                return `<span class="text-gray-400 font-medium text-sm" title="Compte de résultat non publié ou déposé sous option de confidentialité">Confidentiel</span>`;
+            }
+            return this.formatEuro(val);
+        };
+
+        const caMasked = isMaskedZero(latest, latest.chiffre_affaires);
+        const prevCaMasked = isMaskedZero(prev, prev.chiffre_affaires);
+        const ebeMasked = isMaskedZero(latest, latest.ebe);
+
         const netMargin =
-            latest.chiffre_affaires && Number(latest.chiffre_affaires) !== 0 && latest.resultat_net !== undefined
-                ? `${((Number(latest.resultat_net) / Number(latest.chiffre_affaires)) * 100).toFixed(1)}% du CA`
-                : "Marge : -";
+            !caMasked && latest.chiffre_affaires && Number(latest.chiffre_affaires) !== 0 && latest.resultat_net !== undefined
+                ? `Marge nette : ${((Number(latest.resultat_net) / Number(latest.chiffre_affaires)) * 100).toFixed(1)}% du CA`
+                : "Marge nette : N.C. (CA confidentiel)";
 
         const ebeMargin =
-            latest.chiffre_affaires && Number(latest.chiffre_affaires) !== 0 && latest.ebe !== undefined
-                ? `${((Number(latest.ebe) / Number(latest.chiffre_affaires)) * 100).toFixed(1)}% du CA`
-                : "Taux EBE : -";
+            !caMasked && !ebeMasked && latest.chiffre_affaires && Number(latest.chiffre_affaires) !== 0 && latest.ebe !== undefined
+                ? `Taux EBE : ${((Number(latest.ebe) / Number(latest.chiffre_affaires)) * 100).toFixed(1)}% du CA`
+                : "Taux EBE : N.C. (données confidentielles)";
+
+        const etatCode = String(fp.etat_administratif || "A").toUpperCase();
+        const etatBadge =
+            etatCode === "C"
+                ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Cessée</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Active</span>`;
 
         const latestEmp = empSeries.counts.length ? empSeries.counts[empSeries.counts.length - 1] : null;
         const prevEmp = empSeries.counts.length > 1 ? empSeries.counts[empSeries.counts.length - 2] : null;
@@ -330,51 +551,47 @@ export class Business_ClientDetail_pro_Financial {
                 : this.escapeHtml(String(fp.effectif || fp.tranche_effectif || fp.effectifs || "-"));
 
         this.container.find("#financialSummaryBadges").html(`
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Capital social déclaré au registre du commerce (BODACC)">
         <div class="text-xs text-gray-500">Capital social</div>
         <div class="font-bold text-gray-800 text-base mt-0.5">${capitalTxt}</div>
-        <div class="text-[11px] text-gray-400 mt-1">Catégorie : ${this.escapeHtml(fp.categorie_entreprise || "-")}</div>
+        <div class="text-[11px] text-gray-400 mt-1">Catégorie : <strong>${this.escapeHtml(fp.categorie_entreprise || "-")}</strong></div>
       </div>
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Chiffre d'affaires hors taxes du dernier exercice déposé">
         <div class="text-xs text-gray-500">Chiffre d'affaires (${latest.exercice || "-"})</div>
         <div class="font-bold text-gray-800 text-base mt-0.5">
-          ${this.formatEuro(latest.chiffre_affaires)}${this.calcEvolutionBadge(latest.chiffre_affaires, prev.chiffre_affaires)}
+          ${formatKpiMoney(latest, latest.chiffre_affaires)}${!caMasked && !prevCaMasked ? this.calcEvolutionBadge(latest.chiffre_affaires, prev.chiffre_affaires) : ""}
         </div>
-        <div class="text-[11px] text-gray-400 mt-1">N-1 : ${this.formatEuro(prev.chiffre_affaires)}</div>
+        <div class="text-[11px] text-gray-400 mt-1">N-1 : ${prevCaMasked ? "Confidentiel" : this.formatEuro(prev.chiffre_affaires)}</div>
       </div>
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Bénéfice ou perte nette après impôts">
         <div class="text-xs text-gray-500">Résultat Net (${latest.exercice || "-"})</div>
         <div class="font-bold ${Number(latest.resultat_net) < 0 ? "text-red-600" : "text-emerald-700"} text-base mt-0.5">
           ${this.formatEuro(latest.resultat_net)}${this.calcEvolutionBadge(latest.resultat_net, prev.resultat_net)}
         </div>
         <div class="text-[11px] text-gray-400 mt-1">${netMargin}</div>
       </div>
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Excédent Brut d'Exploitation : rentabilité opérationnelle avant amortissements et impôts">
         <div class="text-xs text-gray-500">EBE (${latest.exercice || "-"})</div>
         <div class="font-bold text-gray-800 text-base mt-0.5">
-          ${this.formatEuro(latest.ebe)}${this.calcEvolutionBadge(latest.ebe, prev.ebe)}
+          ${formatKpiMoney(latest, latest.ebe)}${!ebeMasked && !isMaskedZero(prev, prev.ebe) ? this.calcEvolutionBadge(latest.ebe, prev.ebe) : ""}
         </div>
         <div class="text-[11px] text-gray-400 mt-1">${ebeMargin}</div>
       </div>
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Effectif salarié estimé (INSEE / bilans)">
         <div class="text-xs text-gray-500">Effectif salariés</div>
         <div class="font-bold text-gray-800 text-base mt-0.5">${effectifDisplay}</div>
         <div class="text-[11px] text-gray-400 mt-1">${empSeries.years.length ? `Année ${empSeries.years[empSeries.years.length - 1]}` : "Dernière déclaration"}</div>
       </div>
-      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm" title="Procédures collectives enregistrées au BODACC et état administratif INSEE">
         <div class="text-xs text-gray-500">Santé BODACC</div>
         <div class="text-base mt-0.5">${alertPc}</div>
-        <div class="text-[11px] text-gray-400 mt-1">Statut : ${this.escapeHtml(fp.etat_administratif || "Actif")}</div>
+        <div class="text-[11px] text-gray-400 mt-1">Entreprise : ${etatBadge}</div>
       </div>
     `);
 
-        // 2. Alertes BODACC
         this.renderProcedures(procedures);
-
-        // 3. Actionnaires, Dirigeants & Établissements
         this.renderGovernanceAndEstablishments(fp, fullData);
 
-        // 4. Graphiques
         this.ensureApexCharts(() => {
             if (bilans.length > 0) {
                 this.container.find("#financialChartsWrapper").removeClass("hidden");
@@ -388,7 +605,6 @@ export class Business_ClientDetail_pro_Financial {
             this.renderEmployeeChart(empSeries);
         });
 
-        // 5. Tableau des bilans
         this.renderBilansTable(bilans);
     }
 
@@ -421,9 +637,11 @@ export class Business_ClientDetail_pro_Financial {
             const actHtml = actionnaires
                 .map((a) => {
                     const isMorale = a.type === "personne morale" || Boolean(a.denomination || a.siren);
+                    const fName = a.firstname || a.prenom || "";
+                    const lName = a.lastname || a.nom || "";
                     const name = isMorale
                         ? a.denomination || a.nom || "-"
-                        : `${a.firstname || a.prenom || ""} ${a.lastname || a.nom || ""}`.trim() || "-";
+                        : `${fName} ${lName}`.trim() || "-";
 
                     const parts = a.pourcentage_parts ?? a.parts ?? a.capital_pct ?? a.pourcentage;
                     const votes = a.pourcentage_votes ?? a.votes;
@@ -438,16 +656,27 @@ export class Business_ClientDetail_pro_Financial {
 
                     return `
             <li class="py-2 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-semibold text-gray-800">${this.escapeHtml(name)}</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-gray-800 truncate">${this.escapeHtml(name)}</div>
                 <div class="text-[11px] text-gray-400">
                   ${isMorale ? `Personne morale${a.siren ? ` • SIREN ${this.escapeHtml(a.siren)}` : ""}` : "Personne physique"}
                   ${a.nationalite ? ` • ${this.escapeHtml(a.nationalite)}` : ""}
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                ${badgeParts}
-                ${badgeVotes}
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-col items-end gap-1">
+                  ${badgeParts}
+                  ${badgeVotes}
+                </div>
+                <button type="button"
+                  class="btn small circle viewEntityRelatedCompanies"
+                  attr-label="${this.escapeHtml(name)}"
+                  attr-siren="${this.escapeHtml(a.siren || "")}"
+                  attr-firstname="${this.escapeHtml(isMorale ? "" : fName)}"
+                  attr-lastname="${this.escapeHtml(isMorale ? "" : lName)}"
+                  title="Voir les entreprises liées">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
               </div>
             </li>`;
                 })
@@ -464,17 +693,30 @@ export class Business_ClientDetail_pro_Financial {
         if (Array.isArray(dirigeants) && dirigeants.length > 0) {
             const dirHtml = dirigeants
                 .map((d) => {
-                    const name =
-                        d.type === "personne morale"
-                            ? d.denomination
-                            : `${d.firstname || d.prenom || ""} ${d.lastname || d.nom || ""}`.trim();
+                    const isMorale = d.type === "personne morale";
+                    const fName = d.firstname || d.prenom || "";
+                    const lName = d.lastname || d.nom || "";
+                    const name = isMorale
+                        ? d.denomination
+                        : `${fName} ${lName}`.trim();
                     return `
             <li class="py-2 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <span class="font-semibold text-gray-800">${this.escapeHtml(name || "-")}</span>
                 ${d.annee_de_naissance ? `<span class="text-gray-400 ml-1">(né en ${this.escapeHtml(d.annee_de_naissance)})</span>` : ""}
               </div>
-              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">${this.escapeHtml(d.qualite || d.fonction || "Dirigeant")}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">${this.escapeHtml(d.qualite || d.fonction || "Dirigeant")}</span>
+                <button type="button"
+                  class="btn small circle viewEntityRelatedCompanies"
+                  attr-label="${this.escapeHtml(name || "Dirigeant")}"
+                  attr-siren="${this.escapeHtml(d.siren || "")}"
+                  attr-firstname="${this.escapeHtml(isMorale ? "" : fName)}"
+                  attr-lastname="${this.escapeHtml(isMorale ? "" : lName)}"
+                  title="Voir les autres entreprises de ce dirigeant">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
             </li>`;
                 })
                 .join("");
@@ -487,20 +729,29 @@ export class Business_ClientDetail_pro_Financial {
 
         // --- Établissements ---
         const etablissements = fp.etablissements || [];
-        if (Array.isArray(etablissements) && etablissements.length > 0) {
-            const etabHtml = etablissements
-                .map((e) => {
+        this.currentEtablissements = Array.isArray(etablissements) ? etablissements : [];
+        if (this.currentEtablissements.length > 0) {
+            const etabHtml = this.currentEtablissements
+                .map((e, idx) => {
                     const badge =
                         e.est_siege || e.is_siege
                             ? '<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">Siège</span>'
                             : '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600">Secondaire</span>';
                     return `
             <li class="py-2 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="font-medium text-gray-800">SIRET ${this.escapeHtml(e.siret || "-")}</div>
-                <div class="text-gray-500">${this.escapeHtml(e.adresse || e.address || "")} ${this.escapeHtml(e.code_postal || e.cp || "")} ${this.escapeHtml(e.ville || e.city || "")}</div>
+                <div class="text-gray-500 truncate">${this.escapeHtml(e.adresse || e.address || "")} ${this.escapeHtml(e.code_postal || e.cp || "")} ${this.escapeHtml(e.ville || e.city || "")}</div>
               </div>
-              ${badge}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badge}
+                <button type="button"
+                  class="btn small circle viewEtablissementDetail"
+                  data-index="${idx}"
+                  title="Voir les détails de l'établissement">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
             </li>`;
                 })
                 .join("");
@@ -516,7 +767,6 @@ export class Business_ClientDetail_pro_Financial {
         const chrono = [...bilans].reverse();
         const categories = chrono.map((b) => String(b.exercice || "-"));
 
-        // --- Graphique 1 : Évolution CA, Marge brute, EBE, Résultat Net ---
         const elEvo = this.container.find("#chartFinancialEvolution")[0];
         if (elEvo) {
             elEvo.innerHTML = "";
@@ -578,7 +828,6 @@ export class Business_ClientDetail_pro_Financial {
             this.charts.push(evoChart);
         }
 
-        // --- Graphique 2 : Répartition du dernier exercice (Donut) ---
         const latest = bilans[0] || {};
         this.container.find("#chartRepartitionYear").text(latest.exercice ? `Exercice ${latest.exercice}` : "");
         const elRep = this.container.find("#chartFinancialRepartition")[0];
@@ -651,7 +900,6 @@ export class Business_ClientDetail_pro_Financial {
             }
         }
 
-        // --- Graphique 3 : Évolution des ratios financiers ---
         const elRatios = this.container.find("#chartFinancialRatios")[0];
         if (elRatios) {
             elRatios.innerHTML = "";
@@ -698,7 +946,6 @@ export class Business_ClientDetail_pro_Financial {
         }
     }
 
-    // --- Graphique 4 : Évolution du nombre de salariés ---
     renderEmployeeChart(empSeries) {
         const elEmp = this.container.find("#chartFinancialEmployees")[0];
         if (!elEmp) return;
@@ -771,43 +1018,93 @@ export class Business_ClientDetail_pro_Financial {
             return;
         }
 
+        const decodeTypeBilan = (code, isMasked) => {
+            const c = String(code || "").toUpperCase();
+            if (c === "C") return isMasked ? "Complet (CR confidentiel)" : "Complet";
+            if (c === "S") return "Simplifié";
+            if (c === "K") return "Consolidé";
+            return code || "-";
+        };
+
+        const formatCellMoney = (b, val) => {
+            if (val === null || val === undefined || val === "") {
+                return '<span class="text-gray-400 italic" title="Donnée non publiée">N.C.</span>';
+            }
+            const num = Number(val);
+            const caZero = Number(b.chiffre_affaires || 0) === 0;
+            const rnNonZero = Number(b.resultat_net || 0) !== 0;
+            if (num === 0 && caZero && rnNonZero) {
+                return '<span class="text-gray-400 italic" title="Compte de résultat déposé sous option de confidentialité">N.C.</span>';
+            }
+            return this.formatEuro(num);
+        };
+
+        const formatLiquidite = (val) => {
+            if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-";
+            const num = Number(val);
+            const ratioX = (num / 100).toFixed(2);
+            const cls = num >= 100 ? "text-emerald-700 bg-emerald-50" : "text-red-700 bg-red-50";
+            return `<span class="px-1.5 py-0.5 rounded font-medium ${cls}" title="Ratio ${ratioX}x (${num >= 100 ? "Actif circulant supérieur aux dettes court terme" : "Tension de trésorerie court terme"})">${num.toFixed(1)}%</span>`;
+        };
+
+        const formatAutonomie = (val) => {
+            if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) return "-";
+            const num = Number(val);
+            const cls = num >= 20 ? "text-emerald-700" : "text-amber-600";
+            return `<span class="font-medium ${cls}" title="Capitaux propres / Total bilan (seuil recommandé ≥ 20%)">${num.toFixed(1)}%</span>`;
+        };
+
         const rows = bilans
             .map((b, idx) => {
                 const prev = bilans[idx + 1] || {};
-                const caEvo = this.calcEvolutionBadge(b.chiffre_affaires, prev.chiffre_affaires);
+                const caMasked = Number(b.chiffre_affaires || 0) === 0 && Number(b.resultat_net || 0) !== 0;
+                const prevCaMasked = Number(prev.chiffre_affaires || 0) === 0 && Number(prev.resultat_net || 0) !== 0;
+                const caEvo = !caMasked && !prevCaMasked ? this.calcEvolutionBadge(b.chiffre_affaires, prev.chiffre_affaires) : "";
                 const rnClass = Number(b.resultat_net) < 0 ? "text-red-600" : "text-emerald-700";
                 const eff = b.effectif ?? b.effectifs ?? b.effectif_moyen;
+                const typeLabel = decodeTypeBilan(b.type_bilan, caMasked);
+
                 return `
       <tr class="border-b border-gray-200 hover:bg-gray-50">
-        <td class="px-3 py-2 font-medium whitespace-nowrap">${this.escapeHtml(b.exercice)} <span class="text-xs text-gray-400">(${this.escapeHtml(b.type_bilan || "-")})</span></td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatEuro(b.chiffre_affaires)}${caEvo}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatEuro(b.marge_brute)}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatEuro(b.ebe)}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatEuro(b.ebit)}</td>
+        <td class="px-3 py-2 font-medium whitespace-nowrap">
+          ${this.escapeHtml(b.exercice)}
+          <span class="ml-1 px-1.5 py-0.5 rounded bg-gray-100 text-[10px] text-gray-600" title="Type de bilan INPI">${this.escapeHtml(typeLabel)}</span>
+        </td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatCellMoney(b, b.chiffre_affaires)}${caEvo}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatCellMoney(b, b.marge_brute)}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatCellMoney(b, b.ebe)}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatCellMoney(b, b.ebit)}</td>
         <td class="px-3 py-2 text-right font-semibold whitespace-nowrap ${rnClass}">${this.formatEuro(b.resultat_net)}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${eff !== null && eff !== undefined && eff !== "" ? eff : "-"}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${eff !== null && eff !== undefined && eff !== "" ? `${eff} sal.` : "-"}</td>
         <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatRatio(b.taux_endettement)}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatRatio(b.autonomie_financiere)}</td>
-        <td class="px-3 py-2 text-right whitespace-nowrap">${this.formatRatio(b.ratio_liquidite, "")}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatAutonomie(b.autonomie_financiere)}</td>
+        <td class="px-3 py-2 text-right whitespace-nowrap">${formatLiquidite(b.ratio_liquidite)}</td>
       </tr>
     `;
             })
             .join("");
 
         this.container.find("#financialBilansTable").html(`
+      <p class="text-[11px] text-gray-500 mb-2">
+        <strong>N.C.</strong> = Compte de résultat déposé sous option de confidentialité •
+        <strong>EBE</strong> = Excédent Brut d'Exploitation •
+        <strong>EBIT</strong> = Résultat d'exploitation •
+        <strong>Autonomie fin.</strong> = Capitaux propres / Total bilan •
+        <strong>Liquidité</strong> = Actif circulant / Dettes court terme (sain ≥ 100%).
+      </p>
       <table class="min-w-full text-xs text-left text-gray-700 bg-white rounded border border-gray-200">
         <thead class="bg-gray-100 text-gray-600 uppercase">
           <tr>
             <th class="px-3 py-2">Exercice</th>
-            <th class="px-3 py-2 text-right">CA & Évolution</th>
-            <th class="px-3 py-2 text-right">Marge brute</th>
-            <th class="px-3 py-2 text-right">EBE</th>
-            <th class="px-3 py-2 text-right">EBIT</th>
-            <th class="px-3 py-2 text-right">Résultat net</th>
+            <th class="px-3 py-2 text-right" title="Chiffre d'affaires HT">CA & Évolution</th>
+            <th class="px-3 py-2 text-right" title="CA - Coûts directs">Marge brute</th>
+            <th class="px-3 py-2 text-right" title="Excédent Brut d'Exploitation">EBE</th>
+            <th class="px-3 py-2 text-right" title="Résultat d'exploitation">EBIT</th>
+            <th class="px-3 py-2 text-right" title="Bénéfice ou perte nette">Résultat net</th>
             <th class="px-3 py-2 text-right">Effectif</th>
-            <th class="px-3 py-2 text-right">Endettement</th>
-            <th class="px-3 py-2 text-right">Autonomie fin.</th>
-            <th class="px-3 py-2 text-right">Liquidité</th>
+            <th class="px-3 py-2 text-right" title="Dettes financières / Capitaux propres">Endettement</th>
+            <th class="px-3 py-2 text-right" title="Capitaux propres / Total bilan">Autonomie fin.</th>
+            <th class="px-3 py-2 text-right" title="Actif circulant / Dettes court terme">Liquidité</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>

@@ -59,6 +59,68 @@ class Global_EntrepriseApi
     }
 
     /**
+     * Recherche intelligente multi-critères : SIRET, SIREN, n° TVA FR, nom ou adresse.
+     */
+    public static function searchCompaniesSmart(string $rawQuery, int $limit = 15): array
+    {
+        $query = trim($rawQuery);
+        if ($query === '') {
+            return [];
+        }
+
+        // Détection d'un numéro de TVA intracommunautaire français (ex: FR32828030742)
+        $compact = strtoupper(preg_replace('/\s+/', '', $query));
+        if (preg_match('/^FR[0-9A-Z]{2}(\d{9})$/', $compact, $m)) {
+            $query = $m[1];
+        } else {
+            $digits = Global_StringInteract::onlyDigits($query);
+            // Si la saisie est uniquement numérique (SIREN 9 ou SIRET 14)
+            if ($digits !== '' && strlen($digits) === strlen($compact) && (strlen($digits) === 9 || strlen($digits) === 14)) {
+                $query = $digits;
+            }
+        }
+
+        $apiData = self::searchEntreprise([
+            'q'        => $query,
+            'per_page' => max(1, min(25, $limit)),
+        ]);
+
+        $results = [];
+        foreach (($apiData['results'] ?? []) as $company) {
+            $siren = (string)($company['siren'] ?? '');
+            if ($siren === '') {
+                continue;
+            }
+            $siege = $company['siege'] ?? [];
+            $adresse = trim((string)($siege['adresse'] ?? ''));
+            if ($adresse === '') {
+                $adresse = trim(implode(' ', array_filter([
+                    $siege['numero_voie'] ?? '',
+                    $siege['type_voie'] ?? '',
+                    $siege['libelle_voie'] ?? '',
+                ])));
+            }
+
+            $results[] = [
+                'siren'                => $siren,
+                'siret'                => (string)($siege['siret'] ?? ($siren . '00000')),
+                'name'                 => (string)($company['nom_complet'] ?? $company['nom_raison_sociale'] ?? $siren),
+                'vat_number'           => !empty($company['tva'][0]) ? (string)$company['tva'][0] : self::computeFrenchVat($siren),
+                'legal_type_id'        => self::mapNatureJuridiqueToTypeId((string)($company['nature_juridique'] ?? ''), 5),
+                'nature_juridique'     => (string)($company['nature_juridique'] ?? ''),
+                'adresse'              => $adresse,
+                'code_postal'          => (string)($siege['code_postal'] ?? ''),
+                'ville'                => (string)($siege['libelle_commune'] ?? ''),
+                'etat_administratif'   => (string)($company['etat_administratif'] ?? 'A'),
+                'activite_principale'  => (string)($company['activite_principale'] ?? ''),
+                'nb_etablissements'    => (int)($company['nombre_etablissements'] ?? 1),
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
      * Calcule le numéro de TVA intracommunautaire français à partir du SIREN.
      */
     public static function computeFrenchVat(string $siren): string

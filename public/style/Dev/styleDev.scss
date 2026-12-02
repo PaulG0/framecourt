@@ -956,3 +956,11 @@
   @apply flex justify-end gap-4 p-4 border-t border-gray-300; // Alignement à droite, espacement, et bordure supérieure
   @apply bg-gray-50; // Couleur de fond légère
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
