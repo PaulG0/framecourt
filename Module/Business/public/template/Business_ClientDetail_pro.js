@@ -79,11 +79,11 @@ export class Business_ClientDetail_pro {
   bindEvents() {
     let self = this;
 
-    $("#viewRelatedCompaniesDetailBtn").on("click", function () {
+    $("#viewRelatedCompaniesDetailBtn").off("click").on("click", function () {
       self.openRelatedCompaniesModal();
     });
 
-    $("#editClientDetailProBtn").on("click", function () {
+    $("#editClientDetailProBtn").off("click").on("click", function () {
       if (!self.customerData) {
         return;
       }
@@ -111,7 +111,7 @@ export class Business_ClientDetail_pro {
       windowEdit.show();
     });
 
-    $("#syncWebClientBtn").on("click", function () {
+    $("#syncWebClientBtn").off("click").on("click", function () {
       self.syncWebClient($(this));
     });
 
@@ -174,19 +174,20 @@ export class Business_ClientDetail_pro {
     });
   }
 
+
   openRelatedCompaniesModal() {
     let self = this;
     const customerName = (this.customerData && this.customerData.pro_name) || "Client";
     const modalContainerId = `relatedCompaniesBody_${Date.now()}`;
 
     const loadingHtml = `
-      <div id="${modalContainerId}" class="w-full">
-        <div class="p-6 text-center text-gray-600">
-          <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
-          <p>Recherche des entreprises liées en cours...</p>
-        </div>
+    <div id="${modalContainerId}" class="w-full">
+      <div class="p-6 text-center text-gray-600">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
+        <p>Recherche des entreprises liées en cours...</p>
       </div>
-    `;
+    </div>
+  `;
 
     const popup = new Module_popup(`Entreprises liées — ${this.escapeHtml(customerName)}`, loadingHtml);
     popup.width("width12");
@@ -204,7 +205,12 @@ export class Business_ClientDetail_pro {
     this.ajax.post(
         "Business",
         "getRelatedCompaniesByCustomer",
-        { id_customer: this.id_customer },
+        {
+          id_customer: parseInt(this.id_customer || 0, 10),
+          siren: "",
+          firstname: "",
+          lastname: ""
+        },
         (error, response) => {
           const $content = $(`#${modalContainerId}`);
 
@@ -217,11 +223,11 @@ export class Business_ClientDetail_pro {
           const companies = Array.isArray(response.companies) ? response.companies : [];
           if (companies.length === 0) {
             $content.html(`
-            <div class="p-6 text-center text-gray-500">
-              <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
-              <p>Aucune entreprise liée trouvée pour ce client.</p>
-            </div>
-          `);
+          <div class="p-6 text-center text-gray-500">
+            <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
+            <p>Aucune entreprise liée trouvée pour ce client.</p>
+          </div>
+        `);
             return;
           }
 
@@ -234,50 +240,71 @@ export class Business_ClientDetail_pro {
                 const actionBtn =
                     comp.in_erp && comp.id_customer > 0
                         ? `<button type="button" class="btn small circle openRelatedProDetail" attr-data="${comp.id_customer}" attr-data_pro="${comp.id_customer_pro}" title="Ouvrir la fiche entreprise">
-                     <i class="fa-solid fa-magnifying-glass"></i>
-                   </button>`
-                        : `<span class="text-xs text-gray-400">-</span>`;
+                   <i class="fa-solid fa-magnifying-glass"></i>
+                 </button>`
+                        : (comp.siren
+                            ? `<button type="button" class="btn small circle success importAndOpenRelatedPro" attr-siren="${self.escapeHtml(comp.siren)}" title="Ajouter à l'ERP et ouvrir la fiche">
+                       <i class="fa-solid fa-plus"></i>
+                     </button>`
+                            : `<span class="text-xs text-gray-400">-</span>`);
 
                 return `
-              <tr>
-                <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
-                <td>${this.escapeHtml(comp.siren || "-")}</td>
-                <td>${this.escapeHtml(comp.city || "-")}</td>
-                <td>${this.escapeHtml(comp.role || "-")}</td>
-                <td>${badgeHtml}</td>
-                <td class="text-center">${actionBtn}</td>
-              </tr>
-            `;
+            <tr>
+              <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
+              <td>${this.escapeHtml(comp.siren || "-")}</td>
+              <td>${this.escapeHtml(comp.city || "-")}</td>
+              <td>${this.escapeHtml(comp.role || "-")}</td>
+              <td>${badgeHtml}</td>
+              <td class="text-center">${actionBtn}</td>
+            </tr>
+          `;
               })
               .join("");
 
           $content.html(`
-          <div class="overflow-x-auto">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Entreprise</th>
-                  <th>SIREN</th>
-                  <th>Ville</th>
-                  <th>Rôle / Lien</th>
-                  <th>Source</th>
-                  <th>Fiche</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
-          </div>
-        `);
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Entreprise</th>
+                <th>SIREN</th>
+                <th>Ville</th>
+                <th>Rôle / Lien</th>
+                <th>Source</th>
+                <th>Fiche</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `);
 
-          $content.find(".openRelatedProDetail").on("click", function () {
+          $content.find(".openRelatedProDetail").off("click").on("click", function () {
             const targetCustomerId = $(this).attr("attr-data");
             const targetProId = $(this).attr("attr-data_pro");
             popup.remove();
-            const detailView = new Business_ClientDetail_pro(Core_Display.getContainer(), self.cookie, self.ajax, targetCustomerId, targetProId);
+            const detailView = new Business_ClientDetail_pro(self.container, self.cookie, self.ajax, targetCustomerId, targetProId);
             Core_Display.initialize(detailView);
             Core_Display.display();
+          });
+
+          $content.find(".importAndOpenRelatedPro").off("click").on("click", function () {
+            const $btn = $(this);
+            const targetSiren = $btn.attr("attr-siren") || "";
+            if (!targetSiren) return;
+            $btn.prop("disabled", true).html('<i class="fa-solid fa-spinner fa-spin"></i>');
+            self.ajax.post("Business", "importCompanyBySiren", { siren: targetSiren }, (err, res) => {
+              if (err || !res || !res.success || !res.id_customer) {
+                $btn.prop("disabled", false).html('<i class="fa-solid fa-plus"></i>');
+                return;
+              }
+              popup.remove();
+              const detailView = new Business_ClientDetail_pro(self.container, self.cookie, self.ajax, res.id_customer, res.id_customer_pro);
+              Core_Display.initialize(detailView);
+              Core_Display.display();
+            });
           });
         }
     );

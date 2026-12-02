@@ -189,13 +189,13 @@ export class Business_ClientDetail_pro_Financial {
         const modalContainerId = `entityRelatedCompaniesBody_${Date.now()}`;
 
         const loadingHtml = `
-          <div id="${modalContainerId}" class="w-full">
-            <div class="p-6 text-center text-gray-600">
-              <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
-              <p>Recherche des entreprises liées à <strong>${this.escapeHtml(label)}</strong>...</p>
-            </div>
-          </div>
-        `;
+      <div id="${modalContainerId}" class="w-full">
+        <div class="p-6 text-center text-gray-600">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
+          <p>Recherche des entreprises liées à <strong>${this.escapeHtml(label)}</strong>...</p>
+        </div>
+      </div>
+    `;
 
         const popup = new Module_popup(`Entreprises liées — ${this.escapeHtml(label)}`, loadingHtml);
         popup.width("width12");
@@ -210,9 +210,9 @@ export class Business_ClientDetail_pro_Financial {
 
         const payload = {
             id_customer: parseInt(this.id_customer || 0, 10),
-            siren: siren,
-            firstname: firstname,
-            lastname: lastname,
+            siren: siren || "",
+            firstname: firstname || "",
+            lastname: lastname || "",
         };
 
         this.ajax.post(
@@ -230,7 +230,6 @@ export class Business_ClientDetail_pro_Financial {
 
                 let companies = Array.isArray(response.companies) ? response.companies : [];
 
-                // Filtrer sur la personne cliquée si plusieurs dirigeants sont remontés
                 if (firstname || lastname) {
                     const fullTarget = `${firstname} ${lastname}`.trim().toLowerCase();
                     const filtered = companies.filter((c) => {
@@ -244,11 +243,11 @@ export class Business_ClientDetail_pro_Financial {
 
                 if (companies.length === 0) {
                     $content.html(`
-                      <div class="p-6 text-center text-gray-500">
-                        <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
-                        <p>Aucune autre entreprise liée trouvée pour ${this.escapeHtml(label)}.</p>
-                      </div>
-                    `);
+                  <div class="p-6 text-center text-gray-500">
+                    <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
+                    <p>Aucune autre entreprise liée trouvée pour ${this.escapeHtml(label)}.</p>
+                  </div>
+                `);
                     return;
                 }
 
@@ -261,57 +260,61 @@ export class Business_ClientDetail_pro_Financial {
                         const actionBtn =
                             comp.in_erp && comp.id_customer > 0
                                 ? `<button type="button" class="btn small circle openRelatedProDetail" attr-data="${comp.id_customer}" attr-data_pro="${comp.id_customer_pro}" title="Ouvrir la fiche entreprise">
-                                     <i class="fa-solid fa-magnifying-glass"></i>
-                                   </button>`
+                                 <i class="fa-solid fa-magnifying-glass"></i>
+                               </button>`
                                 : (comp.siren
                                     ? `<button type="button" class="btn small circle success importAndOpenRelatedPro" attr-siren="${this.escapeHtml(comp.siren)}" title="Ajouter à l'ERP et ouvrir la fiche">
-                                         <i class="fa-solid fa-plus"></i>
-                                       </button>`
+                                     <i class="fa-solid fa-plus"></i>
+                                   </button>`
                                     : `<span class="text-xs text-gray-400">-</span>`);
 
                         return `
-                          <tr>
-                            <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
-                            <td>${this.escapeHtml(comp.siren || "-")}</td>
-                            <td>${this.escapeHtml(comp.city || "-")}</td>
-                            <td>${this.escapeHtml(comp.role || "-")}</td>
-                            <td>${badgeHtml}</td>
-                            <td class="text-center">${actionBtn}</td>
-                          </tr>
-                        `;
+                      <tr>
+                        <td class="font-medium">${this.escapeHtml(comp.name || "-")}</td>
+                        <td>${this.escapeHtml(comp.siren || "-")}</td>
+                        <td>${this.escapeHtml(comp.city || "-")}</td>
+                        <td>${this.escapeHtml(comp.role || "-")}</td>
+                        <td>${badgeHtml}</td>
+                        <td class="text-center">${actionBtn}</td>
+                      </tr>
+                    `;
                     })
                     .join("");
 
                 $content.html(`
-                  <div class="overflow-x-auto">
-                    <table class="table">
-                      <thead>
-                        <tr>
-                          <th>Entreprise</th>
-                          <th>SIREN</th>
-                          <th>Ville</th>
-                          <th>Rôle / Lien</th>
-                          <th>Source</th>
-                          <th>Fiche</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${rowsHtml}
-                      </tbody>
-                    </table>
-                  </div>
-                `);
+              <div class="overflow-x-auto">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Entreprise</th>
+                      <th>SIREN</th>
+                      <th>Ville</th>
+                      <th>Rôle / Lien</th>
+                      <th>Source</th>
+                      <th>Fiche</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            `);
 
-                $content.find(".openRelatedProDetail").on("click", function () {
+                const mainContainer = typeof Core_Display.getContainer === "function"
+                    ? Core_Display.getContainer()
+                    : self.container.closest(".client-detail-container").parent();
+
+                $content.find(".openRelatedProDetail").off("click").on("click", function () {
                     const targetCustomerId = $(this).attr("attr-data");
                     const targetProId = $(this).attr("attr-data_pro");
                     popup.remove();
-                    const detailView = new Business_ClientDetail_pro(Core_Display.getContainer(), self.cookie, self.ajax, targetCustomerId, targetProId);
+                    const detailView = new Business_ClientDetail_pro(mainContainer, self.cookie, self.ajax, targetCustomerId, targetProId);
                     Core_Display.initialize(detailView);
                     Core_Display.display();
                 });
 
-                $content.find(".importAndOpenRelatedPro").on("click", function () {
+                $content.find(".importAndOpenRelatedPro").off("click").on("click", function () {
                     const $btn = $(this);
                     const targetSiren = $btn.attr("attr-siren") || "";
                     if (!targetSiren) return;
@@ -322,7 +325,7 @@ export class Business_ClientDetail_pro_Financial {
                             return;
                         }
                         popup.remove();
-                        const detailView = new Business_ClientDetail_pro(Core_Display.getContainer(), self.cookie, self.ajax, res.id_customer, res.id_customer_pro);
+                        const detailView = new Business_ClientDetail_pro(mainContainer, self.cookie, self.ajax, res.id_customer, res.id_customer_pro);
                         Core_Display.initialize(detailView);
                         Core_Display.display();
                     });
@@ -330,7 +333,6 @@ export class Business_ClientDetail_pro_Financial {
             }
         );
     }
-
     loadData(prefetchedData = null) {
         if (prefetchedData) {
             this.customerData = prefetchedData;

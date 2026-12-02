@@ -7,7 +7,6 @@ export class Business_client {
         this.ajax = ajax;
     }
 
-    // Initialisation de la classe
     initialize() {
         this.html = this.getHtml();
         this.container.html(this.html);
@@ -16,47 +15,47 @@ export class Business_client {
     }
 
     getHtml() {
-        return '\
-      <div class="box col-1">\
-        <div class="header">\
-            <i class="bx bxs-user-badge icon-left"></i>\
-            Liste des clients \
-        </div>\
-      <div class="content">\
-        <select class="form select width4 inverted" id="typeCustomer">\
-            <option value="all">Tout type client</option>\
-            <option value="pro">Professionnelle</option>\
-            <option value="par">Particulier</option>\
-        </select >\
-            <button class="btn circle" id="addCustomerClient"><i class="fa-solid fa-user-plus black"></i></button>\
-      <table class="table" id="CustomerList">\
-      <thead>\
-        <tr>\
-          <th>Client</th>\
-          <th>Type</th>\
-          <th>Action</th>\
-        </tr>\
-      </thead>\
-      <tbody class="CustomerListTbody">\
-      </tbody>\
-    </table>\
-    </div>\
-    </div>\
-  ';
+        return `
+      <div class="box col-1">
+        <div class="header">
+            <i class="bx bxs-user-badge icon-left"></i>
+            Liste des clients 
+        </div>
+      <div class="content">
+        <select class="form select width4 inverted" id="typeCustomer">
+            <option value="all">Tout type client</option>
+            <option value="pro">Professionnelle</option>
+            <option value="par">Particulier</option>
+        </select>
+            <button class="btn circle" id="addCustomerClient"><i class="fa-solid fa-user-plus black"></i></button>
+      <table class="table" id="CustomerList">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody class="CustomerListTbody">
+      </tbody>
+    </table>
+    </div>
+    </div>
+  `;
     }
 
     bindEvents() {
         let self = this;
-        $("#compagnyChoice").change(function () {
+        $("#compagnyChoice").off("change").on("change", function () {
             let value = $("#typeCustomer").val();
             self.loadData(value);
         });
-        $("#typeCustomer").change(function () {
+        $("#typeCustomer").off("change").on("change", function () {
             let value = $(this).val();
             self.loadData(value);
         });
 
-        $('#addCustomerClient').click(function () {
+        $('#addCustomerClient').off("click").on("click", function () {
             let form = self.formAddCustomer($("#typeCustomer").val());
             let windowAdded = new Module_popup("Ajouter un client", form);
             windowAdded.width('width10');
@@ -84,7 +83,7 @@ export class Business_client {
             windowAdded.show();
             self.bindSmartCompanySearch();
 
-            $('.client_type_form').change(function () {
+            $('.client_type_form').off("change").on("change", function () {
                 let value = $(this).val();
                 let updatedForm = self.formAddCustomer(value);
                 $(".content-form").html($(updatedForm).find(".content-form").html());
@@ -94,7 +93,7 @@ export class Business_client {
             });
         });
 
-        $('#CustomerList').on("click", '.editCustomerClient', function () {
+        $('#CustomerList').off("click", '.editCustomerClient').on("click", '.editCustomerClient', function () {
             let index = $(this).attr('data-index');
             let data = self.clientsList && self.clientsList[index] ? self.clientsList[index] : JSON.parse($(this).attr('attr-data'));
             let form = self.formEditCustomer($(this).attr('attr-type'), data);
@@ -125,7 +124,7 @@ export class Business_client {
             windowEdit.show();
         });
 
-        $('#CustomerList').on("click", '.viewDetailCustomersPro', function () {
+        $('#CustomerList').off("click", '.viewDetailCustomersPro').on("click", '.viewDetailCustomersPro', function () {
             let id_customer_pro = $(this).attr("attr-data_pro");
             let idCustomer = $(this).attr("attr-data");
             let newbodyClass = new Business_ClientDetail_pro(self.container, self.cookie, self.ajax, idCustomer, id_customer_pro);
@@ -133,23 +132,23 @@ export class Business_client {
             Core_Display.display();
         });
 
-        $('#CustomerList').on("click", '.viewDetailCustomersPrivate', function () {
-            let idCustomer = $(this).attr("attr-data");
+        $('#CustomerList').off("click", '.viewDetailCustomersPrivate').on("click", '.viewDetailCustomersPrivate', function () {
+            let idCustomer = parseInt($(this).attr("attr-data"), 10) || 0;
             let newbodyClass = new Business_ClientDetail_private(self.container, self.cookie, self.ajax, idCustomer);
             Core_Display.initialize(newbodyClass);
             Core_Display.display();
         });
 
-        // Ouverture de la liste des entreprises liées (particulier)
-        $('#CustomerList').on("click", '.viewRelatedCompanies', function () {
-            let idCustomer = parseInt($(this).attr("attr-data"), 10);
+        $('#CustomerList').off("click", '.viewRelatedCompanies').on("click", '.viewRelatedCompanies', function () {
+            let idCustomer = parseInt($(this).attr("attr-data"), 10) || 0;
             let customerName = $(this).attr("attr-name") || "Client";
-            self.openRelatedCompaniesModal(idCustomer, customerName);
+            let firstname = $(this).attr("attr-firstname") || "";
+            let lastname = $(this).attr("attr-lastname") || "";
+            self.openRelatedCompaniesModal(idCustomer, customerName, firstname, lastname);
         });
 
-        // Suppression d'un client (pro ou particulier) et de toutes ses liaisons
-        $('#CustomerList').on("click", '.deleteCustomerClient', function () {
-            let idCustomer = parseInt($(this).attr("attr-data"), 10);
+        $('#CustomerList').off("click", '.deleteCustomerClient').on("click", '.deleteCustomerClient', function () {
+            let idCustomer = parseInt($(this).attr("attr-data"), 10) || 0;
             let customerName = $(this).attr("attr-name") || "ce client";
             let customerType = $(this).attr("attr-type") === "pro" ? "professionnel" : "particulier";
 
@@ -196,18 +195,18 @@ export class Business_client {
         });
     }
 
-    openRelatedCompaniesModal(idCustomer, customerName) {
+    openRelatedCompaniesModal(idCustomer, customerName, firstname = "", lastname = "") {
         let self = this;
         const modalContainerId = `relatedCompaniesBody_${Date.now()}`;
 
         let loadingHtml = `
-            <div id="${modalContainerId}" class="w-full">
-                <div class="p-6 text-center text-gray-600">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
-                    <p>Recherche des entreprises liées en cours...</p>
-                </div>
+        <div id="${modalContainerId}" class="w-full">
+            <div class="p-6 text-center text-gray-600">
+                <i class="fa-solid fa-spinner fa-spin text-2xl text-royalblue-dark mb-2"></i>
+                <p>Recherche des entreprises liées en cours...</p>
             </div>
-        `;
+        </div>
+    `;
 
         let popup = new Module_popup(`Entreprises liées — ${this.escapeHtml(customerName)}`, loadingHtml);
         popup.width('width12');
@@ -234,11 +233,11 @@ export class Business_client {
             let companies = Array.isArray(response.companies) ? response.companies : [];
             if (companies.length === 0) {
                 $content.html(`
-                    <div class="p-6 text-center text-gray-500">
-                        <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
-                        <p>Aucune entreprise liée trouvée pour ce client.</p>
-                    </div>
-                `);
+                <div class="p-6 text-center text-gray-500">
+                    <i class="fa-solid fa-building-circle-xmark text-2xl mb-2"></i>
+                    <p>Aucune entreprise liée trouvée pour ce client.</p>
+                </div>
+            `);
                 return;
             }
 
@@ -249,45 +248,49 @@ export class Business_client {
 
                 let actionBtn = (comp.in_erp && comp.id_customer > 0)
                     ? `<button type="button" class="btn small circle openRelatedProDetail" attr-data="${comp.id_customer}" attr-data_pro="${comp.id_customer_pro}" title="Ouvrir la fiche entreprise">
-                           <i class="fa-solid fa-magnifying-glass"></i>
+                       <i class="fa-solid fa-magnifying-glass"></i>
+                   </button>`
+                    : (comp.siren
+                        ? `<button type="button" class="btn small circle success importAndOpenRelatedPro" attr-siren="${self.escapeHtml(comp.siren)}" title="Ajouter à l'ERP et ouvrir la fiche">
+                           <i class="fa-solid fa-plus"></i>
                        </button>`
-                    : `<span class="text-xs text-gray-400">-</span>`;
+                        : `<span class="text-xs text-gray-400">-</span>`);
 
                 return `
-                    <tr>
-                        <td class="font-medium">${this.escapeHtml(comp.name || '-')}</td>
-                        <td>${this.escapeHtml(comp.siren || '-')}</td>
-                        <td>${this.escapeHtml(comp.city || '-')}</td>
-                        <td>${this.escapeHtml(comp.role || '-')}</td>
-                        <td>${badgeHtml}</td>
-                        <td class="text-center">${actionBtn}</td>
-                    </tr>
-                `;
+                <tr>
+                    <td class="font-medium">${this.escapeHtml(comp.name || '-')}</td>
+                    <td>${this.escapeHtml(comp.siren || '-')}</td>
+                    <td>${this.escapeHtml(comp.city || '-')}</td>
+                    <td>${this.escapeHtml(comp.role || '-')}</td>
+                    <td>${badgeHtml}</td>
+                    <td class="text-center">${actionBtn}</td>
+                </tr>
+            `;
             }).join('');
 
             let tableHtml = `
-                <div class="overflow-x-auto">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Entreprise</th>
-                                <th>SIREN</th>
-                                <th>Ville</th>
-                                <th>Rôle / Lien</th>
-                                <th>Source</th>
-                                <th>Fiche</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rowsHtml}
-                        </tbody>
-                    </table>
-                </div>
-            `;
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Entreprise</th>
+                            <th>SIREN</th>
+                            <th>Ville</th>
+                            <th>Rôle / Lien</th>
+                            <th>Source</th>
+                            <th>Fiche</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+            </div>
+        `;
 
             $content.html(tableHtml);
 
-            $content.find('.openRelatedProDetail').on('click', function () {
+            $content.find('.openRelatedProDetail').off('click').on('click', function () {
                 let targetCustomerId = $(this).attr('attr-data');
                 let targetProId = $(this).attr('attr-data_pro');
                 popup.remove();
@@ -295,22 +298,29 @@ export class Business_client {
                 Core_Display.initialize(detailView);
                 Core_Display.display();
             });
-        });
-    }
 
-    escapeHtml(str) {
-        return String(str ?? '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+            $content.find('.importAndOpenRelatedPro').off('click').on('click', function () {
+                let $btn = $(this);
+                let targetSiren = $btn.attr('attr-siren') || '';
+                if (!targetSiren) return;
+                $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i>');
+                self.ajax.post("Business", "importCompanyBySiren", { siren: targetSiren }, (err, res) => {
+                    if (err || !res || !res.success || !res.id_customer) {
+                        $btn.prop('disabled', false).html('<i class="fa-solid fa-plus"></i>');
+                        return;
+                    }
+                    popup.remove();
+                    let detailView = new Business_ClientDetail_pro(self.container, self.cookie, self.ajax, res.id_customer, res.id_customer_pro);
+                    Core_Display.initialize(detailView);
+                    Core_Display.display();
+                });
+            });
+        }, firstname, lastname);
     }
 
     formAddCustomer(type) {
         let formHtml = '<div class="">\
     <form id="customer-form" class="customer-form">\
-     <!-- Sélecteur de type de client -->\
 <div class="mb-4">\
     <label for="client_type_form" class="block text-sm font-medium client_type_form text-gray-700">Type de client:</label>\
     <select id="client_type_form" name="client_type_form" class="client_type_form w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
@@ -336,38 +346,29 @@ export class Business_client {
         if (type != "pro") {
             formHtml += '\
                  <div class="mb-4">\
-                <label for="firstname" class="block text-sm font-medium text-gray-700">Prénom</label>\
+                <label for="firstname" class="block text-sm font-medium text-gray-700">Prénom *</label>\
                 <input type="text" id="firstname" name="firstname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
-\
-            <!-- Champ nom -->\
             <div class="mb-4">\
-                <label for="lastname" class="block text-sm font-medium text-gray-700">Nom</label>\
+                <label for="lastname" class="block text-sm font-medium text-gray-700">Nom *</label>\
                 <input type="text" id="lastname" name="lastname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
-\
-            <!-- Champ date de naissance -->\
             <div class="mb-4">\
                 <label for="birthday" class="block text-sm font-medium text-gray-700">Date de naissance</label>\
-                <input type="date" id="birthday" name="birthday" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                <input type="date" id="birthday" name="birthday" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
-\
-            <!-- Champ email -->\
             <div class="mb-4">\
                 <label for="mail" class="block text-sm font-medium text-gray-700">Email</label>\
-                <input type="email" id="mail" name="mail" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                <input type="email" id="mail" name="mail" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
-\
-            <!-- Champ téléphone -->\
             <div class="mb-4">\
                 <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>\
-                <input type="tel" id="phone" name="phone" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                <input type="tel" id="phone" name="phone" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
             </div>\
          ';
         } else {
             formHtml += `
 <div class="space-y-4">
-    <!-- Recherche rapide multi-critères -->
     <div class="bg-blue-50 border border-blue-200 rounded-md p-3 space-y-2">
         <label for="smartCompanyQuery" class="block text-xs font-semibold text-blue-900">
             <i class="fa-solid fa-magnifying-glass mr-1"></i>Recherche rapide (SIRET, SIREN, n° TVA, nom ou adresse)
@@ -388,33 +389,28 @@ export class Business_client {
         </div>
     </div>
 
-    <!-- Champ Name -->
     <div>
         <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise:</label>
         <input type="text" id="name" name="name" class="w-full p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nom de l'entreprise">
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <!-- Champ SIREN -->
         <div>
             <label for="siren" class="block text-sm font-medium text-gray-700">Numéro SIREN:</label>
             <input type="text" id="siren" name="siren" class="w-full p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="9 chiffres">
         </div>
 
-        <!-- Champ SIRET -->
         <div>
             <label for="siret" class="block text-sm font-medium text-gray-700">Numéro SIRET:</label>
             <input type="text" id="siret" name="siret" class="w-full p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="14 chiffres">
         </div>
 
-        <!-- Champ VAT Number -->
         <div>
             <label for="vat_number" class="block text-sm font-medium text-gray-700">Numéro de TVA:</label>
             <input type="text" id="vat_number" name="vat_number" class="w-full p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="FR...">
         </div>
     </div>
 
-    <!-- Sélecteur Id_Business__customers_pro_type -->
     <div>
         <label for="Id_Business__customers_pro_type" class="block text-sm font-medium text-gray-700">Type de client professionnel:</label>
         <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full Id_Business__customers_pro_type p-2.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -435,6 +431,7 @@ export class Business_client {
 
         if (type == "pro") {
             this.CustomerProTypeList((data) => {
+                if (!Array.isArray(data)) return;
                 let listOptionTypeCustomerPRo = "";
                 data.forEach((organisationType) => {
                     listOptionTypeCustomerPRo += "<option value='" +
@@ -447,80 +444,65 @@ export class Business_client {
     }
 
     formEditCustomer(type, data) {
+        let customerId = type === "pro"
+            ? (data['id_customer_pro'] || data['Id_Business__customers_pro'] || data['Id_Business__customers_type'] || '')
+            : (data['Id_Business__customers_type'] || data['Id_Business__customers_private'] || data['Id_Business__customers'] || '');
+
+        let rawBirthday = (data['birthday'] && data['birthday'] !== '0000-00-00') ? data['birthday'] : '';
+
         let formHtml = '<div class="">\
     <form id="customer-form" class="customer-formEdit">\
-     <!-- Sélecteur de type de client -->\
      <div id="content-form" class="content-form">\
         <input type="hidden" name="client_type_form" id="client_type_form" value="' + type + '">\
-        <input type="hidden" name="id_customer" id="id_customer" value="' + data['Id_Business__customers_type'] + '">\
+        <input type="hidden" name="id_customer" id="id_customer" value="' + customerId + '">\
         ';
         if (type != "pro") {
             formHtml += '\
                  <div class="mb-4">\
-                    <label for="firstname" class="block text-sm font-medium text-gray-700">Prénom</label>\
-                    <input type="text" id="firstname" value="' + data['firstname'] + '" name="firstname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                    <label for="firstname" class="block text-sm font-medium text-gray-700">Prénom *</label>\
+                    <input type="text" id="firstname" value="' + this.escapeHtml(data['firstname']) + '" name="firstname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
                 </div>\
-    \
-                <!-- Champ nom -->\
                 <div class="mb-4">\
-                    <label for="lastname" class="block text-sm font-medium text-gray-700">Nom</label>\
-                    <input type="text" value="' + data['lastname'] + '" id="lastname" name="lastname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                    <label for="lastname" class="block text-sm font-medium text-gray-700">Nom *</label>\
+                    <input type="text" value="' + this.escapeHtml(data['lastname']) + '" id="lastname" name="lastname" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
                 </div>\
-    \
-                <!-- Champ date de naissance -->\
                 <div class="mb-4">\
                     <label for="birthday" class="block text-sm font-medium text-gray-700">Date de naissance</label>\
-                    <input type="date" id="birthday" value="' + data['birthday'] + '" name="birthday" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                    <input type="date" id="birthday" value="' + this.escapeHtml(rawBirthday) + '" name="birthday" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
                 </div>\
-    \
-                <!-- Champ email -->\
                 <div class="mb-4">\
                     <label for="mail" class="block text-sm font-medium text-gray-700">Email</label>\
-                    <input type="email" id="mail" value="' + data['mail'] + '" name="mail" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                    <input type="email" id="mail" value="' + this.escapeHtml(data['mail']) + '" name="mail" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
                 </div>\
-    \
-                <!-- Champ téléphone -->\
                 <div class="mb-4">\
                     <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>\
-                    <input type="tel" id="phone" value="' + data['phone'] + '" name="phone" required class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
+                    <input type="tel" id="phone" value="' + this.escapeHtml(data['phone']) + '" name="phone" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
                 </div>\
          ';
         } else {
             formHtml += `\
-         <!-- Formulaire pour les champs spécifiques -->\
 <div class="space-y-4">\
-\
-    <!-- Champ Name -->\
     <div>\
         <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise:</label>\
-        <input type="text" value="` + data['pro_name'] + `" id="name" name="name" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nom de l'entreprise">\
+        <input type="text" value="` + this.escapeHtml(data['pro_name']) + `" id="name" name="name" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nom de l'entreprise">\
     </div>\
-\
-    <!-- Champ VAT Number -->\
     <div>\
         <label for="vat_number" class="block text-sm font-medium text-gray-700">Numéro de TVA:</label>\
-        <input type="text" value="` + data['vat_number'] + `" id="vat_number" name="vat_number" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro de TVA">\
+        <input type="text" value="` + this.escapeHtml(data['vat_number']) + `" id="vat_number" name="vat_number" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro de TVA">\
     </div>\
-\
-    <!-- Champ SIRET -->\
     <div>\
         <label for="siret" class="block text-sm font-medium text-gray-700">Numéro SIRET:</label>\
-        <input type="text" value="` + data['siret'] + `" id="siret" name="siret" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIRET">\
+        <input type="text" value="` + this.escapeHtml(data['siret']) + `" id="siret" name="siret" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIRET">\
     </div>\
-\
-    <!-- Champ SIREN -->\
     <div>\
         <label for="siren" class="block text-sm font-medium text-gray-700">Numéro SIREN:</label>\
-        <input type="text" value="` + data['siren'] + `" id="siren" name="siren" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIREN">\
+        <input type="text" value="` + this.escapeHtml(data['siren']) + `" id="siren" name="siren" class="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Numéro SIREN">\
     </div>\
-\
-    <!-- Sélecteur Id_Business__customers_pro_type -->\
     <div>\
         <label for="Id_Business__customers_pro_type" class="block text-sm font-medium text-gray-700">Type de client professionnel:</label>\
         <select id="Id_Business__customers_pro_type" name="Id_Business__customers_pro_type" class="w-full Id_Business__customers_pro_type p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">\
         </select>\
     </div>\
-\
 </div>\
          `;
         }
@@ -531,15 +513,11 @@ export class Business_client {
 
         let customerTypeEdit = data['Id_Business__customers_pro_type'];
         if (type == "pro") {
-            this.CustomerProTypeList((data) => {
+            this.CustomerProTypeList((list) => {
+                if (!Array.isArray(list)) return;
                 let listOptionTypeCustomerPRo = "";
-                let selectcustomerOption = "";
-                data.forEach((organisationType) => {
-                    if (customerTypeEdit == organisationType.id) {
-                        selectcustomerOption = "selected";
-                    } else {
-                        selectcustomerOption = "";
-                    }
+                list.forEach((organisationType) => {
+                    let selectcustomerOption = (customerTypeEdit == organisationType.id) ? "selected" : "";
                     if (organisationType.name != undefined) {
                         listOptionTypeCustomerPRo += "<option " + selectcustomerOption + " value='" +
                             organisationType.id + "'>" + organisationType.name + "</option>";
@@ -583,7 +561,6 @@ export class Business_client {
                 self._smartSearchResults = Array.isArray(response.results) ? response.results : [];
                 self.renderSmartCompanyResults(self._smartSearchResults);
 
-                // Si un seul résultat exact, on le sélectionne automatiquement
                 if (self._smartSearchResults.length === 1) {
                     self.applySmartCompanyToForm(self._smartSearchResults[0]);
                 }
@@ -671,6 +648,7 @@ export class Business_client {
     formControleAddCustomers(formData) {
         const $form = $("#customer-form");
         let isValid = true;
+        let errorMessage = "Veuillez remplir les champs obligatoires.";
 
         if (!$form.length) {
             console.error("Formulaire introuvable !");
@@ -683,7 +661,6 @@ export class Business_client {
         }
 
         if (type === "pro") {
-            // Auto-complétion minimale si l'utilisateur n'a saisi qu'un SIRET, SIREN ou n° TVA
             const $name  = $form.find("#name");
             const $siren = $form.find("#siren");
             const $siret = $form.find("#siret");
@@ -716,18 +693,15 @@ export class Business_client {
 
             if (!$name.val().trim() && !sirenVal && !siretVal && !vatVal) {
                 isValid = false;
+                errorMessage = "Renseignez au moins un SIREN, SIRET, n° TVA ou utilisez la recherche rapide.";
             }
         } else {
-            ["#firstname", "#lastname", "#birthday", "#mail", "#phone"].forEach(selector => {
-                const $field = $form.find(selector);
-                if (!$field.length) {
-                    console.error(`Le champ ${selector} est introuvable !`);
-                    isValid = false;
-                } else if (!Core_Form.validateNotEmpty($field)) {
-                    console.error(`Le champ ${selector} est vide ou invalide.`);
-                    isValid = false;
-                }
-            });
+            const firstname = ($form.find("#firstname").val() || "").trim();
+            const lastname  = ($form.find("#lastname").val() || "").trim();
+            if (!firstname || !lastname) {
+                isValid = false;
+                errorMessage = "Le prénom et le nom sont obligatoires pour un client particulier.";
+            }
         }
 
         if (isValid) {
@@ -739,13 +713,17 @@ export class Business_client {
                 formDataToJson["auto_sync"] = $form.find("#auto_sync_pro").is(":checked") ? "1" : "0";
             }
 
-            this.CustomerSaveForm(JSON.stringify(formDataToJson), () => {
+            this.CustomerSaveForm(JSON.stringify(formDataToJson), (response) => {
+                if (!response || response.success === false) {
+                    new Module_popup_error("Erreur", (response && response.message) || "Impossible d'enregistrer le client.").show();
+                    return;
+                }
                 let value = $("#typeCustomer").val();
                 this.loadData(value);
             });
             return true;
         } else {
-            let warningFormAddCustomer = new Module_popup_error("Validation échouée", "Renseignez au moins un SIREN, SIRET, n° TVA ou utilisez la recherche rapide.");
+            let warningFormAddCustomer = new Module_popup_error("Validation échouée", errorMessage);
             warningFormAddCustomer.show();
             return false;
         }
@@ -768,25 +746,16 @@ export class Business_client {
         if (type === "pro") {
             ["#name", "#vat_number", "#siret", "#siren", ".Id_Business__customers_pro_type"].forEach(selector => {
                 const $field = $form.find(selector);
-                if (!$field.length) {
-                    console.error(`Le champ ${selector} est introuvable !`);
-                    isValid = false;
-                } else if (!Core_Form.validateNotEmpty($field)) {
-                    console.error(`Le champ ${selector} est vide ou invalide.`);
+                if (!$field.length || !Core_Form.validateNotEmpty($field)) {
                     isValid = false;
                 }
             });
         } else {
-            ["#firstname", "#lastname", "#birthday", "#mail", "#phone"].forEach(selector => {
-                const $field = $form.find(selector);
-                if (!$field.length) {
-                    console.error(`Le champ ${selector} est introuvable !`);
-                    isValid = false;
-                } else if (!Core_Form.validateNotEmpty($field)) {
-                    console.error(`Le champ ${selector} est vide ou invalide.`);
-                    isValid = false;
-                }
-            });
+            const firstname = ($form.find("#firstname").val() || "").trim();
+            const lastname  = ($form.find("#lastname").val() || "").trim();
+            if (!firstname || !lastname) {
+                isValid = false;
+            }
         }
 
         if (isValid) {
@@ -795,21 +764,17 @@ export class Business_client {
                 formDataToJson[name] = value;
             });
 
-            formDataToJson = JSON.stringify(formDataToJson);
-            this.CustomerEditForm(formDataToJson, () => {
+            this.CustomerEditForm(JSON.stringify(formDataToJson), () => {
                 let value = $("#typeCustomer").val();
                 this.loadData(value);
             });
             return true;
         } else {
-            let warningFormAddCustomer = new Module_popup_error("Validation échouée", "Validation échouée. Corrigez les erreurs !");
-            warningFormAddCustomer.show();
-            console.warn("Validation échouée. Corrigez les erreurs !");
+            new Module_popup_error("Validation échouée", "Veuillez renseigner les champs obligatoires.").show();
             return false;
         }
     }
 
-    // Charger les données si nécessaire
     loadData(type) {
         if (type == undefined) {
             type = "all";
@@ -825,14 +790,17 @@ export class Business_client {
             this.clientsList = data;
             let finalContent = "";
             data.forEach((client, index) => {
+                const customerId = client.Id_Business__customers ?? client.id_customer ?? client.Id_Business__customers_type ?? 0;
+
                 if (client.pro_name && (type == "all" || type == "pro")) {
+                    const proId = client.id_customer_pro ?? client.Id_Business__customers_pro ?? 0;
                     finalContent += `<tr>
                     <td>${this.escapeHtml(client.pro_name)}</td>
                     <td>pro</td>
                     <td>
                         <button class="btn circle editCustomerClient" data-index="${index}" attr-type="pro" title="Modifier"><i class="fa-solid fa-user-pen black"></i></button>
-                        <button class="btn circle viewDetailCustomersPro" attr-data_pro='${client.id_customer_pro}' attr-data='${client.Id_Business__customers}' attr-type="pro" title="Détails"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn circle deleteCustomerClient" attr-data="${client.Id_Business__customers}" attr-name="${this.escapeHtml(client.pro_name)}" attr-type="pro" title="Supprimer le client"><i class="fa-solid fa-trash "></i></button>
+                        <button class="btn circle viewDetailCustomersPro" attr-data_pro='${proId}' attr-data='${customerId}' attr-type="pro" title="Détails"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn circle deleteCustomerClient" attr-data="${customerId}" attr-name="${this.escapeHtml(client.pro_name)}" attr-type="pro" title="Supprimer le client"><i class="fa-solid fa-trash "></i></button>
                     </td>
                 </tr>`;
                 } else {
@@ -843,9 +811,9 @@ export class Business_client {
                     <td>particulier</td>
                     <td>
                         <button class="btn circle editCustomerClient" data-index="${index}" attr-type="par" title="Modifier"><i class="fa-solid fa-user-pen black"></i></button>
-                        <button class="btn circle viewDetailCustomersPrivate" attr-data="${client.Id_Business__customers}" attr-type="par" title="Détails"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        <button class="btn circle viewRelatedCompanies" attr-data="${client.Id_Business__customers}" attr-name="${this.escapeHtml(fullName)}" attr-type="par" title="Voir les entreprises liées"><i class="fa-solid fa-eye"></i></button>
-                        <button class="btn circle deleteCustomerClient" attr-data="${client.Id_Business__customers}" attr-name="${this.escapeHtml(fullName)}" attr-type="par" title="Supprimer le client"><i class="fa-solid fa-trash "></i></button>
+                        <button class="btn circle viewDetailCustomersPrivate" attr-data="${customerId}" attr-type="par" title="Détails"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button class="btn circle viewRelatedCompanies" attr-data="${customerId}" attr-firstname="${this.escapeHtml(client.firstname || '')}" attr-lastname="${this.escapeHtml(client.lastname || '')}" attr-name="${this.escapeHtml(fullName)}" attr-type="par" title="Voir les entreprises liées"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn circle deleteCustomerClient" attr-data="${customerId}" attr-name="${this.escapeHtml(fullName)}" attr-type="par" title="Supprimer le client"><i class="fa-solid fa-trash "></i></button>
                     </td>
                     </tr>`;
                     }
@@ -871,11 +839,19 @@ export class Business_client {
         );
     }
 
-    getRelatedCompanies(idCustomer, callback) {
+    getRelatedCompanies(idCustomer, callback, firstname = "", lastname = "") {
         this.ajax.post(
             "Business",
             "getRelatedCompaniesByCustomer",
-            { id_customer: idCustomer },
+            {
+                id_customer: parseInt(idCustomer || 0, 10),
+                targetSiren: "",
+                targetFirstname: firstname || "",
+                targetLastname: lastname || "",
+                siren: "",
+                firstname: firstname || "",
+                lastname: lastname || ""
+            },
             (error, data) => {
                 if (error) {
                     console.error("Erreur lors de la récupération des entreprises liées :", error);
@@ -886,7 +862,6 @@ export class Business_client {
             }
         );
     }
-
     GetListClient(callback) {
         this.ajax.post(
             "Business",
@@ -910,7 +885,7 @@ export class Business_client {
             {},
             (error, data) => {
                 if (error) {
-                    console.error("Erreur lors de la récupération des type legaux d'entreprise :", error);
+                    console.error("Erreur lors de la récupération des types légaux d'entreprise :", error);
                     callback(null);
                 } else {
                     callback(data);
