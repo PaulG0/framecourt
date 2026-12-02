@@ -31,3 +31,4 @@ CHANGELOG.md
 /database
 database/prod.sql
 /Data
+*.pem
