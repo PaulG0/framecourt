@@ -1,78 +1,72 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'class', // Utilise la classe `dark` pour basculer entre les thèmes
+  darkMode: 'class',
   content: [
-    './*.html', // Ajoutez le chemin correct pour les fichiers HTML
+    './*.html',
     './*.php',
     './public/**/*.html',
-    './public/style/**/*.scss',  // Ajoutez ce chemin pour vos fichiers SCSS
+    './public/style/**/*.scss',
     './public/template/**/*.js',
-    './node_modules/flowbite/**/*.js', // Ajoutez ce chemin pour Flowbite
+    './node_modules/flowbite/**/*.js',
     './Module/**/public/template/*.js'
   ],
   theme: {
     extend: {
       colors: {
-        // Couleurs Royal
         royalblue: {
-          DEFAULT: '#4169E1', // Bleu royal standard
-          light: '#6A91E8',   // Bleu royal clair
-          dark: '#1A3F94',    // Bleu royal foncé
+          DEFAULT: '#4169E1',
+          light: '#6A91E8',
+          dark: '#1A3F94',
         },
         royalpurple: {
-          DEFAULT: '#7851A9', // Violet royal standard
-          light: '#A072D6',   // Violet royal clair
-          dark: '#512A6F',    // Violet royal foncé
+          DEFAULT: '#7851A9',
+          light: '#A072D6',
+          dark: '#512A6F',
         },
         royalred: {
-          DEFAULT: '#9B1C31', // Rouge royal standard
-          light: '#C34356',   // Rouge royal clair
-          dark: '#6B0E20',    // Rouge royal foncé
+          DEFAULT: '#9B1C31',
+          light: '#C34356',
+          dark: '#6B0E20',
         },
         royalgreen: {
-          DEFAULT: '#136207', // Vert royal standard
-          light: '#3F8C35',   // Vert royal clair
-          dark: '#0A3C03',    // Vert royal foncé
+          DEFAULT: '#136207',
+          light: '#3F8C35',
+          dark: '#0A3C03',
         },
         royalgold: {
-          DEFAULT: '#FFD700', // Or royal standard
-          light: '#FFE34B',   // Or royal clair
-          dark: '#C5A600',    // Or royal foncé
+          DEFAULT: '#FFD700',
+          light: '#FFE34B',
+          dark: '#C5A600',
         },
-
-        // Couleurs Vert anglais
         englishgreen: {
-          DEFAULT: '#1B4D3E', // Vert anglais standard
-          light: '#3D8065',   // Vert anglais clair
-          dark: '#0F2D26',    // Vert anglais foncé
+          DEFAULT: '#1B4D3E',
+          light: '#3D8065',
+          dark: '#0F2D26',
         },
         forestgreen: {
-          DEFAULT: '#228B22', // Vert forêt standard
-          light: '#4CAE4C',   // Vert forêt clair
-          dark: '#145A14',    // Vert forêt foncé
+          DEFAULT: '#228B22',
+          light: '#4CAE4C',
+          dark: '#145A14',
         },
         mossgreen: {
-          DEFAULT: '#8A9A5B', // Vert mousse standard
-          light: '#A6B478',   // Vert mousse clair
-          dark: '#676F3F',    // Vert mousse foncé
+          DEFAULT: '#8A9A5B',
+          light: '#A6B478',
+          dark: '#676F3F',
         },
         olivegreen: {
-          DEFAULT: '#556B2F', // Vert olive standard
-          light: '#748C44',   // Vert olive clair
-          dark: '#394A1D',    // Vert olive foncé
+          DEFAULT: '#556B2F',
+          light: '#748C44',
+          dark: '#394A1D',
         },
         emeraldgreen: {
-          DEFAULT: '#50C878', // Vert émeraude standard
-          light: '#75D897',   // Vert émeraude clair
-          dark: '#37A25A',    // Vert émeraude foncé
+          DEFAULT: '#50C878',
+          light: '#75D897',
+          dark: '#37A25A',
         }
       }
     }
   },
   plugins: [
     require('flowbite/plugin')
-  ],
-  // La propriété `purge` est remplacée par `content` dans les versions récentes de Tailwind CSS
-  purge: false,
-  parser: 'postcss-scss'
-}
+  ]
+};

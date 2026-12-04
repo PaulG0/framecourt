@@ -14,13 +14,12 @@ services:
     volumes:
       - ./:/var/www/html
       - ./docker/ssl:/etc/ssl/framecourt:ro   # certificats mkcert
-    environment:
-      - DB_HOST=db
-      - DB_NAME=framecourt
-      - DB_USER=admin
-      - DB_PASS=admin
+    env_file:
+      - .env
     depends_on:
       db:
+        condition: service_healthy
+      db-data:
         condition: service_healthy
       mailpit:
         condition: service_started
@@ -30,7 +29,7 @@ services:
           - framecourt.dev.local
 
   # -------------------------------------------------------------
-  # Base de données MySQL 8.0 (initialisation auto avec dev.sql)
+  # Base de données MySQL 8.0 (Principale - ERP)
   # -------------------------------------------------------------
   db:
     image: mysql:8.0
@@ -41,19 +40,57 @@ services:
       - "3307:3306"   # 3307 côté PC pour éviter le conflit avec XAMPP
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: framecourt
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: admin
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASS}
     volumes:
       - framecourt_db_data:/var/lib/mysql
       - ./database/dev.sql:/docker-entrypoint-initdb.d/01-dev.sql:ro
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uadmin", "-padmin"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USER}", "-p${DB_PASS}"]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 30s
+    networks:
+      - framecourt-net
+
+  # -------------------------------------------------------------
+  # Base de données PostgreSQL 16 + PostGIS (Données publiques lourdes : BAN, DVF...)
+  # -------------------------------------------------------------
+  db-data:
+    image: postgis/postgis:16-3.4
+    container_name: framecourt-db-data
+    restart: unless-stopped
+    shm_size: 1gb   # Indispensable pour les gros tris et créations d'index
+    ports:
+      - "5433:5432" # 5433 côté PC pour éviter tout conflit avec un Postgres local
+    environment:
+      POSTGRES_DB: ${DATA_DB_NAME}
+      POSTGRES_USER: ${DATA_DB_USER}
+      POSTGRES_PASSWORD: ${DATA_DB_PASS}
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=1GB"
+      - "-c"
+      - "work_mem=64MB"
+      - "-c"
+      - "maintenance_work_mem=512MB"
+      - "-c"
+      - "effective_cache_size=3GB"
+      - "-c"
+      - "max_wal_size=2GB"
+    volumes:
+      - framecourt_pg_data:/var/lib/postgresql/data
+      - ./database/data-imports:/imports:ro   # Dossier local pour les CSV/SQL (BAN, DVF...)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATA_DB_USER} -d ${DATA_DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
     networks:
       - framecourt-net
 
@@ -88,19 +125,19 @@ services:
       - framecourt-net
 
   # -------------------------------------------------------------
-  # phpMyAdmin pour l'administration visuelle de la base de données
+  # phpMyAdmin pour l'administration visuelle de MySQL
   # -------------------------------------------------------------
   phpmyadmin:
-    image: phpmyadmin:latest   # image officielle (remplace phpmyadmin/phpmyadmin)
+    image: phpmyadmin:latest
     container_name: framecourt-phpmyadmin
     restart: unless-stopped
     ports:
-      - "8081:80"     # Interface phpMyAdmin
+      - "8081:80"
     environment:
       PMA_HOST: db
       PMA_PORT: 3306
-      PMA_USER: admin
-      PMA_PASSWORD: admin
+      PMA_USER: ${DB_USER}
+      PMA_PASSWORD: ${DB_PASS}
     depends_on:
       db:
         condition: service_healthy
@@ -115,3 +152,5 @@ networks:
 volumes:
   framecourt_db_data:
     name: framecourt_db_data
+  framecourt_pg_data:
+    name: framecourt_pg_data

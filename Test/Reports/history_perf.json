@@ -169,5 +169,14 @@
         "crypto_ops_sec": 199084,
         "json_ops_sec": 230256,
         "memory_mb": 4
+    },
+    {
+        "timestamp": "2026-12-03 12:01:46",
+        "score": 100,
+        "total_duration_ms": 183.44,
+        "db_query_time_ms": 0.375,
+        "crypto_ops_sec": 215258,
+        "json_ops_sec": 243829,
+        "memory_mb": 4
     }
 ]

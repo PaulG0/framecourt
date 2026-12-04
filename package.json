@@ -13,12 +13,15 @@
     "php": "docker exec -it framecourt-web php",
     "test": "docker exec -t framecourt-web php vendor/bin/phpunit",
     "test:unit": "docker exec -t framecourt-web php vendor/bin/phpunit --testsuite=Unit",
-    "build:scss": "sass ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
     "build:css": "npx @tailwindcss/cli -i ./public/style/app.css -o ./public/style/style.css --minify",
     "build:prod": "npm run build:scss && npm run build:css",
-    "build:scss:dev": "sass --watch ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
-    "build:css:watch": "npx @tailwindcss/cli -i ./public/style/style.compiled.css -o ./public/style/style.css --watch",
-    "build:dev": "npx concurrently -k \"npm:build:scss:dev\" \"npm:build:css:watch\"",
+
+    "build:scss": "sass --no-charset ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
+    "build:scss:dev": "sass --no-charset --watch ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css",
+
+    "build:css:watch": "npx @tailwindcss/cli -i ./public/style/app.css -o ./public/style/style.css --watch",
+    "browser:sync": "npx browser-sync start --port 3000 --https --cert \"./docker/ssl/framecourt.dev.local.pem\" --key \"./docker/ssl/framecourt.dev.local-key.pem\" --files \"**/*.php,**/*.html,public/**/*.js,Module/**/*.js,public/style/style.css\" --ignore \"vendor/**,node_modules/**,cache/**\" --no-open --no-notify",
+    "dev:live": "npx concurrently -k -n \"SCSS,TAILWIND,RELOAD\" -c \"magenta,cyan,green\" \"npm:build:scss:dev\" \"npm:build:css:watch\" \"npm:browser:sync\"",
     "db:export:dev": "docker exec framecourt-db mysqldump -uadmin -padmin framecourt > ./database/dev.sql",
     "db:export:prod": "docker exec framecourt-db mysqldump -uadmin -padmin --no-data framecourt > ./database/prod.sql",
     "db:save": "docker exec framecourt-db mysqldump -uadmin -padmin framecourt > ./database/save.sql",
@@ -40,6 +43,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.18",
     "autoprefixer": "^10.4.23",
+    "browser-sync": "^3.0.4",
     "concurrently": "^9.1.2",
     "postcss": "^8.5.6",
     "sass": "^1.92.1",

@@ -97,7 +97,6 @@ if ($isAjaxRequest) {
     $perm = $pageInfo['perm'];
     // Traitement des pages normales
     if ($isErpAppUrl) {
-
         // Définir les chemins pour les scripts JS et CSS
         $moduleName = [];
         if ((!$isAuthenticated)) {
@@ -392,6 +391,13 @@ if ($isAjaxRequest) {
 
             </script>
         </body>
+        <footer>
+        <?php if (($_ENV['DEBUG'] ?? '0') === '1'): ?>
+            <script id="__bs_script__">
+                document.write("<script async src='https://framecourt.dev.local:3000/browser-sync/browser-sync-client.js'><\/script>");
+            </script>
+        <?php endif; ?>
+        </footer>
 
         </html>
 <?php

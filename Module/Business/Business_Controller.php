@@ -1546,4 +1546,56 @@ class Business_Controller
             'stored_shares'  => $storedShares,
         ];
     }
+
+
+
+    public static function getProjectSolutionList(int $id_project): array
+    {
+        if ($id_project <= 0) {
+            return [];
+        }
+        return Business_Request::getProjectSolutionList($id_project);
+    }
+
+    public static function addProjectSolution(string $dataJson): array
+    {
+        $data = json_decode($dataJson, true);
+        if (!is_array($data)) {
+            return ['success' => false, 'message' => 'Données JSON invalides.'];
+        }
+
+        $idProject   = (int)($data['id_project'] ?? 0);
+        $name        = trim((string)($data['name'] ?? ''));
+        $status      = strtoupper(trim((string)($data['status'] ?? 'PRO')));
+        $description = trim((string)($data['description'] ?? ''));
+        $cost        = isset($data['cost']) && $data['cost'] !== '' && $data['cost'] !== null
+            ? (float)$data['cost']
+            : null;
+
+        if ($idProject <= 0 || mb_strlen($name) < 2) {
+            return ['success' => false, 'message' => 'Projet ou titre de solution invalide.'];
+        }
+
+        $allowedStatuses = ['PRO', 'VAL', 'WIP', 'REJ'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            $status = 'PRO';
+        }
+
+        $solutionId = Business_Request::addProjectSolution($idProject, $name, $status, $cost, $description);
+
+        return [
+            'success'     => $solutionId > 0,
+            'id_solution' => $solutionId,
+        ];
+    }
+
+    public static function deleteProjectSolution(int $id_solution): array
+    {
+        if ($id_solution <= 0) {
+            return ['success' => false, 'message' => 'Identifiant de solution invalide.'];
+        }
+
+        $deleted = Business_Request::deleteProjectSolution($id_solution);
+        return ['success' => (bool)$deleted];
+    }
 }

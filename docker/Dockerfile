@@ -48,3 +48,8 @@ display_startup_errors = On\n\
 error_reporting = E_ALL" > /usr/local/etc/php/conf.d/framecourt.ini
 
 WORKDIR /var/www/html
+
+# Extensions PHP ajoutées par FrameCourt CLI
+RUN apt-get update && apt-get install -y libpq-dev \
+    && docker-php-ext-install pdo_pgsql pgsql \
+    && rm -rf /var/lib/apt/lists/*

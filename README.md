@@ -1,6 +1,6 @@
 # FrameCourt
 
-Progiciel web & framework SaaS modulaire en PHP 8 / JavaScript ES6, doté d'un environnement Docker autonome, d'un outil CLI dédié (`bin/framecourt`), d'une suite de tests unitaires & benchmarks (`Test/`) et d'un tableau de bord développeur (`Module/DevMode`).
+Progiciel web & framework SaaS modulaire en PHP 8 / JavaScript ES6, doté d'un environnement Docker autonome, d'un outil CLI dédié (`framecourt`), d'une suite de tests unitaires & benchmarks (`Test/`) et d'un tableau de bord développeur (`Module/DevMode`).
 
 ---
 
@@ -8,7 +8,7 @@ Progiciel web & framework SaaS modulaire en PHP 8 / JavaScript ES6, doté d'un e
 
 ```text
 framecourt/
-├── bin/                   # CLI framecourt (start, stop, dev, prod, db:export, test, mail:test...)
+├── bin/                   # CLI framecourt (init, doctor, start, stop, dev, prod, db:export, test, mail:test...)
 ├── cache/                 # Fichiers de cache des assets par module (Global, Business, DevMode)
 ├── Core/                  # Cœur du framework (Router, DatabaseConnection, ConfigUser, ConfigProtect, ConfigAjax, ConfigApi, ConfigDownload, EnvManager, GlobalCore)
 ├── Data/                  # Fichiers uploadés / stockés (accès HTTP bloqué)
@@ -28,80 +28,95 @@ framecourt/
 ├── config.php             # Bootstrap de l'application (autoload, BDD, EnvManager, ConfigProtect)
 ├── docker-compose.yml     # Orchestration des conteneurs (web, db, dns, mailpit, phpmyadmin)
 ├── index.php              # Point d'entrée HTTP unique (pages ERP, endpoints /ajax/, /download/)
-├── package.json           # Dépendances et scripts npm
+├── package.json           # Dépendances et configuration du build CSS/SCSS & BrowserSync
 └── composer.json          # Autoload PSR-4 et dépendances PHP
 ```
 
 ---
 
-## 🚀 Démarrage rapide avec Docker
+## 🚀 Installation & Démarrage rapide
 
 ### Prérequis
+- **PHP** `>= 8.1` (CLI accessible dans le `PATH`)
 - **Docker** & **Docker Compose** (v2+)
-- *(Optionnel en local sans Docker)* PHP 8.2+, MySQL/MariaDB, Node.js/npm, Composer
+- **Node.js** & **npm**
 
-### Lancer l'environnement
+### 1. Initialisation complète du projet (première installation)
 Depuis la racine du projet :
 
-```powershell
-# Windows (CMD / PowerShell)
-.\bin\framecourt.bat start
+```bash
+# Mode développement (ajoute framecourt au PATH, configure .env, monte Docker, installe Composer/NPM, initialise la BDD et compile les assets)
+./bin/framecourt init -dev
 
-# Linux / macOS / Git Bash
-./bin/framecourt start
+# Ou en mode production
+./bin/framecourt init -prod
 ```
 
-> **Astuce :** Ajoutez le dossier `bin/` du projet à votre variable d'environnement `PATH` pour exécuter directement `framecourt start` depuis la racine.
+> Une fois `init` exécuté, la commande `framecourt` est disponible globalement dans votre terminal (Windows CMD/PowerShell, Linux, macOS, Git Bash).
+
+### 2. Démarrer le projet au quotidien
+
+```bash
+# Démarrage standard (conteneurs Docker en arrière-plan)
+framecourt start
+
+# Démarrage développement avec Live Reload complet (SCSS + Tailwind CSS + rechargement navigateur PHP/JS/HTML)
+framecourt start -dev
+```
 
 ### URLs & Services disponibles
 
 | Service | URL / Adresse | Identifiants / Détails |
 |---|---|---|
 | **Application (HTTP)** | `http://framecourt.dev.local` | Apache 2 + PHP 8.3 |
-| **Application (HTTPS)** | `https://framecourt.dev.local` | Certificat SSL auto-signé (snakeoil) |
+| **Application (HTTPS)** | `https://framecourt.dev.local` | Certificat SSL auto-signé (mkcert / snakeoil) |
+| **Live Reload (mode `-dev`)** | `http://localhost:3000` | Proxy BrowserSync connecté à `https://framecourt.dev.local` |
 | **Mailpit (Boîte mail test)** | `http://localhost:8025` | SMTP interne sur `mailpit:1025` |
 | **phpMyAdmin** | `http://localhost:8081` | Serveur `db`, user `admin` / `admin` |
-| **MySQL 8.0** | `127.0.0.1:3306` | Base `framecourt`, user `admin` / `admin`, root `root` |
+| **MySQL 8.0 (accès PC)** | `127.0.0.1:3307` | Base `framecourt`, user `admin` / `admin`, root `root` |
 | **DNS local (Dnsmasq)** | `127.0.0.1:53` | Résout `framecourt.dev.local` et `*.dev.local` -> `127.0.0.1` |
 
 ---
 
-## 🛠️ Commandes CLI (`bin/framecourt`)
+## 🛠️ Commandes CLI `framecourt`
 
+### Initialisation & Diagnostic
 | Commande | Alias | Description |
 |---|---|---|
-| `framecourt start` | `up` | Construit et démarre toute la stack Docker (`web`, `db`, `dns`, `mailpit`, `phpmyadmin`). |
-| `framecourt stop` | `down` | Arrête et supprime les conteneurs Docker du projet. |
-| `framecourt restart` | — | Redémarre les conteneurs Docker. |
-| `framecourt status` | `ps` | Affiche l'état des conteneurs. |
-| `framecourt logs [service]` | — | Affiche les logs en temps réel (`web`, `db`, `dns`, `mailpit`, `phpmyadmin`). |
-| `framecourt shell [service]` | `bash` | Ouvre un terminal interactif dans un conteneur (défaut : `web`). |
-| `framecourt dev` | — | Active le mode développement (`DEBUG=1` dans `.env`). |
-| `framecourt prod` | — | Passe en mode production (`DEBUG=0` dans `.env`) et compile les assets (`npm run build:prod`). |
-| `framecourt build` | — | Compile les assets SCSS et Tailwind CSS (`npm run build:prod`). |
-| `framecourt db:export [type]` | `db-export` | Exporte la BDD via le conteneur `framecourt-db` (`dev`, `prod`, `save`, ou `all` par défaut). |
-| `framecourt db:import [fichier]` | `db-import` | Importe un fichier `.sql` dans MySQL (défaut : `database/dev.sql`). |
-| `framecourt test` | — | Exécute tous les tests unitaires et benchmarks (`php Test/run.php`). |
-| `framecourt mail:test [email]` | `mail-test` | Envoie un email de test via PHP `mail()` / `msmtp` vers Mailpit. |
-| `framecourt help` | `-h`, `--help` | Affiche l'aide du CLI. |
+| `framecourt init -dev` | `framecourt init` | Vérifie les prérequis, ajoute le CLI au `PATH`, configure `.env` (`DEBUG=1`, `DB_HOST=db`), construit et démarre Docker, installe Composer & npm, importe `database/dev.sql` et compile les assets. |
+| `framecourt init -prod` | — | Initialise l'environnement complet configuré pour la production (`DEBUG=0`, `database/prod.sql`, build minifié). |
+| `framecourt doctor` | `check` | Vérifie que PHP (`>= 8.1` + extensions), Docker, Docker Compose v2, le démon Docker, Node.js et npm sont installés et actifs. |
 
----
-
-## 📜 Scripts `npm` (`package.json`)
-
-| Script | Commande | Rôle |
+### Cycle de vie Docker & Live Reload
+| Commande | Alias | Description |
 |---|---|---|
-| `build:scss` | `sass ./public/style/Dev/styleDev.scss ./public/style/style.compiled.css` | Compile le SCSS vers CSS |
-| `build:css` | `npx @tailwindcss/cli -i ./public/style/app.css -o ./public/style/style.css --minify` | Compile et minifie Tailwind CSS |
-| `build:prod` | `npm run build:scss && npm run build:css` | Build complet de production |
-| `build:scss:dev` | `sass --watch ...` | Watch SCSS en développement |
-| `build:css:watch` | `npx @tailwindcss/cli ... --watch` | Watch Tailwind CSS en développement |
-| `build:dev` | `npm run build:scss:dev & npm run build:css:watch` | Watch SCSS + Tailwind simultanés |
-| `db:export:dev` | `mysqldump ... framecourt > ./database/dev.sql` | Export BDD local (schéma + données) |
-| `db:export:prod` | `mysqldump ... --no-data framecourt > ./database/prod.sql` | Export BDD local (schéma seul) |
-| `db:save` | `mysqldump ... framecourt > ./database/save.sql` | Sauvegarde locale |
-| `export:global` | `npm run db:export:prod && npm run db:export:dev` | Exporte `prod.sql` et `dev.sql` |
-| `update-project` | `powershell -ExecutionPolicy Bypass -File scripts/update-project.ps1` | Script de mise à jour du projet |
+| `framecourt start` | `up` | Démarre les conteneurs Docker (`web`, `db`, `dns`, `mailpit`, `phpmyadmin`) en arrière-plan. |
+| `framecourt start -dev` | `up -dev` | Active `DEBUG=1`, vide les caches CSS/JS, démarre Docker et lance le watch SCSS + Tailwind CSS + BrowserSync (rechargement auto sur PHP, JS, HTML, CSS). |
+| `framecourt stop` | `down` | Arrête et supprime les conteneurs Docker du projet. |
+| `framecourt restart` | — | Redémarre l'ensemble des conteneurs Docker. |
+| `framecourt status` | `ps` | Affiche l'état et les ports des conteneurs Docker. |
+| `framecourt logs [service]` | — | Affiche les logs en temps réel (tous les services ou un service ciblé : `web`, `db`, `dns`, `mailpit`, `phpmyadmin`). |
+| `framecourt shell [service]` | `bash` | Ouvre un terminal interactif (`bash` ou `sh`) dans le conteneur ciblé (défaut : `web`). |
+
+### Environnement & Build Assets
+| Commande | Alias | Description |
+|---|---|---|
+| `framecourt dev` | — | Passe le projet en mode développement (`DEBUG=1` dans `.env`). |
+| `framecourt prod` | — | Passe le projet en mode production (`DEBUG=0` dans `.env`) et compile/minifie les assets CSS/SCSS. |
+| `framecourt build` | — | Compile les fichiers SCSS (`styleDev.scss`) et génère le bundle Tailwind CSS minifié (`style.css`). |
+
+### Base de données
+| Commande | Alias | Description |
+|---|---|---|
+| `framecourt db:export [type]` | `db-export` | Exporte la base MySQL via `framecourt-db` (`dev` -> `database/dev.sql`, `prod` -> `database/prod.sql` sans données, `save` -> `database/save.sql`, ou `all` par défaut). |
+| `framecourt db:import [fichier]` | `db-import` | Importe un fichier `.sql` dans la base `framecourt` (défaut : `database/dev.sql`). |
+
+### Tests, Mail & Aide
+| Commande | Alias | Description |
+|---|---|---|
+| `framecourt test` | — | Exécute la suite de tests unitaires et benchmarks (`Test/run.php`, dans le conteneur `framecourt-web` s'il est actif ou en local). |
+| `framecourt mail:test [email]` | `mail-test` | Envoie un email de test depuis `framecourt-web` vers Mailpit (`http://localhost:8025`, défaut : `test@framecourt.dev.local`). |
+| `framecourt help` | `-h`, `--help` | Affiche la liste complète des commandes et options disponibles. |
 
 ---
 
@@ -131,20 +146,15 @@ Depuis la racine du projet :
 | `autoprefixer` | `^10.4.23` | `devDependencies` | Préfixes vendeurs CSS automatiques |
 | `postcss` | `^8.5.6` | `devDependencies` | Transformation CSS |
 | `sass` | `^1.92.1` | `devDependencies` | Compilateur Dart Sass |
+| `browser-sync` | `^3.0.4` | `devDependencies` | Serveur proxy & rechargement automatique (`framecourt start -dev`) |
+| `concurrently` | `^9.1.2` | `devDependencies` | Exécution parallèle des watchers SCSS, Tailwind et BrowserSync |
 | **jQuery** *(CDN)* | `4.0.0` | CDN (`index.php`) | Manipulation DOM et appels AJAX |
 
 ---
 
 ## 🧪 Tests Unitaires, Benchmarks & Module `DevMode`
 
-### Exécution en ligne de commande
-```bash
-php Test/run.php
-# ou via Docker :
-framecourt test
-```
-
-Le dossier `Test/` suit l'arborescence du projet :
+L'exécution se fait via `framecourt test`. Le dossier `Test/` suit l'arborescence du projet :
 - `Test/Core/` : `ConfigApiTest`, `ConfigDownloadTest`, `ConfigProtectTest`, `ConfigUserTest`, `DatabaseConnectionTest`, `GlobalCoreTest`, `RouterTest`
 - `Test/Module/` : `ModuleBusinessTest`, `ModuleGlobalTest`
 - `Test/Standard/` : `StandardFormatTest`, `StandardStatusCodeTest`
@@ -171,10 +181,10 @@ Le module `Module/DevMode` propose une console web accessible via `DevMode_Defau
 | `DOWNLOAD_URL` | Préfixe des routes de téléchargement sécurisé (`/download`) |
 | `APP_NAME` | Nom de l'application |
 | `DB_TYPE` | Pilote BDD (`mysql`) |
-| `DB_HOST` | Hôte BDD (`127.0.0.1` en local, surchargé automatiquement à `db` dans Docker) |
+| `DB_HOST` | Hôte BDD (`db` dans Docker, configuré automatiquement par `framecourt init`) |
 | `DB_NAME` | Nom de la base de données (`framecourt`) |
 | `DB_USER` / `DB_PASS` | Identifiants MySQL |
-| `DB_PORT` | Port MySQL (optionnel) |
+| `DB_PORT` | Port MySQL (`3306` interne Docker) |
 | `API_SECRET` | Clé secrète Bearer pour `ConfigAPI` |
 | `PROTECT_KEY` | Clé de chiffrement AES-256-CBC / signature HMAC pour `ConfigProtect` |
 | `DEBUG` | `1` (mode développement) ou `0` (mode production) |

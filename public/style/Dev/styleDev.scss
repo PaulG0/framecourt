@@ -1,16 +1,18 @@
-@use 'sass:math'; // Importation du module math
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@use 'sass:math';
 
-@reference utilities;
-@reference "../../tailwind.config.js";
-/* Indique à Tailwind où sont vos couleurs personnalisées */
+/* ==========================================================================
+   Utilitaires personnalisés
+   ========================================================================== */
+.text-medium {
+  font-size: 1.125rem;
+}
 
-@layer utilities {
-  .text-medium {
-    font-size: 1.125rem;
-    /* Exemple de taille de texte moyenne */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -18,43 +20,43 @@
   background-color: #1a3f94;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg id='hexagons' fill='%234169e1' fill-opacity='0.35' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
-// Style de base pour les boutons
+
+/* ==========================================================================
+   Boutons
+   ========================================================================== */
 .btn {
   @apply px-4 py-2 font-semibold text-white rounded transition-colors bg-royalblue-dark;
-  
-    &:hover {
-      @apply bg-royalblue-light; // couleur hover
-    }
-  // Variante invert (inverse les couleurs)
+
+  &:hover {
+    @apply bg-royalblue-light;
+  }
+
   &.invert {
     background-color: white;
     @apply text-royalblue-dark;
 
     &:hover {
-      @apply bg-royalblue-dark;
-      color: white;
+      @apply bg-royalblue-dark text-white;
     }
   }
 
-  // Variante success
   &.success {
-   @apply bg-royalgreen;
+    @apply bg-royalgreen;
 
     &:hover {
-     @apply bg-royalgreen-dark;
+      @apply bg-royalgreen-dark;
     }
   }
 
-  // Variante danger
-  &.danger {
-   @apply bg-royalred;
+  &.danger,
+  &.cancel {
+    @apply bg-royalred;
 
     &:hover {
       @apply bg-royalred-dark;
     }
   }
 
-  // Variante warning (royalgold)
   &.warning {
     @apply bg-royalgold;
 
@@ -62,146 +64,101 @@
       @apply bg-royalgold-dark;
     }
   }
-  
-  &.cancel {
-    @apply bg-royalred;
-    &:hover {
-        @apply bg-royalred-dark;
-      }
 
-  }
-
-  // Taille des boutons
+  // Tailles des boutons
   &.small {
-    @apply px-2 py-1 text-sm; // Plus petit
+    @apply px-2 py-1 text-sm;
   }
 
   &.medium {
-    @apply px-4 py-2; // Taille par défaut
+    @apply px-4 py-2;
   }
 
   &.large {
-    @apply px-6 py-3 text-lg; // Plus grand
+    @apply px-6 py-3 text-lg;
   }
 
   &.extra-large {
-    @apply px-8 py-4 text-xl; // Très grand
+    @apply px-8 py-4 text-xl;
   }
 
   // Formes des boutons
   &.square {
-    border-radius: 0; // Carré
+    border-radius: 0;
   }
 
   &.rounded {
-    border-radius: 0.375rem; // Valeur exacte pour rounded-lg
+    border-radius: 0.375rem;
   }
 
   &.circle {
-    border-radius: 9999px; // Arrondi complet
+    border-radius: 9999px;
   }
 
   &.random {
-    $top-left-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin supérieur gauche
-    $top-right-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin supérieur droit
-    $bottom-right-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin inférieur droit
-    $bottom-left-radius: (math.random(10) * 10px)+10px; // Aléatoire pour le coin inférieur gauche
+    $top-left-radius: (math.random(10) * 10px) + 10px;
+    $top-right-radius: (math.random(10) * 10px) + 10px;
+    $bottom-right-radius: (math.random(10) * 10px) + 10px;
+    $bottom-left-radius: (math.random(10) * 10px) + 10px;
 
-    border-top-left-radius: $top-left-radius; // Appliquer le rayon au coin supérieur gauche
-    border-top-right-radius: $top-right-radius; // Appliquer le rayon au coin supérieur droit
-    border-bottom-right-radius: $bottom-right-radius; // Appliquer le rayon au coin inférieur droit
-    border-bottom-left-radius: $bottom-left-radius; // Appliquer le rayon au coin inférieur gauche
-
-    @apply text-royalblue-dark; // Couleur par défaut
+    border-radius: $top-left-radius $top-right-radius $bottom-right-radius $bottom-left-radius;
+    @apply text-royalblue-dark;
 
     &:hover {
-      @apply bg-royalblue-dark; // Couleur au survol
+      @apply bg-royalblue-dark text-white;
     }
   }
 }
 
-.margin {
-  margin: 1em;
-}
+/* ==========================================================================
+   Espacements rapides
+   ========================================================================== */
+.margin { margin: 1em; }
+.margin-top { margin: 1em 0 0 0; }
+.margin-right { margin: 0 1em 0 0; }
+.margin-bottom { margin: 0 0 1em 0; }
+.margin-left { margin: 0 0 0 1em; }
 
-.margin-top {
-  margin: 0px;
-  margin-top: 1em;
-}
+.padding { padding: 1em; }
+.padding-top { padding: 1em 0 0 0; }
+.padding-right { padding: 0 1em 0 0; }
+.padding-bottom { padding: 0 0 1em 0; }
+.padding-left { padding: 0 0 0 1em; }
 
-.margin-right {
-  margin: 0px;
-  margin-right: 1em;
-}
-
-.margin-bottom {
-  margin: 0px;
-  margin-bottom: 1em;
-}
-
-.margin-left {
-  margin: 0px;
-  margin-left: 1em;
-}
-
-.padding {
-  padding: 1em;
-}
-
-.padding-top {
-  padding: 0px;
-  padding-top: 1em;
-}
-
-.padding-right {
-  padding: 0px;
-  padding-right: 1em;
-}
-
-.padding-bottom {
-  padding: 0px;
-  padding-bottom: 1em;
-}
-
-.padding-left {
-  padding: 0px;
-  padding-left: 1em;
-}
-
+/* ==========================================================================
+   Popovers & Menus
+   ========================================================================== */
 .popover {
   @apply absolute z-10 bg-white border border-gray-300 rounded-lg shadow-lg transition-opacity duration-200 ease-in-out opacity-0;
 
-  // Taille dynamique pour le popover
   &.small {
-    @apply w-32; // Largeur petite
-    font-size: 0.875rem; // Taille de police correspondante
+    @apply w-32;
+    font-size: 0.875rem;
   }
 
   &.medium {
-    @apply w-48; // Largeur moyenne
-    font-size: 1rem; // Taille de police correspondante
+    @apply w-48;
+    font-size: 1rem;
   }
 
   &.large {
-    @apply w-64; // Largeur grande
-    font-size: 1.125rem; // Taille de police correspondante
+    @apply w-64;
+    font-size: 1.125rem;
   }
 
   &.xlarge {
-    @apply w-80; // Largeur très grande
-    font-size: 1.25rem; // Taille de police correspondante
+    @apply w-80;
+    font-size: 1.25rem;
   }
 
-  // Affichage lors du survol du bouton
-  button:hover+& {
-    @apply opacity-100 pointer-events-auto; // Montre le popover
+  button:hover + & {
+    @apply opacity-100 pointer-events-auto;
   }
 
   &.hidden {
     @apply pointer-events-none;
   }
 
-  // Ajout de la gestion de l'animation de l'apparition
   &.fade-in {
     @apply transition-opacity duration-200 ease-in-out;
   }
@@ -215,7 +172,7 @@
   }
 
   &:hover .arrow {
-    @apply transform rotate-90; // Rotation de la flèche
+    @apply transform rotate-90;
   }
 
   .sub-menu {
@@ -229,121 +186,96 @@
       @apply px-2 py-1 transition-colors ease-in-out duration-300;
 
       &:hover {
-        @apply bg-gray-200; // Changement de couleur au survol
+        @apply bg-gray-200;
       }
 
       a {
         @apply flex items-center gap-2 text-gray-900 font-medium;
 
         i {
-          @apply text-blue-600; // Couleur des icônes
+          @apply text-blue-600;
         }
       }
     }
   }
 }
 
+/* ==========================================================================
+   Tableaux
+   ========================================================================== */
+table.table,
 .table {
-  width: 100%; // Largeur du tableau
-  margin: 0 auto; // Centrer le tableau
-  background-color: white; // Fond blanc pour correspondre aux boîtes
-  border-collapse: collapse; // Fusionner les bordures des cellules
-  border-radius: 0.375rem; // Arrondir les coins pour correspondre à .box
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // Ombre similaire aux boîtes
+  display: table;
+  width: 100%;
+  margin: 0 auto;
+  background-color: white;
+  border-collapse: collapse;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 
   th,
   td {
-    padding: 16px; // Espacement intérieur
-    border: 1px solid #e2e8f0; // Bordure légère
+    border: 1px solid #e2e8f0;
     text-align: left;
-    color: #4a5568; // Texte gris foncé (Gray 700)
   }
 
   th {
-    @apply bg-royalblue-dark; // Couleur de l'en-tête en royalblue
-    color: white; // Texte blanc pour les en-têtes
-    font-size: 1.125rem; // Taille du texte (text-lg)
-    font-weight: 600; // Texte gras
-    border-top-left-radius: 0.375rem; // Arrondi du coin haut gauche
-    border-top-right-radius: 0.375rem; // Arrondi du coin haut droit
+    padding: 16px;
+    @apply bg-royalblue-dark;
+    color: white;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-top-left-radius: 0.375rem;
+    border-top-right-radius: 0.375rem;
 
     .th-filter {
-      position: relative; // Position relative pour permettre l'alignement des icônes
-      padding-right: 2rem; // Ajouter un espace pour l'icône à droite
+      position: relative;
+      padding-right: 2rem;
 
-      // Style de l'icône placée à droite
       .filter-icon {
         position: absolute;
-        right: 0.75rem; // Distance par rapport au bord droit
+        right: 0.75rem;
         top: 50%;
-        transform: translateY(-50%); // Centrer verticalement l'icône
-        font-size: 1rem; // Taille de l'icône
-        @apply text-gray-600; // Couleur grise pour l'icône
-        cursor: pointer; // Curseur en forme de pointeur pour interaction
+        transform: translateY(-50%);
+        font-size: 1rem;
+        @apply text-gray-300;
+        cursor: pointer;
       }
 
-      // Optionnel : changement de couleur au survol
       &:hover .filter-icon {
-        @apply text-royalblue-dark; // Icône devient royalblue au survol
+        @apply text-white;
       }
     }
-
   }
 
   td {
-    font-size: 1rem; // Taille du texte par défaut
-    color: #2d3748; // Texte gris foncé (Gray 800)
+    @apply border-gray-300;
+    padding: 0.75rem;
+    font-size: 1rem;
+    color: #2d3748;
   }
 
-  // Style pour les lignes alternées
   tbody tr:nth-child(even) {
-    background-color: #f7fafc; // Couleur alternée (Gray 100)
+    background-color: #f7fafc;
   }
 
-  // Style pour le survol des lignes
   tbody tr:hover {
-    background-color: #ebf4ff; // Fond au survol (Blue 100)
+    background-color: #ebf4ff;
     cursor: pointer;
   }
 
-  // Style pour les nombres avec les couleurs harmonisées aux boîtes
-  .text-blue-600 {
-   @apply text-royalblue-dark; // Texte royalblue
-  }
+  .text-blue-600 { @apply text-royalblue-dark; }
+  .text-green-600 { @apply text-royalgreen; }
+  .text-red-600 { @apply text-royalred; }
+  .text-purple-600 { @apply text-purple-600; }
+  .text-yellow-600 { @apply text-royalgold; }
+  .text-indigo-600 { @apply text-indigo-600; }
 
-  .text-green-600 {
-    @apply text-royalgreen; // Texte royalgreen
-  }
-
-  .text-red-600 {
-    @apply text-royalred; // Texte royalred
-  }
-
-  .text-purple-600 {
-   @apply text-purple-600; // Texte violet
-  }
-
-  .text-yellow-600 {
-    @apply text-royalgold; // Texte royalgold
-  }
-
-  .text-indigo-600 {
-    @apply text-indigo-600; // Texte indigo
-  }
-
-  // Style du texte de légende (sous les données principales)
   .text-sm {
-    font-size: 0.875rem; // Texte petit
-    color: #718096; // Texte gris (Gray 600)
+    font-size: 0.875rem;
+    color: #718096;
   }
 
-  // Bordure et style harmonisé avec les boîtes pour les cellules
-  td {
-   @apply border-gray-300; // Harmoniser avec les boîtes
-    padding: 0.75rem; // Un peu moins d'espace que les boîtes pour cohérence
-  }
-
-  // Adapter la couleur de fond des cellules avec les classes de couleur des boîtes
   .bg-royalblue {
     @apply bg-royalblue-dark;
     color: white;
@@ -365,229 +297,188 @@
   }
 }
 
-
-
-// Classe de base pour les boîtes
+/* ==========================================================================
+   Boîtes & Grille
+   ========================================================================== */
 .box {
-  @apply bg-gray-200; // Fond gris clair
-  border-radius: 0.375rem; // Arrondi des bords
-  padding: 1rem; // Padding interne
-  margin: 1rem; // Marge externe
+  @apply bg-gray-200;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  margin: 1rem;
   display: flex;
   flex-wrap: wrap;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // Ombre légère
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 
   & .unshadow {
     @apply shadow-none;
     border: 0px;
   }
-  // Responsive pour les colonnes de 1 à 5
-  &.col-1 {
-    width: 90%; // 1 colonne prend 90% de la largeur
-  }
 
-  &.col-2 {
-    width: calc(45% - 1rem); // 2 colonnes prennent 45% chacune avec espace entre
-  }
+  &.col-1 { width: 90%; }
+  &.col-2 { width: calc(45% - 1rem); }
+  &.col-3 { width: calc(30% - 1rem); }
+  &.col-4 { width: calc(22.5% - 1rem); }
+  &.col-5 { width: calc(18% - 1rem); }
 
-  &.col-3 {
-    width: calc(30% - 1rem); // 3 colonnes prennent 30% chacune
-  }
-
-  &.col-4 {
-    width: calc(22.5% - 1rem); // 4 colonnes prennent 22.5% chacune
-  }
-
-  &.col-5 {
-    width: calc(18% - 1rem); // 5 colonnes prennent 18% chacune
-  }
-
-  // Adaptation responsive pour petit écran
   @media (max-width: 768px) {
-
     &.col-1,
     &.col-2,
     &.col-3,
     &.col-4,
     &.col-5 {
-      width: 100%; // Sur mobile, chaque colonne fait 100%
+      width: 100%;
     }
   }
 
-  // Contenu des boîtes
   .content {
     flex-grow: 1;
     padding: 0.5rem;
   }
 
-// En-tête pour chaque box avec l'icône
-.header {
-  display: flex;
-  align-items: center; // Centre les éléments verticalement
-  width: 100%;
-  color: #333a46;
-  font-weight: 600;
-  padding: 1rem 0;
-  font-size: 1.25rem;
+  .header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: #333a46;
+    font-weight: 600;
+    padding: 1rem 0;
+    font-size: 1.25rem;
 
-  h2 {
-    font-size: 1.25rem; // Taille du titre
-    @apply text-gray-800;
-    margin: 0; // Supprime les marges par défaut pour éviter le décalage
-    line-height: 1; // Assure un alignement vertical cohérent
-  }
-}
-
-// Icônes alignées avec le texte
-.icon-left,
-.icon-right {
-  font-size: 1.5rem; // Taille de l'icône
-  @apply bg-gray-300; // Fond gris pour l'icône
-  padding: 0.5rem; // Padding autour de l'icône
-  border-radius: 50%; // Icône en forme de cercle
-  margin: 0 0.5rem; // Espacement horizontal avec le texte
-  display: flex;
-  align-items: center; // Centre l'icône à l'intérieur du cercle
-  justify-content: center;
-}
-
-  // Position de l'icône
-  .icon-left {
-    margin-right: 0.5rem; // Espace entre l'icône et le texte
+    h2 {
+      font-size: 1.25rem;
+      @apply text-gray-800;
+      margin: 0;
+      line-height: 1;
+    }
   }
 
+  .icon-left,
   .icon-right {
-    margin-left: 0.5rem; // Espace entre l'icône et le texte
+    font-size: 1.5rem;
+    @apply bg-gray-300;
+    padding: 0.5rem;
+    border-radius: 50%;
+    margin: 0 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
+
+  .icon-left { margin-right: 0.5rem; }
+  .icon-right { margin-left: 0.5rem; }
 }
 
-// Classe col-auto pour boîtes spécifiques
 .col-auto {
   .header {
-    width: 100%; // Largeur complète
+    width: 100%;
     display: flex;
-    justify-content: space-between; // Titre à gauche et icône à droite
+    justify-content: space-between;
     align-items: center;
     padding: 1rem;
     font-weight: 600;
-    @apply bg-gray-100; // Fond légèrement plus clair pour l'en-tête
+    @apply bg-gray-100;
 
     h2 {
-      font-size: 1.5rem; // Taille du texte de l'en-tête
+      font-size: 1.5rem;
     }
 
     .icon-right {
-      margin-left: auto; // Icône alignée à droite
+      margin-left: auto;
     }
   }
 
   .content {
-    padding: 1rem; // Padding interne
+    padding: 1rem;
   }
 }
-// Base styling for form inputs
+
+/* ==========================================================================
+   Formulaires
+   ========================================================================== */
 .form {
   &.input,
   &.password,
   &.date,
   &.file {
     width: 100%;
-    padding: 0.75rem; // Default padding
-    border: 1px solid transparent; // Border color without focus
+    padding: 0.75rem;
+    border: 1px solid transparent;
     border-radius: 0.5rem;
-    background-color: white; // Default background
-    @apply text-royalblue-dark; // Text color
+    background-color: white;
+    @apply text-royalblue-dark;
     font-size: 1rem;
     outline: none;
     transition: border-color 0.3s, box-shadow 0.3s;
 
     &:focus {
-      @apply border-royalblue; // Focus border color
-      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
+      @apply border-royalblue;
+      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5);
     }
   }
 
-  // Styles for the select input
   &.select {
+    appearance: none;
     width: 100%;
-    border: 1px solid transparent; // Border color without focus
+    border: 1px solid transparent;
     border-radius: 0.5rem;
-    @apply bg-royalblue-dark; // Inverted background
-    color: white; // Text color for the select
+    @apply bg-royalblue-dark;
+    color: white;
     font-size: 1rem;
     outline: none;
     transition: border-color 0.3s, box-shadow 0.3s;
-
-    display: flex; // Enable flexbox
-    align-items: center; // Center text vertically
-    height: auto; // Ensure height is flexible
-
-    padding: 0.75rem; // Default padding
-    padding-right: 2rem; // Adjusted padding for the arrow (2rem + 1rem for the new offset)
-    line-height: normal; // Reset line height
-    position: relative; // Positioning context for pseudo-element
+    height: auto;
+    padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+    line-height: normal;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 10 6'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m1 1 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.75em 0.75em;
 
     &:focus {
-      @apply border-royalblue; // Focus border color
-      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5); // royalBlue shadow on focus
+      @apply border-royalblue;
+      box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.5);
     }
 
     option {
-      background-color: white; // Background color for options
-      @apply text-royalblue-dark; // Text color for options
+      background-color: white;
+      @apply text-royalblue-dark;
 
       &:hover {
-        @apply bg-royalblue-light; // Royalblue light on option hover
-        @apply text-white; // Optional: Change text color to white on hover
+        @apply bg-royalblue-light text-white;
       }
-    }
-
-    // Custom arrow using pseudo-element
-    &::after {
-      content: ''; // Pseudo-element for the arrow
-      position: absolute; // Positioning to not affect text
-      right: 1.75rem; // Space from right edge (2rem + 1em offset)
-      top: 50%; // Center vertically
-      transform: translateY(-50%); // Adjust for centering
-      border: solid white; // Color of the arrow
-      border-width: 0.2rem 0.2rem 0 0; // Arrow shape
-      transform: rotate(45deg); // Rotate to form an arrow
-      pointer-events: none; // Allow clicks to pass through
     }
   }
 
   &.small {
-    max-width: 40%; // No maximum width
+    max-width: 40%;
     height: 2rem;
-    font-size: 0.875rem; // Smaller text
-    line-height: 2rem; // Center text vertically
-    padding: 0 0.5rem; // Padding adjusted
+    font-size: 0.875rem;
+    line-height: 2rem;
+    padding: 0 0.5rem;
   }
 
   &.medium {
-    width: 60%; // Medium width
+    width: 60%;
     height: 2.5rem;
-    font-size: 1rem; // Default text size
-    line-height: 2.5rem; // Center text vertically
-    padding: 0 0.75rem; // Padding adjusted
+    font-size: 1rem;
+    line-height: 2.5rem;
+    padding: 0 0.75rem;
   }
 
   &.large {
-    width: 100%; // Full width
+    width: 100%;
     height: 3rem;
-    font-size: 1.125rem; // Larger text
-    line-height: 3rem; // Center text vertically
-    padding: 0 1rem; // Padding adjusted
+    font-size: 1.125rem;
+    line-height: 3rem;
+    padding: 0 1rem;
   }
 
-  // Block alignment
   &.block {
     display: block;
     width: 100%;
     margin-bottom: 1rem;
   }
-  
-  // Inline alignment for non-block elements
+
   &:not(.block) {
     display: inline-block;
     margin-right: 1rem;
@@ -595,14 +486,22 @@
   }
 }
 
+/* ==========================================================================
+   Grille 16 colonnes (Largeur et Hauteur)
+   ========================================================================== */
 @for $i from 1 through 16 {
   .width#{$i} {
-    width: math.percentage(math.div($i, 16)) !important; // Utilisation des fonctions modernes
+    width: math.percentage(math.div($i, 16)) !important;
+  }
+
+  .height#{$i} {
+    height: math.percentage(math.div($i, 16)) !important;
   }
 }
 
-
-/* Overlay */
+/* ==========================================================================
+   Popups & Modales
+   ========================================================================== */
 .popup-overlay {
   position: fixed;
   top: 0;
@@ -610,17 +509,16 @@
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.5);
-  display: none; // Caché par défaut
+  display: none;
   justify-content: center;
   align-items: center;
   z-index: 1000;
 
   &.show {
-    display: flex; // Affichage activé avec la classe 'show'
+    display: flex;
   }
 }
 
-/* Popup Container */
 .popup {
   position: relative;
   background: #fff;
@@ -638,19 +536,17 @@
     opacity: 1;
   }
 
-  /* Animation pour la fermeture */
   &.hide {
     animation: fadeOut 0.3s ease forwards;
   }
 }
 
-/* Popup Header */
 .popup-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  @apply bg-royalblue-dark; // royalblue (DEFAULT)
+  @apply bg-royalblue-dark;
   color: #fff;
   font-size: 1.25rem;
 
@@ -671,23 +567,61 @@
     cursor: pointer;
 
     &:hover {
-     @apply text-royalred;
+      @apply text-royalred;
     }
   }
 }
 
-/* Popup Content */
 .popup-content {
   padding: 16px;
   overflow-y: auto;
-  max-height: calc(90vh - 80px); // Ajuste selon la taille de l'entête et des marges
+  max-height: calc(90vh - 80px);
 
   @media (max-width: 768px) {
     max-height: calc(85vh - 80px);
   }
 }
 
-/* Animations */
+.popup-footer {
+  @apply flex justify-end gap-4 p-4 border-t border-gray-300 bg-gray-50;
+}
+
+.popup-success {
+  @apply border-englishgreen bg-englishgreen-light;
+
+  .popup-header {
+    @apply bg-englishgreen;
+    color: #fff;
+  }
+}
+
+.popup-warning {
+  @apply border-royalgold bg-royalgold-light;
+
+  .popup-header {
+    @apply bg-royalgold-dark;
+    color: #000;
+  }
+}
+
+.popup-error {
+  @apply border-royalred-dark bg-royalred-light;
+
+  .popup-header {
+    @apply bg-royalred-dark;
+    color: #fff;
+  }
+}
+
+.popup-info {
+  @apply border-royalblue-dark bg-royalblue-light;
+
+  .popup-header {
+    @apply bg-royalblue-dark;
+    color: #fff;
+  }
+}
+
 @keyframes fadeIn {
   from {
     transform: scale(0.9);
@@ -712,86 +646,22 @@
   }
 }
 
-/* Utility Classes for Responsiveness */
-@for $i from 1 through 16 {
-  .width#{$i} {
-    width: math.percentage(math.div($i, 16)) !important;
-  }
-
-  .height#{$i} {
-    height: math.percentage(math.div($i, 16)) !important;
-  }
-}
-.popup-success {
-  @apply border-englishgreen; // royalgreen (DEFAULT)
-  @apply bg-englishgreen-light; // royalgreen (light)
-
-  .popup-header {
-    @apply bg-englishgreen; // royalgreen (DEFAULT)
-    color: #fff;
-  }
-}
-
-.popup-warning {
-  @apply border-royalgold; // royalgold (DEFAULT)
-  @apply bg-royalgold-light; // royalgold (light)
-
-  .popup-header {
-    @apply bg-royalgold-dark; // royalgold (DEFAULT)
-    color: #000;
-  }
-}
-
-.popup-error {
-  @apply border-royalred-dark; // royalred (DEFAULT)
-  @apply bg-royalred-light; // royalred (light)
-
-  .popup-header {
-    @apply bg-royalred-dark; // royalred (DEFAULT)
-    color: #fff;
-  }
-}
-
-.popup-info {
-  @apply border-royalblue-dark; // royalblue (DEFAULT)
-  @apply bg-royalblue-light; // royalblue (light)
-
-  .popup-header {
-    @apply bg-royalblue-dark; // royalblue (DEFAULT)
-    color: #fff;
-  }
-}
-
-/* Conteneur des toasts */
+/* ==========================================================================
+   Toasts
+   ========================================================================== */
 .toast-container {
   position: fixed;
   z-index: 1000;
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  &.top-right { top: 16px; right: 16px; }
+  &.bottom-left { bottom: 16px; left: 16px; }
+  &.bottom-right { bottom: 16px; right: 16px; }
+  &.top-left { top: 16px; left: 16px; }
 }
 
-.toast-container.top-right {
-  top: 16px;
-  right: 16px;
-}
-
-.toast-container.bottom-left {
-  bottom: 16px;
-  left: 16px;
-}
-
-.toast-container.bottom-right {
-  bottom: 16px;
-  right: 16px;
-}
-
-.toast-container.top-left {
-  top: 16px;
-  left: 16px;
-}
-
-/* Style des toasts */
 .toast {
   display: flex;
   align-items: center;
@@ -803,76 +673,65 @@
   background-color: #f9f9f9;
   color: #333;
   transition: transform 0.3s ease, opacity 0.3s ease;
-  /* Transition pour l'animation */
   cursor: default;
-  /* Curseur par défaut (flèche) */
+
+  &:hover {
+    cursor: default;
+  }
+
+  .toast-icon {
+    font-size: 24px;
+  }
+
+  .toast-message {
+    flex: 1;
+
+    strong {
+      font-weight: bold;
+    }
+  }
+
+  button {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  &.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  &.hide {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
 }
 
-.toast:hover {
-  cursor: default;
-  /* Empêche le changement de curseur */
-}
-
-.toast .toast-icon {
-  font-size: 24px;
-}
-
-.toast .toast-message {
-  flex: 1;
-}
-
-.toast .toast-message strong {
-  font-weight: bold;
-}
-
-/* Bouton de fermeture */
-.toast button {
-  background: transparent;
-  border: none;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-/* Animations */
-.toast.show {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.toast.hide {
-  transform: translateY(-10px);
-  /* Déplacement vers le haut */
-  opacity: 0;
-}
-
-/* Types de toasts */
 .toast-success {
   @apply bg-englishgreen;
-  /* Vert émeraude */
   color: white;
 }
 
 .toast-warning {
   @apply bg-royalgold-light;
-  /* Or royal */
   color: black;
 }
 
 .toast-error {
   @apply bg-royalred-dark;
-  /* Rouge royal */
   color: white;
 }
 
 .toast-info {
   @apply bg-royalblue-dark;
-  /* Bleu royal */
   color: white;
 }
 
-
-
-/* Loader de base */
+/* ==========================================================================
+   Loaders
+   ========================================================================== */
 .module-loader {
   display: none;
   position: relative;
@@ -886,16 +745,14 @@
   align-items: center;
 }
 
-/* Style du message */
 .loader-message {
   margin-top: 10px;
   font-size: 14px;
   color: #555;
 }
 
-/* Style du spinner */
 .spinner {
-  border: 4px solid #f3f3f3;/* Par cela : */
+  border: 4px solid #f3f3f3;
   @apply border-t-4 border-t-royalblue;
   border-radius: 50%;
   width: 40px;
@@ -903,45 +760,32 @@
   animation: spin 2s linear infinite;
 }
 
-/* Animation du spin */
 @keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-/* Style des dots */
 .dots {
   display: flex;
   justify-content: space-between;
   width: 40px;
-}
 
-.dots::after {
-  content: '';
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;/* Par cela : */
-  @apply bg-royalblue;
-  animation: dotBounce 1s infinite alternate;
+  &::after {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    @apply bg-royalblue;
+    animation: dotBounce 1s infinite alternate;
+  }
 }
 
 @keyframes dotBounce {
-  0% {
-    transform: scale(1);
-  }
-
-  100% {
-    transform: scale(1.5);
-  }
+  0% { transform: scale(1); }
+  100% { transform: scale(1.5); }
 }
 
-/* Overlay qui bloque l'interaction (visible quand blockInteraction est true) */
 .module-loader-overlay {
   position: absolute;
   top: 0;
@@ -950,17 +794,4 @@
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
   z-index: 999;
-}
-
-.popup-footer {
-  @apply flex justify-end gap-4 p-4 border-t border-gray-300; // Alignement à droite, espacement, et bordure supérieure
-  @apply bg-gray-50; // Couleur de fond légère
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }

@@ -94,7 +94,9 @@ class Module_popup {
   remove() {
     this.popup.classList.remove('show');
     setTimeout(() => {
-      this.overlay.style.display = 'none';
+      if (this.overlay && this.overlay.parentNode) {
+        this.overlay.parentNode.removeChild(this.overlay);
+      }
     }, 300);
   }
 }

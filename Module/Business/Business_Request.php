@@ -1925,6 +1925,12 @@ LIMIT 1";
             [':project_id' => [$projectId, PDO::PARAM_INT]]
         );
 
+
+        DatabaseConnection::executeQuery(
+            "DELETE FROM business__project_solution WHERE Id_Business__project = :project_id",
+            [':project_id' => [$projectId, PDO::PARAM_INT]]
+        );
+
         $deletedProject = self::deleteProject($projectId);
 
         return [
@@ -2168,5 +2174,57 @@ LIMIT 1";
             'success'        => (bool)$deletedMain,
             'physical_files' => array_values(array_unique($deletedPhysicalFiles))
         ];
+    }
+
+    public static function getProjectSolutionList(int $id_project): array
+    {
+        $sql = "SELECT
+                    Id_Business__project_solution,
+                    name,
+                    description,
+                    status,
+                    cost,
+                    DATE_FORMAT(date_creation, '%d/%m/%Y %H:%i') AS date_creation,
+                    Id_Business__project
+                FROM business__project_solution
+                WHERE Id_Business__project = :id_project
+                ORDER BY Id_Business__project_solution DESC";
+
+        $result = DatabaseConnection::executeQuery($sql, [
+            ':id_project' => [$id_project, PDO::PARAM_INT],
+        ], 'fetchAll');
+
+        return is_array($result) ? $result : [];
+    }
+
+    public static function addProjectSolution(
+        int $id_project,
+        string $name,
+        string $status,
+        ?float $cost,
+        string $description
+    ): int {
+        $sql = "INSERT INTO business__project_solution
+                    (Id_Business__project, name, status, cost, description, date_creation)
+                VALUES
+                    (:id_project, :name, :status, :cost, :description, NOW())";
+
+        $success = DatabaseConnection::executeQuery($sql, [
+            ':id_project'  => [$id_project, PDO::PARAM_INT],
+            ':name'        => [$name, PDO::PARAM_STR],
+            ':status'      => [$status, PDO::PARAM_STR],
+            ':cost'        => [$cost !== null ? (string)$cost : null, $cost !== null ? PDO::PARAM_STR : PDO::PARAM_NULL],
+            ':description' => [$description, PDO::PARAM_STR],
+        ]);
+
+        return $success ? (int)DatabaseConnection::getLastInsertId() : 0;
+    }
+
+    public static function deleteProjectSolution(int $id_solution): bool
+    {
+        return (bool)DatabaseConnection::executeQuery(
+            "DELETE FROM business__project_solution WHERE Id_Business__project_solution = :id_solution",
+            [':id_solution' => [$id_solution, PDO::PARAM_INT]]
+        );
     }
 }

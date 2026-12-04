@@ -1,5 +1,5 @@
 {
-    "timestamp": "2026-11-25 20:24:35",
+    "timestamp": "2026-12-03 12:01:46",
     "system": {
         "php_version": "8.3.37",
         "os": "Linux",
@@ -13,40 +13,40 @@
     "benchmarks": {
         "crypto": {
             "iterations": 2000,
-            "encrypt_duration_ms": 10.05,
-            "decrypt_duration_ms": 11.1,
-            "encryptions_per_sec": 199084,
-            "decryptions_per_sec": 180179,
+            "encrypt_duration_ms": 9.29,
+            "decrypt_duration_ms": 8.57,
+            "encryptions_per_sec": 215258,
+            "decryptions_per_sec": 233484,
             "success_rate_percent": 100
         },
         "database": {
             "status": "OK",
             "connected": true,
-            "ping_time_ms": 0.449,
+            "ping_time_ms": 0.549,
             "iterations": 50,
-            "avg_query_time_ms": 0.349,
-            "min_query_time_ms": 0.28,
-            "max_query_time_ms": 0.585,
-            "queries_per_sec": 2865
+            "avg_query_time_ms": 0.375,
+            "min_query_time_ms": 0.286,
+            "max_query_time_ms": 0.606,
+            "queries_per_sec": 2667
         },
         "formatting": {
             "iterations": 20000,
-            "duration_ms": 87.21,
-            "operations_per_sec": 229342
+            "duration_ms": 122.61,
+            "operations_per_sec": 163124
         },
         "json_status": {
             "iterations": 5000,
-            "duration_ms": 21.71,
-            "operations_per_sec": 230256
+            "duration_ms": 20.51,
+            "operations_per_sec": 243829
         },
         "memory_allocation": {
             "allocated_kb": 2621.62,
             "retained_kb": 0,
-            "duration_ms": 1.62
+            "duration_ms": 2.21
         }
     },
     "summary": {
-        "total_duration_ms": 150.14,
+        "total_duration_ms": 183.44,
         "performance_score": 100,
         "status": "EXCELLENT",
         "peak_memory_mb": 4
